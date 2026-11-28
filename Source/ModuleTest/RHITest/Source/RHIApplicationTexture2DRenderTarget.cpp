@@ -278,6 +278,7 @@ void RHIApplicationTexture2DRenderTarget::CreateTextureRenderTarget()
  
 void RHIApplicationTexture2DRenderTarget::Draw()
 {
+    return;
     float x = 0;
     float y = 0;
     float w = 0;
@@ -308,6 +309,8 @@ void RHIApplicationTexture2DRenderTarget::Draw()
 
     CommandBuffer->RHISetVertexInput(0, VertexInputs.size(), VertexInputs.data(), RHIEBO, 0, RHIIndexFormat::IndexUInt32);
     CommandBuffer->RHIDrawIndexedPrimitive(6, 1, 0, 0, 0);
+
+    std::cout << "Draw" << std::endl;
 }
 
 void RHIApplicationTexture2DRenderTarget::Draw2()
@@ -342,6 +345,8 @@ void RHIApplicationTexture2DRenderTarget::Draw2()
 
     CommandBuffer->RHISetVertexInput(0, VertexInputs.size(), VertexInputs.data(), RHIEBO, 0, RHIIndexFormat::IndexUInt32);
     CommandBuffer->RHIDrawIndexedPrimitive(6, 1, 0, 0, 0);
+
+    std::cout << "Draw2" << std::endl;
 }
 
 
