@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include <cstdint>
+#if 0
 #include "mqtt/mqtt.h"
+#endif
 #include "GCore/GObject.h"
 #include "GCore/GString.h"
 class GEXPORT GMqttClient : public GObject
@@ -17,6 +19,8 @@ public:
 #endif
 
 private:
+#if 0
     MQTTHandle *Handle;
+#endif
 };
 

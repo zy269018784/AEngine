@@ -1,7 +1,14 @@
 #include "GCG/GVirtualGlobalIllumination/GVirtualGlobalIllumination.h"
+#include "GCG/GVirtualTexture/GVirtualTexture.h"
 #include <iostream>
 int TestGGI(int argc, char **argv)
 {
-    std::cout << "TestGGI" << std::endl;
+    GVirtualGlobalIllumination GObj;
+    GVirtualTexture VTObj;
+    VTObj.SetPageSize(16);
+    auto PageCoord = VTObj.UV2PageCoord(GMath::GVector2f(0.37, 0.82));
+    auto InPageUV = VTObj.UV2InPageUV(GMath::GVector2f(0.37, 0.82));
+    std::cout << PageCoord.x << " " << PageCoord.y << std::endl;
+    std::cout << InPageUV.x << " " << InPageUV.y << std::endl;
     return 0;
 }

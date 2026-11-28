@@ -238,10 +238,10 @@ namespace GMath
     inline  GVector3f Cross(GVector3f v, GVector3f w)
     {
         return {
-        DifferenceOfProducts(v.y, w.z, v.z, w.y),
-        DifferenceOfProducts(v.z, w.x, v.x, w.z),
-        DifferenceOfProducts(v.x, w.y, v.y, w.x)
-        };
+            DifferenceOfProducts(v.y, w.z, v.z, w.y),
+            DifferenceOfProducts(v.z, w.x, v.x, w.z),
+            DifferenceOfProducts(v.x, w.y, v.y, w.x)
+            };
     }
 
     template <typename T>
@@ -249,5 +249,23 @@ namespace GMath
         return { DifferenceOfProducts(v.y, w.z, v.z, w.y),
                 DifferenceOfProducts(v.z, w.x, v.x, w.z),
                 DifferenceOfProducts(v.x, w.y, v.y, w.x) };
+    }
+
+    GVector2i Floor(GVector2f a)
+    {
+        return GVector2i(static_cast<int>(std::floor(a.x)),static_cast<int>(std::floor(a.y)));
+    }
+
+    GVector2f Frac(GVector2f a)
+    {
+        return GVector2f{
+            a.x - std::floor(a.x),
+            a.y - std::floor(a.y)
+        };
+    }
+
+    std::int32_t Ceil(Float A)
+    {
+        return std::ceil(A);
     }
 }

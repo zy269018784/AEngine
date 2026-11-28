@@ -43,10 +43,6 @@ if(NOT TARGET GMath)
     add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMath)
 endif ()
 
-if(NOT TARGET GNetwork)
-    add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GNetwork ${CMAKE_CURRENT_BINARY_DIR}/Modules/GNetwork)
-endif ()
-
 if(NOT TARGET GGame)
     add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GGame ${CMAKE_CURRENT_BINARY_DIR}/Modules/GGame)
 endif ()
@@ -92,16 +88,12 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 set (LIBRARYS "")
 list (APPEND LIBRARYS
         GArch
-        #GCG
+        GCG
         #GMath
-        GNetwork
         GWindow
         GGame
-        #GRenderDependencyGraph
         GDeviceDriver
-        #GDatabase
         GMultimedia
-        #GProgramming
 )
 list (APPEND LIBRARYS		Qt6::Widgets)
 
@@ -121,11 +113,18 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMENT "正在将 GRHI.dll 复制到 Release 目录 (仅 Release 配置)"
 )
 
+#add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+#        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#        "$<$<CONFIG:Release>:$<TARGET_FILE:GNetwork>>"
+#        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GNetwork>>"
+#        COMMENT "正在将 GNetwork.dll 复制到 Release 目录 (仅 Release 配置)"
+#)
+
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "$<$<CONFIG:Release>:$<TARGET_FILE:GNetwork>>"
-        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GNetwork>>"
-        COMMENT "正在将 GNetwork.dll 复制到 Release 目录 (仅 Release 配置)"
+        "$<$<CONFIG:Release>:$<TARGET_FILE:GCG>>"
+        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GCG>>"
+        COMMENT "正在将 GGame.dll 复制到 Release 目录 (仅 Release 配置)"
 )
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

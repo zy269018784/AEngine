@@ -1,3 +1,4 @@
+#if 0
 #include "GNetwork/GMQTT/GMqttClient.h"
 #include <iostream>
 #include <cstring>
@@ -50,3 +51,4 @@ int TestMQTT(int argc, char **argv)
 #endif
     return 0;
 }
+#endif

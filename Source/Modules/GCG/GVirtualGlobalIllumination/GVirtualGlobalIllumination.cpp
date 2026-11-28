@@ -1,5 +1,12 @@
-//
-// Created by admin on 2026/11/28.
-//
+#include "GCG/GVirtualGlobalIllumination/GVirtualGlobalIllumination.h"
 
-#include "GVirtualGlobalIllumination.h"
+GVirtualGlobalIllumination::GVirtualGlobalIllumination(GObject* Parent)
+    : GObject(Parent)
+{
+
+}
+
+GVirtualGlobalIllumination::~GVirtualGlobalIllumination()
+{
+
+}

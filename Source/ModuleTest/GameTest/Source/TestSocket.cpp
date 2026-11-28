@@ -1,4 +1,5 @@
 ﻿#include <iostream>
+#if 0
 #include <GSockets/GSocket.h>
 #include <GSockets/GSocketSubsystem.h>
 #include <string.h>
@@ -107,3 +108,4 @@ int TestGSockets(int argc, char **argv)
     else
         return TestTcpClient(argc, argv);
 }
+#endif
