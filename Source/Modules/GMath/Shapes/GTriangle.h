@@ -24,6 +24,7 @@ namespace GMath
     public:
         GBounds3f Bounds() const override final;
         GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const override final;
+        GBool IntersectTriangleBasic(const GRay& ray);
     private:
         /*
          *  顶点是逆时针方向

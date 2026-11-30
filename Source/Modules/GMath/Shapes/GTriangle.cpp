@@ -49,11 +49,18 @@ namespace GMath
         return Union(GBounds3f(p0, p1), p2);
     }
 
-    /*
-     *    2
-     * 0  1
-     *
-     */
+    GBool GTriangle::IntersectTriangleBasic(const GRay& ray)
+    {
+        if (LengthSquared(Cross(p2 - p0, p1 - p0)) == 0)
+            return false;
+
+        GPoint3f p0t = p0 - GVector3f(ray.o);
+        GPoint3f p1t = p1 - GVector3f(ray.o);
+        GPoint3f p2t = p2 - GVector3f(ray.o);
+
+        return true;
+    }
+
     GOptional<GShapeIntersection> GTriangle::Intersect(const GRay& ray, GFloat tMax) const
     {
         GVector3f dp02 = p0 - p2, dp12 = p1 - p2;
