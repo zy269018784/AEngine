@@ -1,7 +1,7 @@
 #pragma once
 #include "GCore/GExport.h"
-#include <GMath/Types/GTypes.h>
-#include <GMath/Float.h>
+#include "GMath/Types/GTypes.h"
+#include "GMath/GFloat.h"
 void GEXPORT HelloMath();
 namespace GMath
 {
@@ -235,6 +235,7 @@ namespace GMath
         return differenceOfProducts + error;
     }
 
+
     inline  GVector3f Cross(GVector3f v, GVector3f w)
     {
         return {
@@ -251,12 +252,12 @@ namespace GMath
                 DifferenceOfProducts(v.x, w.y, v.y, w.x) };
     }
 
-    GVector2i Floor(GVector2f a)
+    inline GVector2i Floor(GVector2f a)
     {
         return GVector2i(static_cast<int>(std::floor(a.x)),static_cast<int>(std::floor(a.y)));
     }
 
-    GVector2f Frac(GVector2f a)
+    inline GVector2f Frac(GVector2f a)
     {
         return GVector2f{
             a.x - std::floor(a.x),
@@ -264,7 +265,7 @@ namespace GMath
         };
     }
 
-    std::int32_t Ceil(Float A)
+    inline std::int32_t Ceil(Float A)
     {
         return std::ceil(A);
     }

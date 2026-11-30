@@ -38,7 +38,7 @@ add_library(${PROJECT_NAME}	 SHARED ${SRC_LIST})
 target_include_directories (${PROJECT_NAME}	PUBLIC ${INCLUDE_PATH})
 target_link_directories (${PROJECT_NAME}	PUBLIC ${LINK_PATH})
 target_link_libraries (${PROJECT_NAME} PUBLIC ${LIBRARYS})
-
+target_compile_options(${PROJECT_NAME} PRIVATE /permissive-)
 if (false)
     add_library(${PROJECT_NAME}-Static	 ${SRC_LIST})
     target_include_directories (${PROJECT_NAME}-Static	PUBLIC ${INCLUDE_PATH})

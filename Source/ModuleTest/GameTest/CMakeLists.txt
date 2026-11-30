@@ -89,7 +89,7 @@ set (LIBRARYS "")
 list (APPEND LIBRARYS
         GArch
         GCG
-        #GMath
+        GMath
         GWindow
         GGame
         GDeviceDriver
@@ -99,12 +99,11 @@ list (APPEND LIBRARYS		Qt6::Widgets)
 
 message (STATUS "GameTest LIBRARYS ${LIBRARYS}")
 
-
 add_executable(${PROJECT_NAME} ${SRC_LIST})
 target_include_directories (${PROJECT_NAME}	PUBLIC ${INCLUDE_PATH})
 target_link_directories (${PROJECT_NAME}	PUBLIC ${LINK_PATH})
 target_link_libraries (${PROJECT_NAME} PUBLIC ${LIBRARYS})
-
+target_compile_options(${PROJECT_NAME} PRIVATE /permissive-)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -159,6 +158,13 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "$<$<CONFIG:Release>:$<TARGET_FILE:GCore>>"
         "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GCore>>"
+        COMMENT "正在将 GCore.dll 复制到 Release 目录 (仅 Release 配置)"
+)
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<$<CONFIG:Release>:$<TARGET_FILE:GMath>>"
+        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GMath>>"
         COMMENT "正在将 GCore.dll 复制到 Release 目录 (仅 Release 配置)"
 )
 

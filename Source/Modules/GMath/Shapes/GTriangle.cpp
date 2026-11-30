@@ -1,6 +1,7 @@
 #include <Shapes/GTriangle.h>
 #include <Types/GTypes.h>
-#include <Math.h>
+#include <Types/GTypes.h>
+#include <GMath/GMath.h>
 namespace GMath
 {
     GTriangle:: GTriangle(GAbstractShape *Parent) : GAbstractShape(Parent)

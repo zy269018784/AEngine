@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <GMath/Types/GTuple3.h>
 #include <GMath/Types/GPoint3.h>
-#include <GMath/Float.h>
+#include <GMath/GFloat.h>
 #include <GMath/Types/GTypeDeclaration.h>
 namespace GMath {
     // ========================================================================

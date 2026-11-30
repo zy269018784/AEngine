@@ -2,7 +2,7 @@
 #include <cmath>
 #include <algorithm>
 #include "BasicTypes.h"
-#include <GMath/Float.h>
+#include <GMath/GFloat.h>
 namespace GMath {
 
     /**

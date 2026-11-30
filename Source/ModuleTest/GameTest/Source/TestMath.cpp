@@ -1,5 +1,5 @@
-#if 0
-#include "GMath/Math.h"
+#if 1
+#include "GMath/GMath.h"
 #include <iostream>
 #include <cstring>
 #include <thread>
