@@ -290,7 +290,7 @@ namespace GMath {
      * @return a*b + c
      */
     template <template <class> class C, typename T>
-    inline C<T> FMA(Float a, GTuple2<C, T> b, GTuple2<C, T> c) {
+    inline C<T> FMA(GFloat a, GTuple2<C, T> b, GTuple2<C, T> c) {
         return { FMA(a, b.x, c.x), FMA(a, b.y, c.y) };
     }
 
@@ -302,7 +302,7 @@ namespace GMath {
      * @return a*b + c
      */
     template <template <class> class C, typename T>
-    inline C<T> FMA(GTuple2<C, T> a, Float b, GTuple2<C, T> c) {
+    inline C<T> FMA(GTuple2<C, T> a, GFloat b, GTuple2<C, T> c) {
         return FMA(b, a, c);
     }
 

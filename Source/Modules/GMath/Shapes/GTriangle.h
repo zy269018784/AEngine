@@ -23,8 +23,14 @@ namespace GMath
         virtual ~GTriangle();
     public:
         GBounds3f Bounds() const override final;
-        GOptional<GShapeIntersection> Intersect(const GRay& ray, Float tMax = Infinity) const override final;
+        GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const override final;
     private:
+        /*
+         *  顶点是逆时针方向
+         *      2
+         *  0   1
+         *
+         */
         GPoint3f p0;
         GPoint3f p1;
         GPoint3f p2;

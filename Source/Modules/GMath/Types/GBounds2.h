@@ -79,7 +79,7 @@ namespace GMath {
          * @param center Output: Center of the circle
          * @param radius Output: Radius of the circle
          */
-        void BoundingCircle(GPoint2<T>* center, Float* radius) const {
+        void BoundingCircle(GPoint2<T>* center, GFloat* radius) const {
             *center = (pMin + pMax) / 2;
             *radius = Inside(*center, *this) ? Distance(*center, pMax) : 0;
         }
@@ -207,7 +207,7 @@ namespace GMath {
          * @param dirIsNeg Direction signs (1 if component negative, 0 otherwise)
          * @return true if ray intersects the bounding box
          */
-        bool IntersectP(GPoint2<T> o, GVector2<T> d, Float raytMax, GVector2<T> invDir, const int dirIsNeg[2]) const;
+        bool IntersectP(GPoint2<T> o, GVector2<T> d, GFloat raytMax, GVector2<T> invDir, const int dirIsNeg[2]) const;
 
         // ========================================================================
         // Public Members
@@ -238,16 +238,16 @@ namespace GMath {
      * @return true if ray intersects the bounding box
      */
     template <typename T>
-    inline bool  GBounds2<T>::IntersectP(GPoint2<T> o, GVector2<T> d, Float raytMax, GVector2<T> invDir, const int dirIsNeg[2]) const {
+    inline bool  GBounds2<T>::IntersectP(GPoint2<T> o, GVector2<T> d, GFloat raytMax, GVector2<T> invDir, const int dirIsNeg[2]) const {
         const GBounds2f& bounds = *this;
 
         // Check for ray intersection against x slab
-        Float tMin = (bounds[dirIsNeg[0]].x - o.x) * invDir.x;
-        Float tMax = (bounds[1 - dirIsNeg[0]].x - o.x) * invDir.x;
+        GFloat tMin = (bounds[dirIsNeg[0]].x - o.x) * invDir.x;
+        GFloat tMax = (bounds[1 - dirIsNeg[0]].x - o.x) * invDir.x;
 
         // Check for ray intersection against y slab
-        Float tyMin = (bounds[dirIsNeg[1]].y - o.y) * invDir.y;
-        Float tyMax = (bounds[1 - dirIsNeg[1]].y - o.y) * invDir.y;
+        GFloat tyMin = (bounds[dirIsNeg[1]].y - o.y) * invDir.y;
+        GFloat tyMax = (bounds[1 - dirIsNeg[1]].y - o.y) * invDir.y;
 
         // Update tMax and tyMax to ensure robust bounds intersection
         tMax *= 1 + 2 * gamma(3);

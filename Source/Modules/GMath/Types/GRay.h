@@ -35,7 +35,7 @@ namespace GMath {
          * @param t Parameter value along the ray
          * @return Point on the ray: o + d * t
          */
-        GPoint3f operator()(Float t) const { return o + d * t; }
+        GPoint3f operator()(GFloat t) const { return o + d * t; }
 
         // ========================================================================
         // Public Members

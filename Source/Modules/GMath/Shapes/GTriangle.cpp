@@ -49,10 +49,24 @@ namespace GMath
         return Union(GBounds3f(p0, p1), p2);
     }
 
-    GOptional<GShapeIntersection> GTriangle::Intersect(const GRay& ray, Float tMax) const
+    /*
+     *    2
+     * 0  1
+     *
+     */
+    GOptional<GShapeIntersection> GTriangle::Intersect(const GRay& ray, GFloat tMax) const
     {
         GVector3f dp02 = p0 - p2, dp12 = p1 - p2;
-        GPoint2f uv0 = GPoint2f(0, 0), uv1 = GPoint2f(1, 0), uv2 = GPoint2f(1, 1);
+
+        //GPoint2f uv0 = GPoint2f(0, 0), uv1 = GPoint2f(1, 0), uv2 = GPoint2f(1, 1);
+
+        GVector2f duv02 = uv0 - uv2, duv12 = uv1 - uv2;
+
+        // 着色法线 = 几何法线
+        //s_n = g_n = GNormal3f(Normalize(Cross(dp02, dp12)));
+
+       // ti.b0 * n0 + ti.b1 * n1 + ti.b2 * n2;
+
         // 打印 dp02
         std::cout << "dp02 = (" << dp02.x << ", " << dp02.y << ", " << dp02.z << ")" << std::endl;
 

@@ -92,7 +92,7 @@ namespace GMath {
          * @param center Output: Center of the sphere
          * @param radius Output: Radius of the sphere
          */
-        void BoundingSphere(GPoint3<T>* center, Float* radius) const {
+        void BoundingSphere(GPoint3<T>* center, GFloat* radius) const {
             *center = (pMin + pMax) / 2;
             *radius = Inside(*center, *this) ? Distance(*center, pMax) : 0;
         }
@@ -223,7 +223,7 @@ namespace GMath {
          * @param dirIsNeg Direction signs (1 if component negative, 0 otherwise)
          * @return true if ray intersects the bounding box
          */
-        bool IntersectP(GPoint3<T> o, GVector3<T> d, Float raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const;
+        bool IntersectP(GPoint3<T> o, GVector3<T> d, GFloat raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const;
 
         // ========================================================================
         // Public Members
@@ -248,14 +248,14 @@ namespace GMath {
      * @return true if ray intersects the bounding box
      */
     template <typename T>
-    inline bool  GBounds3<T>::IntersectP(GPoint3<T> o, GVector3<T> d, Float raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const {
+    inline bool  GBounds3<T>::IntersectP(GPoint3<T> o, GVector3<T> d, GFloat raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const {
         const GBounds3f& bounds = *this;
 
         // Check for ray intersection against x and y slabs
-        Float tMin = (bounds[dirIsNeg[0]].x - o.x) * invDir.x;
-        Float tMax = (bounds[1 - dirIsNeg[0]].x - o.x) * invDir.x;
-        Float tyMin = (bounds[dirIsNeg[1]].y - o.y) * invDir.y;
-        Float tyMax = (bounds[1 - dirIsNeg[1]].y - o.y) * invDir.y;
+        GFloat tMin = (bounds[dirIsNeg[0]].x - o.x) * invDir.x;
+        GFloat tMax = (bounds[1 - dirIsNeg[0]].x - o.x) * invDir.x;
+        GFloat tyMin = (bounds[dirIsNeg[1]].y - o.y) * invDir.y;
+        GFloat tyMax = (bounds[1 - dirIsNeg[1]].y - o.y) * invDir.y;
 
         // Update tMax and tyMax to ensure robust bounds intersection
         tMax *= 1 + 2 * gamma(3);
@@ -269,8 +269,8 @@ namespace GMath {
             tMax = tyMax;
 
         // Check for ray intersection against z slab
-        Float tzMin = (bounds[dirIsNeg[2]].z - o.z) * invDir.z;
-        Float tzMax = (bounds[1 - dirIsNeg[2]].z - o.z) * invDir.z;
+        GFloat tzMin = (bounds[dirIsNeg[2]].z - o.z) * invDir.z;
+        GFloat tzMax = (bounds[1 - dirIsNeg[2]].z - o.z) * invDir.z;
 
         // Update tzMax to ensure robust bounds intersection
         tzMax *= 1 + 2 * gamma(3);

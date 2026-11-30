@@ -216,14 +216,14 @@ namespace GMath
     
     //
     
-    template <typename Float, typename C>
-    inline constexpr Float EvaluatePolynomial(Float t, C c) {
+    template <typename GFloat, typename C>
+    inline constexpr GFloat EvaluatePolynomial(GFloat t, C c) {
         return c;
     }
     
 
-    template <typename Float, typename C, typename... Args>
-        inline constexpr Float EvaluatePolynomial(Float t, C c, Args... cRemaining) {
+    template <typename GFloat, typename C, typename... Args>
+        inline constexpr GFloat EvaluatePolynomial(GFloat t, C c, Args... cRemaining) {
         return FMA(t, EvaluatePolynomial(t, cRemaining...), c);
     }
     
@@ -235,7 +235,7 @@ namespace GMath
         return differenceOfProducts + error;
     }
 
-
+    
     inline  GVector3f Cross(GVector3f v, GVector3f w)
     {
         return {
@@ -265,7 +265,7 @@ namespace GMath
         };
     }
 
-    inline std::int32_t Ceil(Float A)
+    inline std::int32_t Ceil(GFloat A)
     {
         return std::ceil(A);
     }

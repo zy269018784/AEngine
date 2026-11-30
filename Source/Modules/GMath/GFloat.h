@@ -11,7 +11,7 @@ namespace GMath
     // Type Traits and Floating Point Helpers
     // ========================================================================
 
-    #define MachineEpsilon std::numeric_limits<Float>::epsilon() * 0.5f
+    #define MachineEpsilon std::numeric_limits<GFloat>::epsilon() * 0.5f
 
     /**
      * @brief Check if an integral value is infinite (always false)
@@ -59,7 +59,7 @@ namespace GMath
      * @param n Number of operations
      * @return Gamma factor: (n * MachineEpsilon) / (1 - n * MachineEpsilon)
      */
-    inline constexpr Float gamma(int n) {
+    inline constexpr GFloat gamma(int n) {
         return (n * MachineEpsilon) / (1 - n * MachineEpsilon);
     }
 
@@ -87,7 +87,7 @@ namespace GMath
      * @param c Addend
      * @return a * b + c with single rounding
      */
-    inline Float FMA(Float a, Float b, Float c) {
+    inline GFloat FMA(GFloat a, GFloat b, GFloat c) {
         return std::fma(a, b, c);
     }
 
@@ -127,14 +127,14 @@ namespace GMath
     /**
      * @brief Convert uint32_t bit representation back to float
      * @param ui Input uint32_t
-     * @return Float with the given bit representation
+     * @return GFloat with the given bit representation
      */
     inline float BitsToFloat(std::uint32_t ui) {
         return Bit_Cast<float, std::uint32_t>(ui);
     }
 
     // ========================================================================
-    // Next Float (ULP-based Adjacent Values)
+    // Next GFloat (ULP-based Adjacent Values)
     // ========================================================================
 
     /**
@@ -188,7 +188,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatUp(a + b)
      */
-    inline Float AddRoundUp(Float a, Float b) {
+    inline GFloat AddRoundUp(GFloat a, GFloat b) {
         return NextFloatUp(a + b);
     }
 
@@ -198,7 +198,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatDown(a + b)
      */
-    inline Float AddRoundDown(Float a, Float b) {
+    inline GFloat AddRoundDown(GFloat a, GFloat b) {
         return NextFloatDown(a + b);
     }
 
@@ -208,7 +208,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatUp(a - b)
      */
-    inline Float SubRoundUp(Float a, Float b) {
+    inline GFloat SubRoundUp(GFloat a, GFloat b) {
         return AddRoundUp(a, -b);
     }
 
@@ -218,7 +218,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatDown(a - b)
      */
-    inline Float SubRoundDown(Float a, Float b) {
+    inline GFloat SubRoundDown(GFloat a, GFloat b) {
         return AddRoundDown(a, -b);
     }
 
@@ -228,7 +228,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatUp(a * b)
      */
-    inline Float MulRoundUp(Float a, Float b) {
+    inline GFloat MulRoundUp(GFloat a, GFloat b) {
         return NextFloatUp(a * b);
     }
 
@@ -238,7 +238,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatDown(a * b)
      */
-    inline Float MulRoundDown(Float a, Float b) {
+    inline GFloat MulRoundDown(GFloat a, GFloat b) {
         return NextFloatDown(a * b);
     }
 
@@ -248,7 +248,7 @@ namespace GMath
      * @param b Denominator
      * @return NextFloatUp(a / b)
      */
-    inline Float DivRoundUp(Float a, Float b) {
+    inline GFloat DivRoundUp(GFloat a, GFloat b) {
         return NextFloatUp(a / b);
     }
 
@@ -258,7 +258,7 @@ namespace GMath
      * @param b Denominator
      * @return NextFloatDown(a / b)
      */
-    inline Float DivRoundDown(Float a, Float b) {
+    inline GFloat DivRoundDown(GFloat a, GFloat b) {
         return NextFloatDown(a / b);
     }
 
@@ -267,7 +267,7 @@ namespace GMath
      * @param a Input value
      * @return NextFloatUp(sqrt(a))
      */
-    inline Float SqrtRoundUp(Float a) {
+    inline GFloat SqrtRoundUp(GFloat a) {
         return NextFloatUp(std::sqrt(a));
     }
 
@@ -276,8 +276,8 @@ namespace GMath
      * @param a Input value
      * @return max(0, NextFloatDown(sqrt(a)))
      */
-    inline Float SqrtRoundDown(Float a) {
-        return std::max<Float>(0, NextFloatDown(std::sqrt(a)));
+    inline GFloat SqrtRoundDown(GFloat a) {
+        return std::max<GFloat>(0, NextFloatDown(std::sqrt(a)));
     }
 
     /**
@@ -287,7 +287,7 @@ namespace GMath
      * @param c Addend
      * @return NextFloatUp(FMA(a, b, c))
      */
-    inline Float FMARoundUp(Float a, Float b, Float c) {
+    inline GFloat FMARoundUp(GFloat a, GFloat b, GFloat c) {
         return NextFloatUp(FMA(a, b, c));
     }
 
@@ -298,7 +298,7 @@ namespace GMath
      * @param c Addend
      * @return NextFloatDown(FMA(a, b, c))
      */
-    inline Float FMARoundDown(Float a, Float b, Float c) {
+    inline GFloat FMARoundDown(GFloat a, GFloat b, GFloat c) {
         return NextFloatDown(FMA(a, b, c));
     }
 

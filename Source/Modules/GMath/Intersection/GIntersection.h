@@ -6,12 +6,12 @@ namespace GMath
     // ShapeIntersection Definition
     struct GShapeIntersection {
         GSurfaceInteraction intr;
-        Float tHit;
+        GFloat tHit;
     };
     // QuadricIntersection Definition
     struct GQuadricIntersection {
-        Float tHit;
+        GFloat tHit;
         GPoint3f pObj;
-        Float phi;
+        GFloat phi;
     };
 }
