@@ -35,7 +35,7 @@ namespace GMath
         GBounds3f Bounds() const override final;
         GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const override final;
 
-        TriangleIntersection IntersectTriangleBasic(const GRay& ray, GFloat tMax);
+        TriangleIntersection IntersectTriangleBasic(const GRay& ray, GFloat tMax) const;
     private:
         /*
          *  顶点是逆时针方向

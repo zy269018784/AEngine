@@ -49,7 +49,7 @@ namespace GMath
         return Union(GBounds3f(p0, p1), p2);
     }
 
-    TriangleIntersection GTriangle::IntersectTriangleBasic(const GRay& ray, GFloat tMax)
+    TriangleIntersection GTriangle::IntersectTriangleBasic(const GRay& ray, GFloat tMax) const
     {
         if (LengthSquared(Cross(p2 - p0, p1 - p0)) == 0)
             return{};
@@ -189,6 +189,18 @@ namespace GMath
 
     GOptional<GShapeIntersection> GTriangle::Intersect(const GRay& ray, GFloat tMax) const
     {
+        GOptional<TriangleIntersection> TriIsect = IntersectTriangleBasic(ray, tMax);
+        /*
+         * 没有相交
+         */
+        if (!TriIsect)
+        {
+            return {};
+        }
+
+
+
+
         GVector3f dp02 = p0 - p2, dp12 = p1 - p2;
 
         //GPoint2f uv0 = GPoint2f(0, 0), uv1 = GPoint2f(1, 0), uv2 = GPoint2f(1, 1);
