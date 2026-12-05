@@ -17,5 +17,6 @@ namespace GMath
         virtual GBounds3f Bounds() const = 0;
         virtual GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const = 0;
     };
+
 }
 

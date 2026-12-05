@@ -3,6 +3,7 @@
 #include <algorithm>
 #include "BasicTypes.h"
 #include <GMath/GFloat.h>
+#include <GCore/Container/GArray.h>
 namespace GMath {
 
     /**
@@ -392,6 +393,11 @@ namespace GMath {
     template <template <class> class C, typename T>
     inline int MaxComponentIndex(GTuple3<C, T> t) {
         return (t.x > t.y) ? ((t.x > t.z) ? 0 : 2) : ((t.y > t.z) ? 1 : 2);
+    }
+
+    template <template <class> class C, typename T>
+    inline C<T> Permute(GTuple3<C, T> t, GCore::GArray<int, 3> p) {
+        return { t[p[0]], t[p[1]], t[p[2]] };
     }
 
 } // namespace GMath

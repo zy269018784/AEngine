@@ -2,6 +2,16 @@
 #include <GMath/Shapes/GAbstractShape.h>
 namespace GMath
 {
+
+    struct TriangleIntersection {
+        // 重心坐标
+        GFloat b0, b1, b2;
+        // 到三角形的距离
+        GFloat t;
+
+        GBool IsHit;
+    };
+
     struct Triangle
     {
     public:
@@ -24,7 +34,8 @@ namespace GMath
     public:
         GBounds3f Bounds() const override final;
         GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const override final;
-        GBool IntersectTriangleBasic(const GRay& ray);
+
+        TriangleIntersection IntersectTriangleBasic(const GRay& ray, GFloat tMax);
     private:
         /*
          *  顶点是逆时针方向
