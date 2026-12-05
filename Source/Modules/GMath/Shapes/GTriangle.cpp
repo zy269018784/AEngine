@@ -147,6 +147,10 @@ namespace GMath
         GFloat e1 = DifferenceOfProducts(p2t.x, p0t.y, p2t.y, p0t.x);
         GFloat e2 = DifferenceOfProducts(p0t.x, p1t.y, p0t.y, p1t.x);
 
+        std::cout << "e0 = " << e0 << std::endl;
+        std::cout << "e1 = " << e1 << std::endl;
+        std::cout << "e2 = " << e2 << std::endl;
+
         // Fall back to double precision test at triangle edges
         if (sizeof(GFloat) == sizeof(float) && (e0 == 0.0f || e1 == 0.0f || e2 == 0.0f)) {
             double p2txp1ty = (double)p2t.x * (double)p1t.y;
@@ -174,6 +178,7 @@ namespace GMath
         p1t.z *= Sz;
         p2t.z *= Sz;
         GFloat tScaled = e0 * p0t.z + e1 * p1t.z + e2 * p2t.z;
+
         if (det < 0 && (tScaled >= 0 || tScaled < tMax * det))
             return {};
         else if (det > 0 && (tScaled <= 0 || tScaled > tMax * det))
@@ -187,6 +192,47 @@ namespace GMath
         return TriangleIntersection{ b0, b1, b2, t };
     }
 
+
+    GSurfaceInteraction GTriangle::InteractionFromIntersection(TriangleIntersection ti, GFloat time, GVector3f wo) const
+    {
+        GVector3f dp02 = p0 - p2, dp12 = p1 - p2;
+
+        //GPoint2f uv0 = GPoint2f(0, 0), uv1 = GPoint2f(1, 0), uv2 = GPoint2f(1, 1);
+
+        GVector2f duv02 = uv0 - uv2, duv12 = uv1 - uv2;
+
+        GBool flipNormal = false;
+        // 交点
+        GPoint3f pHit;
+        GPoint3fi pi;
+        pHit = p0 * ti.b0 + p1 * ti.b1 + p2 * ti.b2;
+        pi = GPoint3fi(pHit, 0);
+
+        // 交点的UV
+        GPoint2f uvHit;
+        uvHit = ti.b0 * uv0 + ti.b1 * uv1 + ti.b2 * uv2;
+        // 着色法线 = 几何法线
+        //s_n = g_n = GNormal3f(Normalize(Cross(dp02, dp12)));
+
+        // ti.b0 * n0 + ti.b1 * n1 + ti.b2 * n2;
+
+        // 打印 dp02
+        std::cout << "dp02 = (" << dp02.x << ", " << dp02.y << ", " << dp02.z << ")" << std::endl;
+
+        // 打印 dp12
+        std::cout << "dp12 = (" << dp12.x << ", " << dp12.y << ", " << dp12.z << ")" << std::endl;
+
+        std::cout << "ti.b = (" << ti.b0 << ", " << ti.b1 << ", " << ti.b2 << ")" << std::endl;
+
+        std::cout << "uv0 " << uv0.x << ", " << uv0.y << std::endl;
+        std::cout << "uv1 " << uv1.x << ", " << uv1.y << std::endl;
+        std::cout << "uv2 " << uv2.x << ", " << uv2.y << std::endl;
+
+        std::cout << "uv " << uvHit.x << ", " << uvHit.y << std::endl;
+
+        return GSurfaceInteraction(pi, uvHit, wo, g_n, g_dpdu, g_dpdv, g_dndu, g_dndv, s_n, s_dpdu, s_dpdv, s_dndu, s_dndv, flipNormal);
+    }
+
     GOptional<GShapeIntersection> GTriangle::Intersect(const GRay& ray, GFloat tMax) const
     {
         GOptional<TriangleIntersection> TriIsect = IntersectTriangleBasic(ray, tMax);
@@ -198,25 +244,9 @@ namespace GMath
             return {};
         }
 
+        GSurfaceInteraction Intr = InteractionFromIntersection(*TriIsect, 0, -ray.d);
 
-
-
-        GVector3f dp02 = p0 - p2, dp12 = p1 - p2;
-
-        //GPoint2f uv0 = GPoint2f(0, 0), uv1 = GPoint2f(1, 0), uv2 = GPoint2f(1, 1);
-
-        GVector2f duv02 = uv0 - uv2, duv12 = uv1 - uv2;
-
-        // 着色法线 = 几何法线
-        //s_n = g_n = GNormal3f(Normalize(Cross(dp02, dp12)));
-
-       // ti.b0 * n0 + ti.b1 * n1 + ti.b2 * n2;
-
-        // 打印 dp02
-        std::cout << "dp02 = (" << dp02.x << ", " << dp02.y << ", " << dp02.z << ")" << std::endl;
-
-        // 打印 dp12
-        std::cout << "dp12 = (" << dp12.x << ", " << dp12.y << ", " << dp12.z << ")" << std::endl;
-        return {};
+        return GShapeIntersection(Intr, TriIsect->t);
     }
+
 }

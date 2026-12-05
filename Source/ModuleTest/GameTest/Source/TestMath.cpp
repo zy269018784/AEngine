@@ -19,18 +19,24 @@ using namespace GMath;
 int TestGTriangle()
 {
     GPoint3f p0(0, 0,     0);
-    GPoint3f p1(100, 0,   100);
-    GPoint3f p2(100, 100, 0);
-    GPoint2f uv0(0.3, 0.2);
-    GPoint2f uv1(0.8, 0.6);
-    GPoint2f uv2(0.1, 0.98);
+    GPoint3f p1(100,0, 0);
+    GPoint3f p2(0, 100,  0);
+
+    GPoint2f uv0(0.0, 0.0);
+    GPoint2f uv1(1.0, 0.0);
+    GPoint2f uv2(0.0, 1.0);
     GAbstractShape *Shape = new GTriangle(&p0, &p1, &p2, &uv0, &uv1, &uv2);
     auto Bounds = Shape->Bounds();
     std::cout << Bounds.pMin.x << ", " << Bounds.pMin.y << ", " << Bounds.pMin.z << std::endl;
     std::cout << Bounds.pMax.x << ", " << Bounds.pMax.y << ", " << Bounds.pMax.z << std::endl;
 
-    GRay ray;
-    Shape->Intersect(ray);
+    GRay ray(GPoint3f(10, 10, 10),GVector3f(0, 0, -1));
+   // GRay ray(GPoint3f(0, 0, 10),GVector3f(0, 0, -1));
+
+    GOptional<GShapeIntersection> Intr = Shape->Intersect(ray);
+
+    std::cout << "Intr " << Intr->intr.p().x << ", " << Intr->intr.p().y << ", " << Intr->intr.p().z << std::endl;
+
     return 0;
 }
 

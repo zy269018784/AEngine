@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include <GMath/Shapes/GAbstractShape.h>
+#include <GMath/Intersection/GSurfaceInteraction.h>
+
 namespace GMath
 {
 
@@ -9,7 +11,7 @@ namespace GMath
         // 到三角形的距离
         GFloat t;
 
-        GBool IsHit;
+        //GBool IsHit;
     };
 
     struct Triangle
@@ -36,6 +38,8 @@ namespace GMath
         GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const override final;
 
         TriangleIntersection IntersectTriangleBasic(const GRay& ray, GFloat tMax) const;
+
+        GSurfaceInteraction InteractionFromIntersection(TriangleIntersection TI, GFloat time, GVector3f wo) const;
     private:
         /*
          *  顶点是逆时针方向
