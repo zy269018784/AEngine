@@ -1,16 +1,19 @@
 #pragma once
 #include <GMath/Types/BasicTypes.h>
+#include <GMath/Types/GCompensatedFloat.h>
+#include <GMath/GMath.h>
 #include <GCore/Container/GSpan.h>
+#include <GCore/GOptional.h>
 #include <string>
 
 namespace GMath {
-    // SquareMatrix Definition
+    // GSquareMatrix Definition
     template <int N>
-    class SquareMatrix {
+    class GSquareMatrix {
     public:
-        // SquareMatrix Public Methods
-        static SquareMatrix Zero() {
-            SquareMatrix m;
+        // GSquareMatrix Public Methods
+        static GSquareMatrix Zero() {
+            GSquareMatrix m;
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     m.m[i][j] = 0.f;
@@ -18,62 +21,62 @@ namespace GMath {
         }
 
 
-        SquareMatrix() {
+        GSquareMatrix() {
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     m[i][j] = (i == j) ? 1.f : 0.f;
         }
         
-        SquareMatrix(const GFloat mat[N][N]) {
+        GSquareMatrix(const GFloat mat[N][N]) {
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     m[i][j] = mat[i][j];
         }
 
-        SquareMatrix(GCore::Span<const GFloat> t);
+        GSquareMatrix(GCore::GSpan<const GFloat> t);
 
         template <typename... Args>
-        SquareMatrix(GFloat v, Args... args) {
+        GSquareMatrix(GFloat v, Args... args) {
             static_assert(1 + sizeof...(Args) == N * N,
-                "Incorrect number of values provided to SquareMatrix constructor");
+                "Incorrect number of values provided to GSquareMatrix constructor");
             Init<N>(m, 0, 0, v, args...);
         }
         template <typename... Args>
-        static SquareMatrix Diag(GFloat v, Args... args) {
+        static GSquareMatrix Diag(GFloat v, Args... args) {
             static_assert(1 + sizeof...(Args) == N,
-                "Incorrect number of values provided to SquareMatrix::Diag");
-            SquareMatrix m;
+                "Incorrect number of values provided to GSquareMatrix::Diag");
+            GSquareMatrix m;
             InitDiag<N>(m.m, 0, v, args...);
             return m;
         }
 
         bool IsIdentity() const;
 
-        SquareMatrix operator+(const SquareMatrix& m) const {
-            SquareMatrix r = *this;
+        GSquareMatrix operator+(const GSquareMatrix& m) const {
+            GSquareMatrix r = *this;
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     r.m[i][j] += m.m[i][j];
             return r;
         }
 
-        SquareMatrix operator*(GFloat s) const {
-            SquareMatrix r = *this;
+        GSquareMatrix operator*(GFloat s) const {
+            GSquareMatrix r = *this;
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     r.m[i][j] *= s;
             return r;
         }
 
-        SquareMatrix operator/(GFloat s) const {
-            SquareMatrix r = *this;
+        GSquareMatrix operator/(GFloat s) const {
+            GSquareMatrix r = *this;
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     r.m[i][j] /= s;
             return r;
         }
 
-        bool operator==(const SquareMatrix<N>& m2) const {
+        bool operator==(const GSquareMatrix<N>& m2) const {
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     if (m[i][j] != m2.m[i][j])
@@ -81,7 +84,7 @@ namespace GMath {
             return true;
         }
 
-        bool operator!=(const SquareMatrix<N>& m2) const {
+        bool operator!=(const GSquareMatrix<N>& m2) const {
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j)
                     if (m[i][j] != m2.m[i][j])
@@ -89,7 +92,7 @@ namespace GMath {
             return false;
         }
 
-        bool operator<(const SquareMatrix<N>& m2) const {
+        bool operator<(const GSquareMatrix<N>& m2) const {
             for (int i = 0; i < N; ++i)
                 for (int j = 0; j < N; ++j) {
                     if (m[i][j] < m2.m[i][j])
@@ -100,15 +103,15 @@ namespace GMath {
             return false;
         }
 
-        GCore::Span<const GFloat> operator[](int i) const { return m[i]; }
+        GCore::GSpan<const GFloat> operator[](int i) const { return m[i]; }
         
-        GCore::Span<GFloat> operator[](int i) { return GCore::Span<GFloat>(m[i]); }
+        GCore::GSpan<GFloat> operator[](int i) { return GCore::GSpan<GFloat>(m[i]); }
     private:
         GFloat m[N][N];
     };
     
     template <int N>
-    inline bool SquareMatrix<N>::IsIdentity() const {
+    inline bool GSquareMatrix<N>::IsIdentity() const {
         for (int i = 0; i < N; ++i)
             for (int j = 0; j < N; ++j) {
                 if (i == j) {
@@ -122,8 +125,8 @@ namespace GMath {
     }
 
     template <int N>
-    inline SquareMatrix<N> Transpose(const SquareMatrix<N>& m) {
-        SquareMatrix<N> r;
+    inline GSquareMatrix<N> Transpose(const GSquareMatrix<N>& m) {
+        GSquareMatrix<N> r;
         for (int i = 0; i < N; ++i)
             for (int j = 0; j < N; ++j)
                 r[i][j] = m[j][i];
@@ -131,8 +134,8 @@ namespace GMath {
     }
     
     template <int N>
-    inline GFloat Determinant(const SquareMatrix<N>& m) {
-        SquareMatrix<N - 1> sub;
+    inline GFloat Determinant(const GSquareMatrix<N>& m) {
+        GSquareMatrix<N - 1> sub;
         GFloat det = 0;
         // Inefficient, but we don't currently use N>4 anyway..
         for (int i = 0; i < N; ++i) {
@@ -149,19 +152,19 @@ namespace GMath {
 
     // 1������ʽ��ֵ
     template <>
-    inline GFloat Determinant(const SquareMatrix<1>& m) {
+    inline GFloat Determinant(const GSquareMatrix<1>& m) {
         return m[0][0];
     }
 
     // 2������ʽ��ֵ
     template <>
-    inline GFloat Determinant(const SquareMatrix<2>& m) {
+    inline GFloat Determinant(const GSquareMatrix<2>& m) {
         return DifferenceOfProducts(m[0][0], m[1][1], m[0][1], m[1][0]);
     }
 
     // 3������ʽ��ֵ
     template <>
-    inline GFloat Determinant(const SquareMatrix<3>& m) {
+    inline GFloat Determinant(const GSquareMatrix<3>& m) {
         GFloat minor12 = DifferenceOfProducts(m[1][1], m[2][2], m[1][2], m[2][1]);
         GFloat minor02 = DifferenceOfProducts(m[1][0], m[2][2], m[1][2], m[2][0]);
         GFloat minor01 = DifferenceOfProducts(m[1][0], m[2][1], m[1][1], m[2][0]);
@@ -171,7 +174,7 @@ namespace GMath {
 
     // 4������ʽ��ֵ
     template <>
-    inline GFloat Determinant(const SquareMatrix<4>& m) {
+    inline GFloat Determinant(const GSquareMatrix<4>& m) {
         GFloat s0 = DifferenceOfProducts(m[0][0], m[1][1], m[1][0], m[0][1]);
         GFloat s1 = DifferenceOfProducts(m[0][0], m[1][2], m[1][0], m[0][2]);
         GFloat s2 = DifferenceOfProducts(m[0][0], m[1][3], m[1][0], m[0][3]);
@@ -194,8 +197,8 @@ namespace GMath {
 
     // N���������
     template <int N>
-    //inline Optional<SquareMatrix<N>> Inverse(const SquareMatrix<N>& m)
-    inline SquareMatrix<N> Inverse(const SquareMatrix<N>& m) {
+    //inline Optional<GSquareMatrix<N>> Inverse(const GSquareMatrix<N>& m)
+    inline GSquareMatrix<N> Inverse(const GSquareMatrix<N>& m) {
         int indxc[N], indxr[N];
         int ipiv[N] = { 0 };
         GFloat minv[N][N];
@@ -255,25 +258,25 @@ namespace GMath {
                     Swap(minv[k][indxr[j]], minv[k][indxc[j]]);
             }
         }
-        return SquareMatrix<N>(minv);
+        return GSquareMatrix<N>(minv);
     }
 
     template <int N>
-    SquareMatrix<N> InvertOrExit(const SquareMatrix<N>& m) {
-        Optional<SquareMatrix<N>> inv = Inverse(m);
+    GSquareMatrix<N> InvertOrExit(const GSquareMatrix<N>& m) {
+        GCore::GOptional<GSquareMatrix<N>> inv = Inverse(m);
         return *inv;
     }
 
-    // 3���������
+
     template <>
-    //inline Optional<SquareMatrix<3>> Inverse(const SquareMatrix<3>& m)
-    inline SquareMatrix<3> Inverse(const SquareMatrix<3>& m) {
+    //inline Optional<GSquareMatrix<3>> Inverse(const GSquareMatrix<3>& m)
+    inline GSquareMatrix<3> Inverse(const GSquareMatrix<3>& m) {
         GFloat det = Determinant(m);
         if (det == 0)
             return {};
         GFloat invDet = 1 / det;
 
-        SquareMatrix<3> r;
+        GSquareMatrix<3> r;
 
         r[0][0] = invDet * DifferenceOfProducts(m[1][1], m[2][2], m[1][2], m[2][1]);
         r[1][0] = invDet * DifferenceOfProducts(m[1][2], m[2][0], m[1][0], m[2][2]);
@@ -290,8 +293,8 @@ namespace GMath {
 
     // 4���������
     template <>
-   // inline Optional<SquareMatrix<4>> Inverse(const SquareMatrix<4>& m) {
-    inline SquareMatrix<4> Inverse(const SquareMatrix<4>&m) {
+   // inline Optional<GSquareMatrix<4>> Inverse(const GSquareMatrix<4>& m) {
+    inline GSquareMatrix<4> Inverse(const GSquareMatrix<4>&m) {
         // Via: https://github.com/google/ion/blob/master/ion/math/matrixutils.cc,
         // (c) Google, Apache license.
 
@@ -343,13 +346,13 @@ namespace GMath {
                             s * InnerProduct(-m[3][0], s3, m[3][1], s1, -m[3][2], s0),
                             s * InnerProduct(m[2][0], s3, m[2][2], s0, -m[2][1], s1)} };
 
-        return SquareMatrix<4>(inv);
+        return GSquareMatrix<4>(inv);
     }
 
     template <int N>
-    inline SquareMatrix<N> operator*(const SquareMatrix<N>& m1,
-        const SquareMatrix<N>& m2) {
-        SquareMatrix<N> r;
+    inline GSquareMatrix<N> operator*(const GSquareMatrix<N>& m1,
+        const GSquareMatrix<N>& m2) {
+        GSquareMatrix<N> r;
         for (int i = 0; i < N; ++i)
             for (int j = 0; j < N; ++j) {
                 r[i][j] = 0;
@@ -360,9 +363,9 @@ namespace GMath {
     }
 
     template <>
-    inline SquareMatrix<4> operator*(const SquareMatrix<4>& m1,
-        const SquareMatrix<4>& m2) {
-        SquareMatrix<4> r;
+    inline GSquareMatrix<4> operator*(const GSquareMatrix<4>& m1,
+        const GSquareMatrix<4>& m2) {
+        GSquareMatrix<4> r;
         for (int i = 0; i < 4; ++i)
             for (int j = 0; j < 4; ++j)
                 r[i][j] = InnerProduct(m1[i][0], m2[0][j], m1[i][1], m2[1][j], m1[i][2],
@@ -372,9 +375,9 @@ namespace GMath {
 
     // 3�׾���˷�
     template <>
-    inline SquareMatrix<3> operator*(const SquareMatrix<3>& m1,
-        const SquareMatrix<3>& m2) {
-        SquareMatrix<3> r;
+    inline GSquareMatrix<3> operator*(const GSquareMatrix<3>& m1,
+        const GSquareMatrix<3>& m2) {
+        GSquareMatrix<3> r;
         for (int i = 0; i < 3; ++i)
             for (int j = 0; j < 3; ++j)
                 r[i][j] =
@@ -383,7 +386,7 @@ namespace GMath {
     }
 
     template <int N>
-    inline SquareMatrix<N>::SquareMatrix(GCore::Span<const GFloat> t) {
+    inline GSquareMatrix<N>::GSquareMatrix(GCore::GSpan<const GFloat> t) {
         for (int i = 0; i < N * N; ++i)
             m[i / N][i % N] = t[i];
     }

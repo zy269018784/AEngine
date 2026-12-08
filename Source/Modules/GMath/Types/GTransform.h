@@ -1,14 +1,10 @@
 #pragma once
-#include <Math/GSquareMatrix.h>
-#include <Math/Quaternion.h>
-#include <Util/Optional.h>
-#include <Type/Types.h>
-#include <Math/Math.h>
-#include <Type/Point3fi.h>
-#include <Util/Frame.h>
-#include <GRay/GRay.h>
-#include <Intersection/SurfaceInteraction.h>
-namespace Render
+#include <GMath/Types/GSquareMatrix.h>
+#include <GMath/Types/GQuaternion.h>
+#include <GMath/Util/GFrame.h>
+#include <GMath/Intersection/GSurfaceInteraction.h>
+#include <GCore/GOptional.h>
+namespace GMath
 {
     class GTransform {
     public:
@@ -17,7 +13,7 @@ namespace Render
 
         // 构造函数
         GTransform(const GSquareMatrix<4>& m) : m(m) {
-                Optional<GSquareMatrix<4>> inv = Inverse(m);
+                GCore::GOptional<GSquareMatrix<4>> inv = Inverse(m);
                 if (inv)
                     mInv = *inv;
                 else {
@@ -51,16 +47,16 @@ namespace Render
 
         GTransform & operator*=(const GTransform& t);
 
-        explicit GTransform(const Frame& frame);
+        explicit GTransform(const GFrame& frame);
 
         // 四元数
-        explicit GTransform(Quaternion q);
+        explicit GTransform(GQuaternion q);
 
         // 四元数
-        explicit operator Quaternion() const;
+        explicit operator GQuaternion() const;
 
         // 四元数
-        void Decompose(Vector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const;
+        void Decompose(GVector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const;
 
         template <typename T>
         GNormal3<T> operator()(GNormal3<T>) const;
@@ -86,7 +82,7 @@ namespace Render
 
         GRay operator()(const GRay& r, GFloat* tMax = nullptr) const;
 
-        SurfaceInteraction operator()(const SurfaceInteraction& si) const;
+        GSurfaceInteraction operator()(const GSurfaceInteraction& si) const;
 
     private:
         // GTransform Private Members
@@ -107,13 +103,12 @@ namespace Render
         return GTransform(Transpose(t.GetMatrix()), Transpose(t.GetInverseMatrix()));
     }
 
-    CPU_GPU
-        inline GTransform::GTransform(const Frame& frame) 
+    inline GTransform::GTransform(const GFrame& frame) 
         : GTransform(GSquareMatrix<4>(frame.x.x, frame.x.y, frame.x.z, 0, frame.y.x, frame.y.y,
             frame.y.z, 0, frame.z.x, frame.z.y, frame.z.z, 0, 0, 0, 0,
             1)) {}
 
-    inline GTransform::GTransform(Quaternion q) {
+    inline GTransform::GTransform(GQuaternion q) {
         GFloat xx = q.v.x * q.v.x, yy = q.v.y * q.v.y, zz = q.v.z * q.v.z;
         GFloat xy = q.v.x * q.v.y, xz = q.v.x * q.v.z, yz = q.v.y * q.v.z;
         GFloat wx = q.v.x * q.w, wy = q.v.y * q.w, wz = q.v.z * q.w;
@@ -191,26 +186,26 @@ namespace Render
     }
 
     inline GRay GTransform::ApplyInverse(const GRay& r, GFloat* tMax) const {
-        Point3fi o = ApplyInverse(Point3fi(r.o));
+        GPoint3fi o = ApplyInverse(GPoint3fi(r.o));
 
-        Vector3f d = ApplyInverse(r.d);
+        GVector3f d = ApplyInverse(r.d);
         // Offset ray origin to edge of error bounds and compute _tMax_
         GFloat lengthSquared = LengthSquared(d);
         if (lengthSquared > 0) {
-            Vector3f oError(o.x.Width() / 2, o.y.Width() / 2, o.z.Width() / 2);
+            GVector3f oError(o.x.Width() / 2, o.y.Width() / 2, o.z.Width() / 2);
             GFloat dt = Dot(Abs(d), oError) / lengthSquared;
             o += d * dt;
             if (tMax)
                 *tMax -= dt;
         }
-        //return GRay(Point3f(o), d, r.time, r.medium);
-       // return GRay(Point3f(o), d, r.time);
-        return GRay(Point3f(o), d);
+        //return GRay(GPoint3f(o), d, r.time, r.medium);
+       // return GRay(GPoint3f(o), d, r.time);
+        return GRay(GPoint3f(o), d);
     }
 
     inline GRay GTransform::operator()(const GRay& r, GFloat* tMax) const {
-        Point3fi o = (*this)(Point3fi(r.o));
-        Vector3f d = (*this)(r.d);
+        GPoint3fi o = (*this)(GPoint3fi(r.o));
+        GVector3f d = (*this)(r.d);
         // Offset ray origin to edge of error bounds and compute _tMax_
         if (GFloat lengthSquared = LengthSquared(d); lengthSquared > 0) {
             GFloat dt = Dot(Abs(d), o.Error()) / lengthSquared;
@@ -219,13 +214,12 @@ namespace Render
                 *tMax -= dt;
         }
 
-        //return GRay(Point3f(o), d, r.time, r.medium);
-        return GRay(Point3f(o), d);
+        return GRay(GPoint3f(o), d);
     }
 
 
     // GTransform Function Declarations
-    GTransform Translate(Vector3f delta);
+    GTransform Translate(GVector3f delta);
 
     GTransform Scale(GFloat x, GFloat y, GFloat z);
 
@@ -235,10 +229,10 @@ namespace Render
 
     GTransform RotateZ(GFloat theta);
 
-    GTransform Rotate(GFloat sinTheta, GFloat cosTheta, Vector3f axis);
-    GTransform Rotate(GFloat theta, Vector3f axis);
+    GTransform Rotate(GFloat sinTheta, GFloat cosTheta, GVector3f axis);
+    GTransform Rotate(GFloat theta, GVector3f axis);
 
-    GTransform LookAt(Point3f pos, Point3f look, Vector3f up);
+    GTransform LookAt(GPoint3f pos, GPoint3f look, GVector3f up);
 
     GTransform Orthographic(GFloat znear, GFloat zfar);
 
@@ -247,6 +241,6 @@ namespace Render
     static void showTransform(GTransform& t) {
         const GSquareMatrix<4>& mat = t.GetMatrix();
         for (int i = 0; i < 4; i++)
-            cout << mat[i][0] << " " << mat[i][1] << " " << mat[i][2] << " " << mat[i][3] << endl;
+            std::cout << mat[i][0] << " " << mat[i][1] << " " << mat[i][2] << " " << mat[i][3] << std::endl;
     }
 }

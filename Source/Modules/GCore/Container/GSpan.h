@@ -131,7 +131,7 @@ namespace GCore {
             n -= count;
         }
 
-        GSpan subspan(size_t pos, size_t count = GMath::dynamic_extent) {
+        GSpan subspan(size_t pos, size_t count = GCore::dynamic_extent) {
             size_t np = count < (size() - pos) ? count : (size() - pos);
             return GSpan(ptr + pos, np);
         }

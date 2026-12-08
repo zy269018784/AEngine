@@ -14,7 +14,14 @@
 #include <GMath/Types/GPoint3.h>
 #include <GMath/Shapes/GTriangle.h>
 #include <GMath/Shapes/GAbstractShape.h>
+#include <GMath/Types/GTransform.h>
 using namespace GMath;
+
+int TestTransform()
+{
+    GTransform t;
+    return 0;
+}
 
 int TestGTriangle()
 {

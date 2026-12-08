@@ -1,7 +1,8 @@
 #pragma once
-#include "GCore/GExport.h"
-#include "GMath/Types/GTypes.h"
-#include "GMath/GFloat.h"
+#include <GCore/GExport.h>
+#include <GMath/Types/GTypes.h>
+#include <GMath/GFloat.h>
+#include <GMath/GUtil.h>
 void GEXPORT HelloMath();
 namespace GMath
 {
@@ -269,4 +270,109 @@ namespace GMath
     {
         return std::ceil(A);
     }
+    
+    template <typename T>
+    inline void CoordinateSystem(GVector3<T> v1, GVector3<T>* v2, GVector3<T>* v3) {
+        GFloat sign = std::copysign(GFloat(1), v1.z);
+        GFloat a = -1 / (sign + v1.z);
+        GFloat b = v1.x * v1.y * a;
+        *v2 = GVector3<T>(1 + sign * Sqr(v1.x) * a, sign * b, -sign * v1.x);
+        *v3 = GVector3<T>(b, sign + Sqr(v1.y) * a, -v1.y);
+    }
+
+    template <typename T>
+    inline void CoordinateSystem(GNormal3<T> v1, GVector3<T>* v2, GVector3<T>* v3) {
+        GFloat sign = std::copysign(GFloat(1), v1.z);
+        GFloat a = -1 / (sign + v1.z);
+        GFloat b = v1.x * v1.y * a;
+        *v2 = GVector3<T>(1 + sign * Sqr(v1.x) * a, sign * b, -sign * v1.x);
+        *v3 = GVector3<T>(b, sign + Sqr(v1.y) * a, -v1.y);
+    }
+
+    
+    inline GFloat SafeASin(float x) {
+        //DCHECK(x >= -1.0001 && x <= 1.0001);
+        return std::asin(Clamp(x, -1, 1));
+    }
+
+    inline GFloat SafeACos(float x) {
+        //DCHECK(x >= -1.0001 && x <= 1.0001);
+        return std::acos(Clamp(x, -1, 1));
+    }
+
+    inline double SafeASin(double x) {
+        //DCHECK(x >= -1.0001 && x <= 1.0001);
+        return std::asin(Clamp(x, -1, 1));
+    }
+
+    inline double SafeACos(double x) {
+        //DCHECK(x >= -1.0001 && x <= 1.0001);
+        return std::acos(Clamp(x, -1, 1));
+    }
+    
+    template <typename T>
+    inline T Dot(GVector3<T> v, GVector3<T> w) {
+        return v.x * w.x + v.y * w.y + v.z * w.z;
+    }
+
+    template <typename T>
+    inline T Dot(GVector3<T> v, GPoint3<T> w) {
+        return v.x * w.x + v.y * w.y + v.z * w.z;
+    }
+
+    template <typename T>
+    inline T Dot(GPoint3<T> v, GVector3<T> w) {
+        return v.x * w.x + v.y * w.y + v.z * w.z;
+    }
+
+    template <typename T>
+    inline T Dot(GVector3<T> v, GNormal3<T> w) {
+        return v.x * w.x + v.y * w.y + v.z * w.z;
+    }
+
+    // GNormal3
+    template <typename T>
+    inline T Dot(GNormal3<T> v, GNormal3<T> w) {
+        return v.x * w.x + v.y * w.y + v.z * w.z;
+    }
+
+    template <typename T>
+    inline T Dot(GNormal3<T> v, GVector3<T> w) {
+        return v.x * w.x + v.y * w.y + v.z * w.z;
+    }
+
+    inline float SafeSqrt(float x) {
+        return std::sqrt(fmaxf(0.f, x));
+    }
+    
+    inline GFloat Radians(GFloat deg) {
+        return (Pi / 180) * deg;
+    }
+
+    inline GFloat Degrees(GFloat rad) {
+        return (180 / Pi) * rad;
+    }
+    
+    template <int N>
+    inline void Init(GFloat m[N][N], int i, int j) {}
+
+    template <int N, typename... Args>
+    inline void Init(GFloat m[N][N], int i, int j, GFloat v, Args... args) {
+        m[i][j] = v;
+        if (++j == N) {
+            ++i;
+            j = 0;
+        }
+        Init<N>(m, i, j, args...);
+    }
+
+    template <int N>
+    inline void InitDiag(GFloat m[N][N], int i) {}
+
+    template <int N, typename... Args>
+    inline void InitDiag(GFloat m[N][N], int i, GFloat v, Args... args) {
+        m[i][i] = v;
+        InitDiag<N>(m, i + 1, args...);
+    }
+
 }

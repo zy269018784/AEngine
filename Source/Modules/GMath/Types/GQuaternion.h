@@ -1,0 +1,84 @@
+#pragma once
+#include <GMath/Types/BasicTypes.h>
+
+namespace GMath {
+    class GQuaternion {
+    public:
+        // GQuaternion Public Methods
+        GQuaternion() = default;
+
+        GQuaternion(GVector3f v_, GFloat w_) : v(v_), w(w_) {}
+
+        GQuaternion& operator+=(GQuaternion q) {
+            v += q.v;
+            w += q.w;
+            return *this;
+        }
+
+        GQuaternion operator+(GQuaternion q) const { return { v + q.v, w + q.w }; }
+       
+        GQuaternion& operator-=(GQuaternion q) {
+            v -= q.v;
+            w -= q.w;
+            return *this;
+        }
+    
+        GQuaternion operator-() const { return { -v, -w }; }
+    
+        GQuaternion operator-(GQuaternion q) const { return { v - q.v, w - q.w }; }
+    
+        GQuaternion& operator*=(GFloat f) {
+            v *= f;
+            w *= f;
+            return *this;
+        }
+       
+        GQuaternion operator*(GFloat f) const { return { v * f, w * f }; }
+        
+        GQuaternion& operator/=(GFloat f) {
+            //DCHECK_NE(0, f);
+            v /= f;
+            w /= f;
+            return *this;
+        }
+       
+        GQuaternion operator/(GFloat f) const {
+            //DCHECK_NE(0, f);
+            return { v / f, w / f };
+        }
+
+        //std::string ToString() const;
+
+        // GQuaternion Public Members
+        GVector3f v;
+        GFloat w = 1;
+    };
+
+
+    inline GFloat Dot(GQuaternion q1, GQuaternion q2) {
+        return Dot(q1.v, q2.v) + q1.w * q2.w;
+    }
+
+    inline GFloat Length(GQuaternion q) {
+        return std::sqrt(Dot(q, q));
+    }
+    inline GQuaternion Normalize(GQuaternion q) {
+       // DCHECK_GT(Length(q), 0);
+        return q / Length(q);
+    }
+
+    inline GFloat AngleBetween(GQuaternion q1, GQuaternion q2) {
+        if (Dot(q1, q2) < 0)
+            return Pi - 2 * SafeASin(Length(q1 + q2) / 2);
+        else
+            return 2 * SafeASin(Length(q2 - q1) / 2);
+    }
+
+    // http://www.plunk.org/~hatch/rightway.html
+    inline GQuaternion Slerp(GFloat t, GQuaternion q1, GQuaternion q2) {
+        GFloat theta = AngleBetween(q1, q2);
+        GFloat sinThetaOverTheta = SinXOverX(theta);
+        return q1 * (1 - t) * SinXOverX((1 - t) * theta) / sinThetaOverTheta +
+            q2 * t * SinXOverX(t * theta) / sinThetaOverTheta;
+    }
+}
