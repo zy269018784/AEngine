@@ -1,6 +1,5 @@
 #include <Shapes/GTriangle.h>
-#include <Types/GTypes.h>
-#include <Types/GTypes.h>
+#include <GMath/Types/GTypes.h>
 #include <GMath/GMath.h>
 namespace GMath
 {

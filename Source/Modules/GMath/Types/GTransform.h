@@ -4,14 +4,18 @@
 #include <GMath/Util/GFrame.h>
 #include <GMath/Intersection/GSurfaceInteraction.h>
 #include <GCore/GOptional.h>
+using namespace GCore;
 namespace GMath
 {
-    class GTransform {
+    /*
+     * GTransform 依赖GSurfaceInteraction
+     */
+    class GEXPORT GTransform {
     public:
         GTransform() = default;
 
         GTransform(const GSquareMatrix<4>& m) : m(m) {
-                GCore::GOptional<GSquareMatrix<4>> inv = Inverse(m);
+                GOptional<GSquareMatrix<4>> inv = Inverse(m);
                 if (inv)
                     mInv = *inv;
                 else {

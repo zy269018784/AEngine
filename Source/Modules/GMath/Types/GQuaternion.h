@@ -2,7 +2,7 @@
 #include <GMath/Types/BasicTypes.h>
 
 namespace GMath {
-    class GQuaternion {
+    class GEXPORT GQuaternion {
     public:
         // GQuaternion Public Methods
         GQuaternion() = default;

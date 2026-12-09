@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <GCore/GHostDevice.h>
+#include <GMath/Types/BasicTypes.h>
 #include <limits> 
 #include <cstring>
 #include <algorithm>

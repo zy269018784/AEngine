@@ -1,6 +1,6 @@
 #pragma once
 #include <GMath/Types/BasicTypes.h>
-#include <GMath/GFloat.h>
+#include <GMath/Types/GFloat.h>
 #include <type_traits>
 
 namespace GMath {

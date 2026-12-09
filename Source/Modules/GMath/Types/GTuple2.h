@@ -1,7 +1,8 @@
 #pragma once
 #include <cmath>
 #include <algorithm>
-#include "BasicTypes.h"
+#include <GCore/GExport.h>
+#include <GMath/Types/BasicTypes.h>
 
 namespace GMath {
     /**
@@ -11,7 +12,7 @@ namespace GMath {
      * @tparam T Component type
      */
     template <template <typename> class Child, typename T>
-    class GTuple2 {
+    class GEXPORT GTuple2 {
     public:
         GTuple2() = default;
 

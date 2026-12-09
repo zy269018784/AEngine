@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <cstring>
 
-namespace Core {
+namespace GCore {
     class GHostMemoryResource : public GMemoryResource {
     private:
         void* do_allocate(size_t size, size_t alignment);

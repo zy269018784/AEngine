@@ -2,14 +2,15 @@
 #include <GMath/Types/BasicTypes.h>
 #include <GMath/Types/GCompensatedFloat.h>
 #include <GMath/GMath.h>
-#include <GCore/Container/GSpan.h>
+#include <GMath/Container/GSpan.h>
 #include <GCore/GOptional.h>
 #include <string>
+
 
 namespace GMath {
     // GSquareMatrix Definition
     template <int N>
-    class GSquareMatrix {
+    class GEXPORT GSquareMatrix {
     public:
         // GSquareMatrix Public Methods
         static GSquareMatrix Zero() {
@@ -33,7 +34,7 @@ namespace GMath {
                     m[i][j] = mat[i][j];
         }
 
-        GSquareMatrix(GCore::GSpan<const GFloat> t);
+        GSquareMatrix(GSpan<const GFloat> t);
 
         template <typename... Args>
         GSquareMatrix(GFloat v, Args... args) {
@@ -103,9 +104,9 @@ namespace GMath {
             return false;
         }
 
-        GCore::GSpan<const GFloat> operator[](int i) const { return m[i]; }
+        GSpan<const GFloat> operator[](int i) const { return m[i]; }
         
-        GCore::GSpan<GFloat> operator[](int i) { return GCore::GSpan<GFloat>(m[i]); }
+        GSpan<GFloat> operator[](int i) { return GSpan<GFloat>(m[i]); }
     private:
         GFloat m[N][N];
     };
@@ -379,7 +380,7 @@ namespace GMath {
     }
 
     template <int N>
-    inline GSquareMatrix<N>::GSquareMatrix(GCore::GSpan<const GFloat> t) {
+    inline GSquareMatrix<N>::GSquareMatrix(GSpan<const GFloat> t) {
         for (int i = 0; i < N * N; ++i)
             m[i / N][i % N] = t[i];
     }

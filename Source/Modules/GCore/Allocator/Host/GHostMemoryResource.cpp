@@ -34,7 +34,7 @@ namespace GCore {
         ::memset(devPtr, value, bytes);
     }
 
-    bool GHostMemoryResource::do_is_equal(const MemoryResource& other) const noexcept {
+    bool GHostMemoryResource::do_is_equal(const GMemoryResource& other) const noexcept {
         return this == &other;
     }
 

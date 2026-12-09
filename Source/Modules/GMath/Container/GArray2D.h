@@ -1,11 +1,14 @@
 #pragma once
 #include <GCore/GHostDevice.h>
-#include <GCore/Container/GSpan.h>
+#include <GMath/Container/GSpan.h>
 #include <GCore/Allocator/GPolymorphicAllocator.h>
+#include <GMath/Types/GBounds2.h>
+#include <GMath/Types/GPoint2.h>
 #include <GMath/Types/BasicTypes.h>
+#include <GMath/Types/GTypeDeclaration.h>
 #include <initializer_list>
-using namespace GMath;
-namespace GCore {
+using namespace GCore;
+namespace GMath {
 
     // GArray2D Definition
     template <typename T>

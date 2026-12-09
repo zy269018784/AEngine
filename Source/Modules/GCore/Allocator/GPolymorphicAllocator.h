@@ -1,13 +1,14 @@
 #pragma once
 #include <GCore/Allocator/GMemoryResource.h>
+#include <GCore/GExport.h>
 #include <cstddef>
 #include <type_traits>
 #include <utility>
 
 namespace GCore {
-    GMemoryResource* new_delete_resource() noexcept;
+    GEXPORT GMemoryResource* new_delete_resource() noexcept;
 
-    class GPolymorphicAllocator {
+    class GEXPORT GPolymorphicAllocator {
     public:
         using value_type = std::byte;
 

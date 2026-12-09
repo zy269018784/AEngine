@@ -1,11 +1,11 @@
 #pragma once
 #include <GCore/GHostDevice.h>
-
+#include <GCore/GExport.h>
 #include <iterator>
 #include <type_traits>
 #include <vector>
 
-namespace GCore {
+namespace GMath {
 
     namespace span_internal {
 
@@ -133,7 +133,7 @@ namespace GCore {
             n -= count;
         }
 
-        G_HOST_DEVICE GSpan subspan(size_t pos, size_t count = GCore::dynamic_extent) {
+        G_HOST_DEVICE GSpan subspan(size_t pos, size_t count = GMath::dynamic_extent) {
             size_t np = count < (size() - pos) ? count : (size() - pos);
             return GSpan(ptr + pos, np);
         }

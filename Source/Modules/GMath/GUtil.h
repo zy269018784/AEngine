@@ -1,4 +1,5 @@
 #pragma once
+#include <GMath/Types/BasicTypes.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GCore/GHostDevice.h>
 #include <algorithm>

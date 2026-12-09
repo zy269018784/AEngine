@@ -12,8 +12,10 @@ enable_language(CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set (USE_CUDA true)
+# CUDA
+set (USE_CUDA false)
 if (${USE_CUDA})
+    find_package(CUDAToolkit)
     enable_language (CUDA)
     set (CMAKE_CUDA_STANDARD 17)
     # CheckLanguage
@@ -24,7 +26,30 @@ if (${USE_CUDA})
     else ()
         message (STATUS "CUDA not found")
     endif ()
+endif ()
 
+# 检查编译选项
+include (CheckIncludeFiles)
+
+include (CheckCXXSourceCompiles)
+check_cxx_source_compiles ( "
+#include <malloc.h>
+int main() { void * ptr = _aligned_malloc(1024, 32); }
+" HAVE__ALIGNED_MALLOC )
+
+check_cxx_source_compiles ( "
+#include <stdlib.h>
+int main() {
+  void *ptr;
+  posix_memalign(&ptr, 32, 1024);
+} " HAVE_POSIX_MEMALIGN )
+
+if (HAVE__ALIGNED_MALLOC)
+    list (APPEND COMPILE_DEFINITIONS "RENDER_HAVE__ALIGNED_MALLOC")
+elseif (HAVE_POSIX_MEMALIGN)
+    list (APPEND COMPILE_DEFINITIONS "RENDER_HAVE_POSIX_MEMALIGN")
+else ()
+    message (SEND_ERROR "Unable to find a way to allocate aligned memory")
 endif ()
 
 # 清空SRC_LIST, INCLUDE_PATH
@@ -39,11 +64,12 @@ file(GLOB_RECURSE MODULE_SRC_LIST       ${PROJECT_SOURCE_DIR}/*.cpp
         ${PROJECT_SOURCE_DIR}/*.c
         ${PROJECT_SOURCE_DIR}/*.h)
 list (APPEND SRC_LIST ${MODULE_SRC_LIST})
-
+message(STATUS "CUDA_PATH=${CUDA_PATH}")
+message(STATUS "CUDA_TOOLKIT_ROOT_DIR=${CUDA_TOOLKIT_ROOT_DIR}")
 if (${USE_CUDA})
     list (APPEND LIBRARYS
-            cudadevrt.lib
-            cudart_static.lib
+            cudadevrt
+            cudart_static
     )
 endif()
 
@@ -65,3 +91,6 @@ if (${USE_CUDA})
     set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
     set_target_properties(${PROJECT_NAME} PROPERTIES CUDA_RESOLVE_DEVICE_SYMBOLS ON)
 endif ()
+
+# 增加编译选项
+target_compile_definitions (${PROJECT_NAME} PUBLIC ${COMPILE_DEFINITIONS})

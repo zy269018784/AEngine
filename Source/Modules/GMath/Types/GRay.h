@@ -8,7 +8,7 @@ namespace GMath {
      * @brief GRay defined by origin and direction
      * @note Represents a ray in 3D space: R(t) = o + d * t
      */
-    class GRay {
+    class GEXPORT GRay {
     public:
         // ========================================================================
         // Constructors

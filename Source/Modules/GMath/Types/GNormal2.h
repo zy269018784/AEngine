@@ -14,7 +14,7 @@ namespace GMath {
      *       Normals transform differently from vectors under non-uniform scaling
      */
     template <typename T>
-    class  GNormal2 : public GTuple2< GNormal2, T> {
+    class GEXPORT GNormal2 : public GTuple2< GNormal2, T> {
     public:
         // ========================================================================
         // Using declarations to bring base class members into scope

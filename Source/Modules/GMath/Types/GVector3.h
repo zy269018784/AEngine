@@ -11,7 +11,7 @@ namespace GMath {
 
     // GVector3 Definition
     template <typename T>
-    class GVector3 : public GTuple3<GVector3, T> {
+    class GEXPORT GVector3 : public GTuple3<GVector3, T> {
     public:
         // GVector3 Public Methods
         using GTuple3<GVector3, T>::x;

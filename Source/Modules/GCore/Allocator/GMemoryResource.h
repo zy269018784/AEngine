@@ -1,7 +1,8 @@
 #pragma once
 #include <cstddef>
+#include <GCore/GExport.h>
 namespace GCore {
-    class GMemoryResource {
+    class GEXPORT GMemoryResource {
         static constexpr size_t max_align = alignof(std::max_align_t);
     public:
         virtual ~GMemoryResource();

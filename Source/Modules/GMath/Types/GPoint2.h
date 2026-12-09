@@ -14,7 +14,7 @@ namespace GMath {
      *       Points and vectors have different transformation behaviors.
      */
     template <typename T>
-    class GPoint2 : public GTuple2<GPoint2, T> {
+    class GEXPORT GPoint2 : public GTuple2<GPoint2, T> {
     public:
         // ========================================================================
         // Using declarations to bring base class members into scope

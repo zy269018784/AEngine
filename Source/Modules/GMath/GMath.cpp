@@ -1,5 +1,5 @@
 #include <iostream>
-#include "GMath/GMath.h"
+#include "GMath//GMath.h"
 
 void GEXPORT HelloMath()
 {

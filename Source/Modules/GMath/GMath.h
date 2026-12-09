@@ -2,8 +2,10 @@
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
 #include <GMath/Types/GTypes.h>
-#include <GMath/GFloat.h>
+#include <GMath/Types/GFloat.h>
 #include <GMath/GUtil.h>
+#include <GMath/Types/GTypeDeclaration.h>
+
 void GEXPORT HelloMath();
 namespace GMath
 {

@@ -1,4 +1,5 @@
 #include <GMath/Types/GTransform.h>
+#include <GMath/Types/GTypeDeclaration.h>
 
 namespace GMath {
 

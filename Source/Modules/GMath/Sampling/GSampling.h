@@ -1,9 +1,9 @@
 #pragma once
 #include <GMath/Types/BasicTypes.h>
-#include <GCore/Container/GArray.h>
-#include <GCore/Container/GArray2D.h>
-#include <GCore/Container/GSpan.h>
-#include <GCore/Container/GVector.h>
+#include <GMath/Container/GArray.h>
+#include <GMath/Container/GArray2D.h>
+#include <GMath/Container/GSpan.h>
+#include <GMath/Container/GVector.h>
 #include <GCore/Allocator/GPolymorphicAllocator.h>
 #include <GCore/GHostDevice.h>
 #include <GCore/GOptional.h>
@@ -65,7 +65,7 @@ namespace GMath
     }
 
     // 采样三角形的重心坐标
-    G_HOST_DEVICE inline GCore::GArray<GFloat, 3> SampleUniformTriangle(GPoint2f u) {
+    G_HOST_DEVICE inline GArray<GFloat, 3> SampleUniformTriangle(GPoint2f u) {
         GFloat b0, b1;
         if (u[0] < u[1]) {
             b0 = u[0] / 2;
@@ -95,10 +95,10 @@ namespace GMath
    public:
        G_HOST_DEVICE GPiecewiseConstant1D() = default;
        G_HOST_DEVICE GPiecewiseConstant1D(GCore::GAllocator alloc) : func(alloc), cdf(alloc) {}
-       G_HOST_DEVICE GPiecewiseConstant1D(GCore::GSpan<const GFloat> f, GCore::GAllocator alloc = {})
+       G_HOST_DEVICE GPiecewiseConstant1D(GSpan<const GFloat> f, GCore::GAllocator alloc = {})
            : GPiecewiseConstant1D(f, 0., 1., alloc) {}
 
-       G_HOST_DEVICE GPiecewiseConstant1D(GCore::GSpan<const GFloat> f, GFloat min, GFloat max,
+       G_HOST_DEVICE GPiecewiseConstant1D(GSpan<const GFloat> f, GFloat min, GFloat max,
            GCore::GAllocator alloc = {})
            : func(f.begin(), f.end(), alloc), cdf(f.size() + 1, alloc), min(min), max(max) {
            //CHECK_GT(max, min);
@@ -185,7 +185,7 @@ namespace GMath
        }
 
 
-       GCore::GVector<GFloat> func, cdf;
+       GVector<GFloat> func, cdf;
        GFloat min, max;
        GFloat funcInt = 0;
    };
@@ -196,15 +196,15 @@ namespace GMath
        // GPiecewiseConstant2D Public Methods
        G_HOST_DEVICE GPiecewiseConstant2D() = default;
        G_HOST_DEVICE GPiecewiseConstant2D(GCore::GAllocator alloc) : pConditionalV(alloc), pMarginal(alloc) {}
-       G_HOST_DEVICE GPiecewiseConstant2D(GCore::GSpan<const GFloat> data, int nx, int ny,
+       G_HOST_DEVICE GPiecewiseConstant2D(GSpan<const GFloat> data, int nx, int ny,
            GCore::GAllocator alloc = {})
            : GPiecewiseConstant2D(data, nx, ny, GBounds2f(GPoint2f(0, 0), GPoint2f(1, 1)),
                alloc) {}
-       G_HOST_DEVICE explicit GPiecewiseConstant2D(const GCore::GArray2D<GFloat>& data, GCore::GAllocator alloc = {})
-           : GPiecewiseConstant2D(GCore::GSpan<const GFloat>(data), data.XSize(), data.YSize(),
+       G_HOST_DEVICE explicit GPiecewiseConstant2D(const GMath::GArray2D<GFloat>& data, GCore::GAllocator alloc = {})
+           : GPiecewiseConstant2D(GSpan<const GFloat>(data), data.XSize(), data.YSize(),
                alloc) {}
-       G_HOST_DEVICE GPiecewiseConstant2D(const GCore::GArray2D<GFloat>& data, GBounds2f domain, GCore::GAllocator alloc = {})
-           : GPiecewiseConstant2D(GCore::GSpan<const GFloat>(data), data.XSize(), data.YSize(),
+       G_HOST_DEVICE GPiecewiseConstant2D(const GMath::GArray2D<GFloat>& data, GBounds2f domain, GCore::GAllocator alloc = {})
+           : GPiecewiseConstant2D(GSpan<const GFloat>(data), data.XSize(), data.YSize(),
                domain, alloc) {}
 
        G_HOST_DEVICE size_t BytesUsed() const {
@@ -229,7 +229,7 @@ namespace GMath
        static void TestCompareDistributions(const GPiecewiseConstant2D& da,
            const GPiecewiseConstant2D& db, GFloat eps = 1e-5);
 
-       GPiecewiseConstant2D(GCore::GSpan<const GFloat> func, int nu, int nv, GBounds2f domain,
+       GPiecewiseConstant2D(GSpan<const GFloat> func, int nu, int nv, GBounds2f domain,
            GCore::GAllocator alloc = {})
            : domain(domain), pConditionalV(alloc), pMarginal(alloc) {
            //CHECK_EQ(func.size(), (size_t)nu * (size_t)nv);

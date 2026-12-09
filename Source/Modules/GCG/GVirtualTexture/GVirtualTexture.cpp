@@ -1,5 +1,5 @@
 #include "GCG/GVirtualTexture/GVirtualTexture.h"
-#include "GMath/GMath.h"
+#include "../../GMath/GMath.h"
 void GVirtualTexture::SetPageSize(std::int32_t Size)
 {
     PageSize = GMath::GVector2i(Size, Size);

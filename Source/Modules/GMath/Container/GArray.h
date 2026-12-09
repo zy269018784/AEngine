@@ -1,9 +1,10 @@
 #pragma once
 
 #include <initializer_list>
+#include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
 
-namespace GCore
+namespace GMath
 {
     template <typename T, int N>
     class GEXPORT GArray {

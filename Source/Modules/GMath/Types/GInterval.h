@@ -4,7 +4,7 @@
 
 namespace GMath {
     //  GInterval Definition
-    class  GInterval {
+    class GEXPORT GInterval {
     public:
         //  GInterval Public Methods
         GInterval() = default;

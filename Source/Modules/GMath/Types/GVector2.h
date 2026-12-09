@@ -4,7 +4,7 @@
 namespace GMath {
     // GVector2 Definition
     template <typename T>
-    class GVector2 : public GTuple2<GVector2, T> {
+    class GEXPORT GVector2 : public GTuple2<GVector2, T> {
     public:
        // GVector2 Public Methods
        using GTuple2<GVector2, T>::x;

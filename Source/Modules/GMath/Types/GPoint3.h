@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <GCore/GExport.h>
 #include <GMath/Types/GTuple3.h>
 
 namespace GMath {
@@ -14,7 +15,7 @@ namespace GMath {
      *       Points and vectors have different transformation behaviors.
      */
     template <typename T>
-    class GPoint3 : public GTuple3<GPoint3, T> {
+    class GEXPORT GPoint3 : public GTuple3<GPoint3, T> {
     public:
         // ========================================================================
         // Using declarations to bring base class members into scope

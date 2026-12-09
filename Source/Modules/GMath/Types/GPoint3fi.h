@@ -2,7 +2,7 @@
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GInterval.h>
 namespace GMath {
-    class GPoint3fi : public GPoint3< GInterval> {
+    class GEXPORT GPoint3fi : public GPoint3< GInterval> {
     public:
         using GPoint3< GInterval>::x;
         using GPoint3< GInterval>::y;

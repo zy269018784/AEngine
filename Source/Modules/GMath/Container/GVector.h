@@ -1,8 +1,10 @@
 #pragma once
+#include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
 #include <GCore/Allocator/GPolymorphicAllocator.h>
-
-namespace GCore {
+#include <iterator>
+using namespace  GCore;
+namespace GMath {
     template <typename T, class Allocator = GPolymorphicAllocator>
     class GEXPORT GVector {
     public:

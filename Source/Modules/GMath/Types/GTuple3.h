@@ -2,8 +2,8 @@
 #include <cmath>
 #include <algorithm>
 #include "BasicTypes.h"
-#include <GMath/GFloat.h>
-#include <GCore/Container/GArray.h>
+#include <GMath/Types/GFloat.h>
+#include <GMath/Container/GArray.h>
 namespace GMath {
 
     /**
@@ -13,7 +13,7 @@ namespace GMath {
      * @tparam T Component type (typically float or double)
      */
     template <template <typename> class Child, typename T>
-    class GTuple3 {
+    class GEXPORT GTuple3 {
     public:
         GTuple3() = default;
 
@@ -396,7 +396,7 @@ namespace GMath {
     }
 
     template <template <class> class C, typename T>
-    inline C<T> Permute(GTuple3<C, T> t, GCore::GArray<int, 3> p) {
+    inline C<T> Permute(GTuple3<C, T> t, GArray<int, 3> p) {
         return { t[p[0]], t[p[1]], t[p[2]] };
     }
 

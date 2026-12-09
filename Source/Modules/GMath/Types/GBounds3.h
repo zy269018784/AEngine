@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <GMath/Types/GTuple3.h>
 #include <GMath/Types/GPoint3.h>
-#include <GMath/GFloat.h>
+#include <GMath/Types/GFloat.h>
 #include <GMath/Types/GTypeDeclaration.h>
 namespace GMath {
     // ========================================================================
@@ -13,7 +13,7 @@ namespace GMath {
      * @tparam T Component type (int, float, double, etc.)
      */
     template <typename T>
-    class  GBounds3 {
+    class GEXPORT GBounds3 {
     public:
         // ========================================================================
         // Constructors
