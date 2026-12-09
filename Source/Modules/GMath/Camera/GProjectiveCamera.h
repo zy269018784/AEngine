@@ -7,9 +7,9 @@ namespace GMath {
     class GProjectiveCamera : public GCameraBase {
     public:
         // GProjectiveCamera Public Methods
-        GProjectiveCamera() = default;
+        G_HOST_DEVICE GProjectiveCamera() = default;
 
-        GProjectiveCamera(CameraBaseParameters baseParameters,
+        G_HOST_DEVICE GProjectiveCamera(GCameraBaseParameters baseParameters,
             const GTransform& screenFromCamera, GBounds2f screenWindow,
             GFloat lensRadius, GFloat focalDistance)
             : GCameraBase(baseParameters),
@@ -21,11 +21,11 @@ namespace GMath {
             NDCFromScreen =
                 Scale(1 / (screenWindow.pMax.x - screenWindow.pMin.x),
                     1 / (screenWindow.pMax.y - screenWindow.pMin.y), 1) *
-                Translate(Vector3f(-screenWindow.pMin.x, -screenWindow.pMax.y, 0));
+                Translate(GVector3f(-screenWindow.pMin.x, -screenWindow.pMax.y, 0));
 
             // -> raster 
             rasterFromNDC =
-                Scale(film.FullResolution().x, -film.FullResolution().y, 1);
+                Scale(film.fullResolution.x, -film.fullResolution.y, 1);
             rasterFromScreen = rasterFromNDC * NDCFromScreen;
 
             // -> screen

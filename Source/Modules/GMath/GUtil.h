@@ -1,35 +1,35 @@
 #pragma once
 #include <GMath/Types/GTypeDeclaration.h>
-
+#include <GCore/GHostDevice.h>
 #include <algorithm>
 #include <cmath>
 namespace GMath {
 	template <typename T>
-	 inline void Swap(T& a, T& b) {
+	 G_HOST_DEVICE inline void Swap(T& a, T& b) {
 		T tmp = std::move(a);
 		a = std::move(b);
 		b = std::move(tmp);
 	}
 
 	template <typename T>
-	 inline T Mod(T a, T b) {
+	 G_HOST_DEVICE inline T Mod(T a, T b) {
 		T result = a - b * (a / b);
 		return (T)((result < 0) ? result + b : result);
 	}
 
 	template <template <typename> class Child, typename T>
 	typename std::enable_if <!std::is_same<Child<T>, T>::value, Child<T> > ::type
-	inline  Mod(Child<T> a, T b) {
+	G_HOST_DEVICE inline  Mod(Child<T> a, T b) {
 		return { fmodf(a.x, b), fmodf(a.y, b), fmodf(a.z, b) };
 	}
 
 	template <template <typename> class Child, typename T>
-	 inline Child<T> Mod(Child<T> a, Child<T> b) {
+	 G_HOST_DEVICE inline Child<T> Mod(Child<T> a, Child<T> b) {
 		return { fmodf(a.x, b.x), fmodf(a.y, b.y), fmodf(a.z, b.z) };
 	}
 
 	template <typename T, typename U, typename V>
-	inline constexpr T Clamp(T val, U low, V high) {
+	G_HOST_DEVICE inline constexpr T Clamp(T val, U low, V high) {
 		if (val < low)
 			return T(low);
 		else if (val > high)
@@ -39,30 +39,30 @@ namespace GMath {
 	}
 
 	template <typename T>
-	 inline T Mix(T a, T b, T s) {
+	 G_HOST_DEVICE inline T Mix(T a, T b, T s) {
 		T result = (1.f - s) * a + s * b;
 		return result;
 	}
 
 
-	 inline GFloat SinXOverX(GFloat x) {
+	 G_HOST_DEVICE inline GFloat SinXOverX(GFloat x) {
 		if (1 + x * x == 1)
 			return 1;
 		return std::sin(x) / x;
 	}
 
-	 inline GFloat Sinc(GFloat x) {
+	 G_HOST_DEVICE inline GFloat Sinc(GFloat x) {
 		return SinXOverX(Pi * x);
 	}
 
-	 inline GFloat WindowedSinc(GFloat x, GFloat radius, GFloat tau) {
+	 G_HOST_DEVICE inline GFloat WindowedSinc(GFloat x, GFloat radius, GFloat tau) {
 		if (std::abs(x) > radius)
 			return 0;
 		return Sinc(x) * Sinc(x / tau);
 	}
 
 	//template <typename Ta, typename Tb, typename Tc, typename Td>
-	//CPU_GPU inline auto DifferenceOfProducts(Ta a, Tb b, Tc c, Td d) {
+	//CPU_GPU G_HOST_DEVICE inline auto DifferenceOfProducts(Ta a, Tb b, Tc c, Td d) {
 	//	auto cd = c * d;
 	//	auto differenceOfProducts = FMA(a, b, -cd);
 	//	auto error = FMA(-c, d, cd);

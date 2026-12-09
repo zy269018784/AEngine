@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <GCore/GHostDevice.h>
 #include <limits> 
 #include <cstring>
 #include <algorithm>
@@ -20,12 +21,12 @@ namespace GMath
      * @return false for all integral types
      */
     template <typename T>
-    inline typename std::enable_if_t<std::is_integral_v<T>, bool> IsInf(T v) {
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_integral_v<T>, bool> IsInf(T v) {
         return false;
     }
 
     template <typename T>
-    inline typename std::enable_if_t<std::is_floating_point_v<T>, bool> IsInf(T v) {
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_floating_point_v<T>, bool> IsInf(T v) {
 
         return std::isinf(v);
     }
@@ -38,7 +39,7 @@ namespace GMath
      * @return true if value is finite (not inf or nan)
      */
     template <typename T>
-    inline typename std::enable_if_t<std::is_floating_point_v<T>, bool>
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_floating_point_v<T>, bool>
     IsFinite(T v) {
         return std::isfinite(v);
     }
@@ -50,7 +51,7 @@ namespace GMath
      * @return true for all integral types
      */
     template <typename T>
-    inline typename std::enable_if_t<std::is_integral_v<T>, bool> IsFinite(T v) {
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_integral_v<T>, bool> IsFinite(T v) {
         return true;
     }
 
@@ -59,7 +60,7 @@ namespace GMath
      * @param n Number of operations
      * @return Gamma factor: (n * MachineEpsilon) / (1 - n * MachineEpsilon)
      */
-    inline constexpr GFloat gamma(int n) {
+    G_HOST_DEVICE inline constexpr GFloat gamma(int n) {
         return (n * MachineEpsilon) / (1 - n * MachineEpsilon);
     }
 
@@ -76,7 +77,7 @@ namespace GMath
      * @return a * b + c
      */
     template <typename T>
-    inline typename std::enable_if_t<std::is_integral_v<T>, T> FMA(T a, T b, T c) {
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_integral_v<T>, T> FMA(T a, T b, T c) {
         return a * b + c;
     }
 
@@ -87,7 +88,7 @@ namespace GMath
      * @param c Addend
      * @return a * b + c with single rounding
      */
-    inline GFloat FMA(GFloat a, GFloat b, GFloat c) {
+    G_HOST_DEVICE inline GFloat FMA(GFloat a, GFloat b, GFloat c) {
         return std::fma(a, b, c);
     }
 
@@ -120,7 +121,7 @@ namespace GMath
      * @param f Input float
      * @return Bit representation of the float
      */
-    inline std::uint32_t FloatToBits(float f) {
+    G_HOST_DEVICE inline std::uint32_t FloatToBits(float f) {
         return Bit_Cast<std::uint32_t, float>(f);
     }
 
@@ -129,7 +130,7 @@ namespace GMath
      * @param ui Input uint32_t
      * @return GFloat with the given bit representation
      */
-    inline float BitsToFloat(std::uint32_t ui) {
+    G_HOST_DEVICE inline float BitsToFloat(std::uint32_t ui) {
         return Bit_Cast<float, std::uint32_t>(ui);
     }
 
@@ -142,7 +143,7 @@ namespace GMath
      * @param v Input float
      * @return Smallest float > v (or v if already +inf)
      */
-    inline float NextFloatUp(float v) {
+    G_HOST_DEVICE inline float NextFloatUp(float v) {
         // Handle infinity and negative zero
         if (IsInf(v) && v > 0.f)
             return v;
@@ -163,7 +164,7 @@ namespace GMath
      * @param v Input float
      * @return Largest float < v (or v if already -inf)
      */
-    inline float NextFloatDown(float v) {
+    G_HOST_DEVICE inline float NextFloatDown(float v) {
         // Handle infinity and positive zero
         if (IsInf(v) && v < 0.)
             return v;
@@ -188,7 +189,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatUp(a + b)
      */
-    inline GFloat AddRoundUp(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat AddRoundUp(GFloat a, GFloat b) {
         return NextFloatUp(a + b);
     }
 
@@ -198,7 +199,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatDown(a + b)
      */
-    inline GFloat AddRoundDown(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat AddRoundDown(GFloat a, GFloat b) {
         return NextFloatDown(a + b);
     }
 
@@ -208,7 +209,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatUp(a - b)
      */
-    inline GFloat SubRoundUp(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat SubRoundUp(GFloat a, GFloat b) {
         return AddRoundUp(a, -b);
     }
 
@@ -218,7 +219,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatDown(a - b)
      */
-    inline GFloat SubRoundDown(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat SubRoundDown(GFloat a, GFloat b) {
         return AddRoundDown(a, -b);
     }
 
@@ -228,7 +229,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatUp(a * b)
      */
-    inline GFloat MulRoundUp(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat MulRoundUp(GFloat a, GFloat b) {
         return NextFloatUp(a * b);
     }
 
@@ -238,7 +239,7 @@ namespace GMath
      * @param b Second operand
      * @return NextFloatDown(a * b)
      */
-    inline GFloat MulRoundDown(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat MulRoundDown(GFloat a, GFloat b) {
         return NextFloatDown(a * b);
     }
 
@@ -248,7 +249,7 @@ namespace GMath
      * @param b Denominator
      * @return NextFloatUp(a / b)
      */
-    inline GFloat DivRoundUp(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat DivRoundUp(GFloat a, GFloat b) {
         return NextFloatUp(a / b);
     }
 
@@ -258,7 +259,7 @@ namespace GMath
      * @param b Denominator
      * @return NextFloatDown(a / b)
      */
-    inline GFloat DivRoundDown(GFloat a, GFloat b) {
+    G_HOST_DEVICE inline GFloat DivRoundDown(GFloat a, GFloat b) {
         return NextFloatDown(a / b);
     }
 
@@ -267,7 +268,7 @@ namespace GMath
      * @param a Input value
      * @return NextFloatUp(sqrt(a))
      */
-    inline GFloat SqrtRoundUp(GFloat a) {
+    G_HOST_DEVICE inline GFloat SqrtRoundUp(GFloat a) {
         return NextFloatUp(std::sqrt(a));
     }
 
@@ -276,7 +277,7 @@ namespace GMath
      * @param a Input value
      * @return max(0, NextFloatDown(sqrt(a)))
      */
-    inline GFloat SqrtRoundDown(GFloat a) {
+    G_HOST_DEVICE inline GFloat SqrtRoundDown(GFloat a) {
         return std::max<GFloat>(0, NextFloatDown(std::sqrt(a)));
     }
 
@@ -287,7 +288,7 @@ namespace GMath
      * @param c Addend
      * @return NextFloatUp(FMA(a, b, c))
      */
-    inline GFloat FMARoundUp(GFloat a, GFloat b, GFloat c) {
+    G_HOST_DEVICE inline GFloat FMARoundUp(GFloat a, GFloat b, GFloat c) {
         return NextFloatUp(FMA(a, b, c));
     }
 
@@ -298,7 +299,7 @@ namespace GMath
      * @param c Addend
      * @return NextFloatDown(FMA(a, b, c))
      */
-    inline GFloat FMARoundDown(GFloat a, GFloat b, GFloat c) {
+    G_HOST_DEVICE inline GFloat FMARoundDown(GFloat a, GFloat b, GFloat c) {
         return NextFloatDown(FMA(a, b, c));
     }
 
@@ -313,7 +314,7 @@ namespace GMath
      * @return v * v
      */
     template <typename T>
-    inline constexpr T Sqr(T v) {
+    G_HOST_DEVICE inline constexpr T Sqr(T v) {
         return v * v;
     }
 

@@ -2,15 +2,15 @@
 
 namespace GMath {
 
-    GCameraBaseParameters::GCameraBaseParameters(const Transform& cameraFromWorld,
-                                           const Transform& worldFromCamera)
+    GCameraBaseParameters::GCameraBaseParameters(const GTransform& cameraFromWorld,
+                                           const GTransform& worldFromCamera)
     : cameraFromWorld(cameraFromWorld), worldFromCamera(worldFromCamera)
     {
 
     }
 
     GCameraBase::GCameraBase(GCameraBaseParameters p)
-        : CameraFromWorld(p.cameraFromWorld), WorldFromCamera(p.worldFromCamera)
+        : cameraFromWorld(p.cameraFromWorld), worldFromCamera(p.worldFromCamera)
           {
     }
 }

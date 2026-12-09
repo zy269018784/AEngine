@@ -1,7 +1,8 @@
-#include <GMath/Camera/GProjectiveCamera.h>
-
+#include <GMath/Camera/GPerspectiveCamera.h>
+#include <GMath/Types/BasicTypes.h>
+#include <GMath/Sampling/GSampling.h>
 namespace GMath {
-    //
+
     GRay GPerspectiveCamera::GenerateRay(GCameraSample sample) const {
 
         GPoint3f pFilm = GPoint3f(sample.pFilm.x, sample.pFilm.y, 0);
@@ -22,7 +23,7 @@ namespace GMath {
             ray.o = GPoint3f(pLens.x, pLens.y, 0);
             ray.d = Normalize(pFocus - ray.o);
         }
-        // 光线转到世界坐标系
+
         return worldFromCamera(ray);
     }
 }

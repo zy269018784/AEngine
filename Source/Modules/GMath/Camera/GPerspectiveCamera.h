@@ -1,5 +1,5 @@
 #pragma once
-#include <GMath/Camera/GPerspectiveCamera.h>
+#include <GMath/Camera/GProjectiveCamera.h>
 
 namespace GMath {
 
@@ -9,8 +9,8 @@ namespace GMath {
     class GPerspectiveCamera : public GProjectiveCamera
     {
     public:
-        GPerspectiveCamera() =default;
-        GPerspectiveCamera(GCameraBaseParameters baseParameters, GFloat fov,
+        G_HOST_DEVICE GPerspectiveCamera() =default;
+        G_HOST_DEVICE GPerspectiveCamera(GCameraBaseParameters baseParameters, GFloat fov,
             GBounds2f screenWindow, GFloat lensRadius, GFloat focalDist)
             : GProjectiveCamera(baseParameters, Perspective(fov, 1e-2f, 1000.f), screenWindow,
                 lensRadius, focalDist) {
@@ -19,10 +19,11 @@ namespace GMath {
             dyCamera = {};
         }
 
-        GRay GenerateRay(GCameraSample sample) const;
+        G_HOST_DEVICE GRay GenerateRay(GCameraSample sample) const;
 
     private:
         // GPerspectiveCamera Private Members
         GVector3f dxCamera, dyCamera;
+        GFloat cosTotalWidth;
     };
 }

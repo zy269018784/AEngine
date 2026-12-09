@@ -150,19 +150,16 @@ namespace GMath {
         return det;
     }
 
-    // 1������ʽ��ֵ
     template <>
     inline GFloat Determinant(const GSquareMatrix<1>& m) {
         return m[0][0];
     }
 
-    // 2������ʽ��ֵ
     template <>
     inline GFloat Determinant(const GSquareMatrix<2>& m) {
         return DifferenceOfProducts(m[0][0], m[1][1], m[0][1], m[1][0]);
     }
 
-    // 3������ʽ��ֵ
     template <>
     inline GFloat Determinant(const GSquareMatrix<3>& m) {
         GFloat minor12 = DifferenceOfProducts(m[1][1], m[2][2], m[1][2], m[2][1]);
@@ -172,7 +169,6 @@ namespace GMath {
             DifferenceOfProducts(m[0][0], minor12, m[0][1], minor02));
     }
 
-    // 4������ʽ��ֵ
     template <>
     inline GFloat Determinant(const GSquareMatrix<4>& m) {
         GFloat s0 = DifferenceOfProducts(m[0][0], m[1][1], m[1][0], m[0][1]);
@@ -195,7 +191,6 @@ namespace GMath {
             DifferenceOfProducts(s5, c0, s4, c1));
     }
 
-    // N���������
     template <int N>
     //inline Optional<GSquareMatrix<N>> Inverse(const GSquareMatrix<N>& m)
     inline GSquareMatrix<N> Inverse(const GSquareMatrix<N>& m) {
@@ -291,7 +286,6 @@ namespace GMath {
         return r;
     }
 
-    // 4���������
     template <>
    // inline Optional<GSquareMatrix<4>> Inverse(const GSquareMatrix<4>& m) {
     inline GSquareMatrix<4> Inverse(const GSquareMatrix<4>&m) {
@@ -373,7 +367,6 @@ namespace GMath {
         return r;
     }
 
-    // 3�׾���˷�
     template <>
     inline GSquareMatrix<3> operator*(const GSquareMatrix<3>& m1,
         const GSquareMatrix<3>& m2) {

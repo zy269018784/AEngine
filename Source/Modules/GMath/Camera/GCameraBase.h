@@ -2,14 +2,15 @@
 #include <GMath/Types/BasicTypes.h>
 #include <GMath/Types/GRay.h>
 #include <GMath/Types/GTransform.h>
+#include <GCore/GHostDevice.h>
 
 namespace GMath {
     struct GCameraBaseParameters
     {
         GTransform cameraFromWorld;
         GTransform worldFromCamera;
-        CameraBaseParameters() = default;
-        CameraBaseParameters(const GTransform &cameraFromWorld, const GTransform &worldFromCamerm);
+        GCameraBaseParameters() = default;
+        GCameraBaseParameters(const GTransform &cameraFromWorld, const GTransform &worldFromCamerm);
     };
 
     struct GCameraSample {
@@ -18,42 +19,54 @@ namespace GMath {
         GFloat time = 0;
         GFloat filterWeight = 1;
     };
+
+    struct GFilm
+    {
+        GFilm() = default;
+        GFilm(GPoint2i Res)
+            : fullResolution(Res)
+        {
+
+        }
+        GPoint2i fullResolution;
+    };
     
     class GCameraBase {
     public:
         GCameraBase() = default;
-        GCameraBase(CameraBaseParameters p);
+        GCameraBase(GCameraBaseParameters p);
         
-        const GTransform& WorldFromCamera() const { return WorldFromCamera; }
+        G_HOST_DEVICE const GTransform& WorldFromCamera() const { return worldFromCamera; }
 
-        const GTransform& CameraFromWorld() const { return CameraFromWorld; }
+        G_HOST_DEVICE const GTransform& CameraFromWorld() const { return cameraFromWorld; }
 
-        GRay WorldFromCamera(const GRay& r) const {
-            return WorldFromCamera(r, 0);
+        G_HOST_DEVICE GRay WorldFromCamera(const GRay& r) const {
+            return worldFromCamera(r, 0);
         }
 
-        GVector3f WorldFromCamera(GVector3f v) const {
-            return WorldFromCamera(v);
+        G_HOST_DEVICE GVector3f WorldFromCamera(GVector3f v) const {
+            return worldFromCamera(v);
         }
 
-        GNormal3f WorldFromCamera(GNormal3f n) const {
-            return WorldFromCamera(n);
+        G_HOST_DEVICE GNormal3f WorldFromCamera(GNormal3f n) const {
+            return worldFromCamera(n);
         }
 
-        GRay CameraFromWorld(const GRay& r) const {
-            return CameraFromWorld(r, 0);
+        G_HOST_DEVICE GRay CameraFromWorld(const GRay& r) const {
+            return cameraFromWorld(r, 0);
         }
 
-        GVector3f CameraFromWorld(GVector3f v) const {
-            return CameraFromWorld(v);
+        G_HOST_DEVICE GVector3f CameraFromWorld(GVector3f v) const {
+            return cameraFromWorld(v);
         }
 
-        GNormal3f CameraFromWorld(GNormal3f n) const {
-            return CameraFromWorld(n);
+        G_HOST_DEVICE GNormal3f CameraFromWorld(GNormal3f n) const {
+            return cameraFromWorld(n);
         }
 
     protected:
-        GTransform CameraFromWorld;
-        GTransform WorldFromCamera;
+        GTransform cameraFromWorld;
+        GTransform worldFromCamera;
+        GFilm film;
     };
 }

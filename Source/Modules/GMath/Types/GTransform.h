@@ -8,10 +8,8 @@ namespace GMath
 {
     class GTransform {
     public:
-        // 默认构造函数
         GTransform() = default;
 
-        // 构造函数
         GTransform(const GSquareMatrix<4>& m) : m(m) {
                 GCore::GOptional<GSquareMatrix<4>> inv = Inverse(m);
                 if (inv)
@@ -27,10 +25,8 @@ namespace GMath
                 }
         }
 
-        // 构造函数
         GTransform(const GFloat mat[4][4]) : GTransform(GSquareMatrix<4>(mat)) {}
 
-        // 构造函数
         GTransform(const GSquareMatrix<4>& m, const GSquareMatrix<4>& mInv) : m(m), mInv(mInv) {}
 
         const GSquareMatrix<4>& GetMatrix() const { return m; }
@@ -49,13 +45,10 @@ namespace GMath
 
         explicit GTransform(const GFrame& frame);
 
-        // 四元数
         explicit GTransform(GQuaternion q);
 
-        // 四元数
         explicit operator GQuaternion() const;
 
-        // 四元数
         void Decompose(GVector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const;
 
         template <typename T>

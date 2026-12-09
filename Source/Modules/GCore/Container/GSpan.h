@@ -1,4 +1,6 @@
 #pragma once
+#include <GCore/GHostDevice.h>
+
 #include <iterator>
 #include <type_traits>
 #include <vector>
@@ -9,13 +11,13 @@ namespace GCore {
 
         // Wrappers for access to container data pointers.
         template <typename C>
-        inline constexpr auto GetDataImpl(C& c, char) noexcept
+        G_HOST_DEVICE inline constexpr auto GetDataImpl(C& c, char) noexcept
             -> decltype(c.data()) {
             return c.data();
         }
 
         template <typename C>
-        inline constexpr auto GetData(C& c) noexcept -> decltype(GetDataImpl(c, 0)) {
+        G_HOST_DEVICE inline constexpr auto GetData(C& c) noexcept -> decltype(GetDataImpl(c, 0)) {
             return GetDataImpl(c, 0);
         }
 
@@ -63,19 +65,19 @@ namespace GCore {
         using iterator = T*;
         using const_iterator = const T*;
 
-        GSpan() : ptr(nullptr), n(0) {}
+        G_HOST_DEVICE GSpan() : ptr(nullptr), n(0) {}
 
-        GSpan(T* ptr, size_t n) : ptr(ptr), n(n) {}
+        G_HOST_DEVICE GSpan(T* ptr, size_t n) : ptr(ptr), n(n) {}
 
         template <size_t N>
-        GSpan(T(&a)[N]) : GSpan(a, N) {}
+        G_HOST_DEVICE GSpan(T(&a)[N]) : GSpan(a, N) {}
 
-        GSpan(std::initializer_list<value_type> v) : GSpan(v.begin(), v.size()) {}
+        G_HOST_DEVICE GSpan(std::initializer_list<value_type> v) : GSpan(v.begin(), v.size()) {}
 
         // Explicit reference constructor for a mutable `GSpan<T>` type. Can be
         // replaced with MakeSpan() to infer the type parameter.
         template <typename V, typename X = EnableIfConvertibleFrom<V>, typename Y = EnableIfMutableView<V>>
-        explicit GSpan(V& v) noexcept : GSpan(v.data(), v.size()) {}
+        G_HOST_DEVICE explicit GSpan(V& v) noexcept : GSpan(v.data(), v.size()) {}
 
         // Hack: explicit constructors for std::vector to work around warnings
         // about calling a host function (e.g. vector::size()) form a
@@ -88,50 +90,50 @@ namespace GCore {
 
         // Implicit reference constructor for a read-only `GSpan<const T>` type
         template <typename V, typename X = EnableIfConvertibleFrom<V>, typename Y = EnableIfConstView<V>>
-        constexpr GSpan(const V& v) noexcept : GSpan(v.data(), v.size()) {}
+        G_HOST_DEVICE constexpr GSpan(const V& v) noexcept : GSpan(v.data(), v.size()) {}
 
 
-        iterator begin() { return ptr; }
+        G_HOST_DEVICE iterator begin() { return ptr; }
 
-        iterator end() { return ptr + n; }
+        G_HOST_DEVICE iterator end() { return ptr + n; }
 
-        const_iterator begin() const { return ptr; }
+        G_HOST_DEVICE const_iterator begin() const { return ptr; }
 
-        const_iterator end() const { return ptr + n; }
+        G_HOST_DEVICE const_iterator end() const { return ptr + n; }
 
 
-        T& operator[](size_t i) {
+        G_HOST_DEVICE T& operator[](size_t i) {
             //DCHECK_LT(i, size());
             return ptr[i];
         }
 
-        const T& operator[](size_t i) const {
+        G_HOST_DEVICE const T& operator[](size_t i) const {
             //DCHECK_LT(i, size());
             return ptr[i];
         }
 
-        size_t size() const { return n; };
+        G_HOST_DEVICE size_t size() const { return n; };
 
-        bool empty() const { return size() == 0; }
+        G_HOST_DEVICE bool empty() const { return size() == 0; }
 
-        T* data() { return ptr; }
+        G_HOST_DEVICE T* data() { return ptr; }
 
-        const T* data() const { return ptr; }
+        G_HOST_DEVICE const T* data() const { return ptr; }
 
-        T front() const { return ptr[0]; }
+        G_HOST_DEVICE T front() const { return ptr[0]; }
 
-        T back() const { return ptr[n - 1]; }
+        G_HOST_DEVICE T back() const { return ptr[n - 1]; }
 
-        void remove_prefix(size_t count) {
+        G_HOST_DEVICE void remove_prefix(size_t count) {
             ptr += count;
             n -= count;
         }
 
-        void remove_suffix(size_t count) {
+        G_HOST_DEVICE void remove_suffix(size_t count) {
             n -= count;
         }
 
-        GSpan subspan(size_t pos, size_t count = GCore::dynamic_extent) {
+        G_HOST_DEVICE GSpan subspan(size_t pos, size_t count = GCore::dynamic_extent) {
             size_t np = count < (size() - pos) ? count : (size() - pos);
             return GSpan(ptr + pos, np);
         }
@@ -142,7 +144,7 @@ namespace GCore {
     };
 
     template <int &...ExplicitArgumentBarrier, typename T>
-    inline constexpr GSpan<T> MakeSpan(T* ptr, size_t size) noexcept {
+    G_HOST_DEVICE inline constexpr GSpan<T> MakeSpan(T* ptr, size_t size) noexcept {
         return GSpan<T>(ptr, size);
     }
 }
