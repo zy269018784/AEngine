@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # CUDA
-set (USE_CUDA false)
+set (USE_CUDA true)
 if (${USE_CUDA})
     find_package(CUDAToolkit)
     enable_language (CUDA)
@@ -26,6 +26,7 @@ if (${USE_CUDA})
     else ()
         message (STATUS "CUDA not found")
     endif ()
+    list (APPEND COMPILE_DEFINITIONS "GCore_Support_Cuda")
 endif ()
 
 # 检查编译选项
@@ -64,14 +65,30 @@ file(GLOB_RECURSE MODULE_SRC_LIST       ${PROJECT_SOURCE_DIR}/*.cpp
         ${PROJECT_SOURCE_DIR}/*.c
         ${PROJECT_SOURCE_DIR}/*.h)
 list (APPEND SRC_LIST ${MODULE_SRC_LIST})
-message(STATUS "CUDA_PATH=${CUDA_PATH}")
-message(STATUS "CUDA_TOOLKIT_ROOT_DIR=${CUDA_TOOLKIT_ROOT_DIR}")
+
 if (${USE_CUDA})
+    message(STATUS "CUDA_PATH=${CUDA_PATH}")
+    message(STATUS "CUDA_TOOLKIT_ROOT_DIR=${CUDA_TOOLKIT_ROOT_DIR}")
     list (APPEND LIBRARYS
             cudadevrt
             cudart_static
     )
 endif()
+
+if (${USE_CUDA})
+    if(NOT TARGET cuda_build_configuration)
+        add_library (cuda_build_configuration INTERFACE)
+        target_compile_options (
+                cuda_build_configuration
+                INTERFACE
+                "$<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math;--expt-relaxed-constexpr;--extended-lambda;--forward-unknown-to-host-compiler>"
+                "$<$<COMPILE_LANGUAGE:CUDA>:$<IF:$<AND:$<CONFIG:Debug>,$<NOT:$<BOOL:$<TARGET_PROPERTY:CUDA_PTX_COMPILATION>>>>,-G;-g,-lineinfo;-maxrregcount;128>>"
+        )
+
+        get_target_property (v1 cuda_build_configuration INTERFACE_COMPILE_OPTIONS)
+        message (STATUS "cuda_build_configuration ${v1}")
+    endif()
+endif ()
 
 # 动态库
 add_library(${PROJECT_NAME}	 SHARED ${SRC_LIST})

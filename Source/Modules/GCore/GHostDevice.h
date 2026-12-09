@@ -7,11 +7,11 @@
     #define G_HOST_DEVICE_CONST	__device__ const
     #define G_HOST
     #define G_DEVICE __device__
-    #define G_DEVICE_GLOBAL  __global__
+    #define G_GLOBAL  __global__
 #else
     #define G_HOST_DEVICE
     #define G_HOST_DEVICE_CONST	const
     #define G_HOST
     #define G_DEVICE
-    #define G_DEVICE_GLOBAL
+    #define G_GLOBAL
 #endif

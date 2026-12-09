@@ -1,10 +1,11 @@
 #pragma once
 #include <GCore/Allocator/GMemoryResource.h>
+#include <GCore/GExport.h>
 #include <stdlib.h>
 #include <cstring>
 
 namespace GCore {
-    class GHostMemoryResource : public GMemoryResource {
+    class GEXPORT GHostMemoryResource : public GMemoryResource {
     private:
         void* do_allocate(size_t size, size_t alignment);
         void do_deallocate(void* ptr, size_t bytes, size_t alignment);

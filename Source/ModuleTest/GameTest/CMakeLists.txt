@@ -12,7 +12,23 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 
-
+# CUDA
+set (USE_CUDA true)
+if (${USE_CUDA})
+    find_package(CUDAToolkit)
+    enable_language (CUDA)
+    set (CMAKE_CUDA_STANDARD 17)
+    # CheckLanguage
+    include (CheckLanguage)
+    check_language(CUDA)
+    if (CMAKE_CUDA_COMPILER)
+        message (STATUS "CUDA  found")
+    else ()
+        message (STATUS "CUDA not found")
+    endif ()
+    list (APPEND COMPILE_DEFINITIONS "GCore_Support_Cuda")
+    set(CMAKE_CUDA_ARCHITECTURES 75)
+endif ()
 
 file(GLOB_RECURSE SRC_LIST  ${PROJECT_SOURCE_DIR}/Source/*.cpp
                             ${PROJECT_SOURCE_DIR}/Source/*.c
@@ -24,6 +40,39 @@ message (STATUS "GameTest PROJECT_SOURCE_DIR          ${PROJECT_SOURCE_DIR}")
 message (STATUS "GameTest CMAKE_CURRENT_SOURCE_DIR 	  ${CMAKE_CURRENT_SOURCE_DIR}")
 message (STATUS "GameTest CMAKE_CURRENT_BINARY_DIR    ${CMAKE_CURRENT_BINARY_DIR}")
 message (STATUS "GameTest LIBRARY_PATH                ${LIBRARY_PATH}")
+
+if (${USE_CUDA})
+    message(STATUS "CUDA_PATH=${CUDA_PATH}")
+    message(STATUS "CUDA_TOOLKIT_ROOT_DIR=${CUDA_TOOLKIT_ROOT_DIR}")
+    list (APPEND LIBRARYS
+            cudadevrt
+            cudart_static
+    )
+endif()
+
+if (${USE_CUDA})
+    set_source_files_properties (
+            ${PROJECT_SOURCE_DIR}/Source/TestCuda.cpp
+            PROPERTIES LANGUAGE CUDA
+    )
+endif ()
+
+
+if (${USE_CUDA})
+    if(NOT TARGET cuda_build_configuration)
+        add_library (cuda_build_configuration INTERFACE)
+        target_compile_options (
+                cuda_build_configuration
+                INTERFACE
+                "$<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math;--expt-relaxed-constexpr;--extended-lambda;--forward-unknown-to-host-compiler>"
+                "$<$<COMPILE_LANGUAGE:CUDA>:$<IF:$<AND:$<CONFIG:Debug>,$<NOT:$<BOOL:$<TARGET_PROPERTY:CUDA_PTX_COMPILATION>>>>,-G;-g,-lineinfo;-maxrregcount;128>>"
+        )
+
+        get_target_property (v1 cuda_build_configuration INTERFACE_COMPILE_OPTIONS)
+        message (STATUS "cuda_build_configuration ${v1}")
+   endif()
+endif ()
+
 
 if (true)
 # 库
@@ -94,16 +143,19 @@ list (APPEND LIBRARYS
         GGame
         GDeviceDriver
         GMultimedia
+        cuda_build_configuration
 )
 list (APPEND LIBRARYS		Qt6::Widgets)
 
 message (STATUS "GameTest LIBRARYS ${LIBRARYS}")
 
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+
 add_executable(${PROJECT_NAME} ${SRC_LIST})
 target_include_directories (${PROJECT_NAME}	PUBLIC ${INCLUDE_PATH})
 target_link_directories (${PROJECT_NAME}	PUBLIC ${LINK_PATH})
 target_link_libraries (${PROJECT_NAME} PUBLIC ${LIBRARYS})
-target_compile_options(${PROJECT_NAME} PRIVATE /permissive-)
+#target_compile_options(${PROJECT_NAME} PRIVATE /permissive-)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different

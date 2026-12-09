@@ -1,9 +1,9 @@
 #pragma once
 
 #include <GCore/Allocator/GMemoryResource.h>
-
+#include <GCore/GExport.h>
 namespace GCore {
-    class GCUDADeviceMemoryResource : public GMemoryResource {
+    class GEXPORT GCUDADeviceMemoryResource : public GMemoryResource {
     private:
         void* do_allocate(size_t size, size_t alignment);
         void do_deallocate(void* p, size_t bytes, size_t alignment);
