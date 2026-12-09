@@ -6,7 +6,7 @@
 namespace GCore
 {
     template <typename T, int N>
-    class GArray {
+    class GEXPORT GArray {
     public:
         using value_type = T;
         using iterator = value_type*;
@@ -32,7 +32,7 @@ namespace GCore
                     return false;
             return true;
         }
-        
+
         G_HOST_DEVICE bool operator!=(const GArray<T, N>& a) const { return !(*this == a); }
 
         G_HOST_DEVICE iterator begin() { return values; }

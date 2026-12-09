@@ -1,12 +1,15 @@
 #pragma once
 #include <GMath/Types/BasicTypes.h>
 #include <GCore/Container/GArray.h>
+#include <GCore/Container/GArray2D.h>
 #include <GCore/Container/GSpan.h>
 #include <GCore/Container/GVector.h>
 #include <GCore/Allocator/GPolymorphicAllocator.h>
 #include <GCore/GHostDevice.h>
+#include <GCore/GOptional.h>
 
 using namespace std;
+using namespace GCore;
 
 namespace GMath
 {
@@ -197,10 +200,10 @@ namespace GMath
            GCore::GAllocator alloc = {})
            : GPiecewiseConstant2D(data, nx, ny, GBounds2f(GPoint2f(0, 0), GPoint2f(1, 1)),
                alloc) {}
-       G_HOST_DEVICE explicit GPiecewiseConstant2D(const Array2D<GFloat>& data, GCore::GAllocator alloc = {})
+       G_HOST_DEVICE explicit GPiecewiseConstant2D(const GCore::GArray2D<GFloat>& data, GCore::GAllocator alloc = {})
            : GPiecewiseConstant2D(GCore::GSpan<const GFloat>(data), data.XSize(), data.YSize(),
                alloc) {}
-       G_HOST_DEVICE GPiecewiseConstant2D(const Array2D<GFloat>& data, GBounds2f domain, GCore::GAllocator alloc = {})
+       G_HOST_DEVICE GPiecewiseConstant2D(const GCore::GArray2D<GFloat>& data, GBounds2f domain, GCore::GAllocator alloc = {})
            : GPiecewiseConstant2D(GCore::GSpan<const GFloat>(data), data.XSize(), data.YSize(),
                domain, alloc) {}
 
@@ -227,7 +230,7 @@ namespace GMath
            const GPiecewiseConstant2D& db, GFloat eps = 1e-5);
 
        GPiecewiseConstant2D(GCore::GSpan<const GFloat> func, int nu, int nv, GBounds2f domain,
-           Allocator alloc = {})
+           GCore::GAllocator alloc = {})
            : domain(domain), pConditionalV(alloc), pMarginal(alloc) {
            //CHECK_EQ(func.size(), (size_t)nu * (size_t)nv);
            pConditionalV.reserve(nv);
@@ -237,7 +240,7 @@ namespace GMath
                    domain.pMax[0], alloc);
 
            // Compute marginal sampling distribution $p[\tilde{v}]$
-           Vector<GFloat> marginalFunc;
+           GVector<GFloat> marginalFunc;
            marginalFunc.reserve(nv);
            for (int v = 0; v < nv; ++v)
                marginalFunc.push_back(pConditionalV[v].Integral());
@@ -277,15 +280,15 @@ namespace GMath
        }
 
        G_HOST_DEVICE
-           Optional<GPoint2f> Invert(GPoint2f p) const {
-           Optional<GFloat> mInv = pMarginal.Invert(p[1]);
+           GOptional<GPoint2f> Invert(GPoint2f p) const {
+           GOptional<GFloat> mInv = pMarginal.Invert(p[1]);
            if (!mInv)
                return {};
            GFloat p1o = (p[1] - domain.pMin[1]) / (domain.pMax[1] - domain.pMin[1]);
            if (p1o < 0 || p1o > 1)
                return {};
            int offset = Clamp(p1o * pConditionalV.size(), 0, pConditionalV.size() - 1);
-           Optional<GFloat> cInv = pConditionalV[offset].Invert(p[0]);
+           GOptional<GFloat> cInv = pConditionalV[offset].Invert(p[0]);
            if (!cInv)
                return {};
            return GPoint2f(*cInv, *mInv);

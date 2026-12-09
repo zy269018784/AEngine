@@ -13,3 +13,5 @@ int TestGTcpClient(int argc, char **argv);
 int TestGTcpServer(int argc, char **argv);
 int TestGSockets(int argc, char **argv);
 int TestGGI(int argc, char **argv);
+int TestCuda(int argc, char **argv);
+

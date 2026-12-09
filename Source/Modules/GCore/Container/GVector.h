@@ -4,7 +4,7 @@
 
 namespace GCore {
     template <typename T, class Allocator = GPolymorphicAllocator>
-    class GVector {
+    class GEXPORT GVector {
     public:
         using value_type = T;
         using allocator_type = Allocator;

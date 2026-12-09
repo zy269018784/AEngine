@@ -44,7 +44,7 @@ namespace GCore {
 
     // GSpan implementation partially based on absl::GSpan from Google's Abseil library.
     template <typename T>
-    class GSpan {
+    class GEXPORT GSpan {
     public:
         // Used to determine whether a GSpan can be constructed from a container of
         // type C.

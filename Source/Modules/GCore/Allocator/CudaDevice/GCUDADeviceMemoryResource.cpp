@@ -1,10 +1,10 @@
-#include <Memory/GPU/GCUDADeviceMemoryResource.h>
+#include <GCore/Allocator/CudaDevice//GCUDADeviceMemoryResource.h>
 
 #if GCore_Support_Cuda
     #include <cuda.h>
     #include <cuda_runtime_api.h>
 #endif
-namespace Render {
+namespace GCore {
     GCUDADeviceMemoryResource GCUDADeviceMemoryResource::singleton;
 
     void* GCUDADeviceMemoryResource::do_allocate(size_t bytes, size_t alignment) {
@@ -29,7 +29,7 @@ namespace Render {
 #endif
     }
 
-    bool GCUDADeviceMemoryResource::do_is_equal(const MemoryResource& other) const noexcept {
+    bool GCUDADeviceMemoryResource::do_is_equal(const GMemoryResource& other) const noexcept {
         return this == &other;
     }
 
