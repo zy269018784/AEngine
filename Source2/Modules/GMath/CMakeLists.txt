@@ -16,7 +16,6 @@ list (APPEND GMath_LIBRARYS GCore)
 # 依赖cuda库
 list (APPEND GMath_LIBRARYS cudadevrt cudart_static)
 
-
 # CUDA
 set (USE_CUDA true)
 if (${USE_CUDA})
@@ -24,23 +23,11 @@ if (${USE_CUDA})
 endif ()
 
 if (${USE_CUDA})
-    list (APPEND COMPILE_DEFINITIONS "${PROJECT_NAME}_Support_Cuda")
+    list (APPEND ${PROJECT_NAME}_COMPILE_DEFINITIONS "${PROJECT_NAME}_Support_Cuda")
 endif ()
+
 add_cuda_build_configuration ()
-#[[
-	语言
-#]]
-EnableLangue()
 
-# 设置源码, 头文件路径, 链接路径
-Setup_SRC_INCLUDE_LINK(${PROJECT_NAME})
-message (STATUS "${PROJECT_NAME}_INCLUDE_PATH     ${${PROJECT_NAME}_INCLUDE_PATH}")
-message (STATUS "${PROJECT_NAME}_SRC_LIST         ${${PROJECT_NAME}_SRC_LIST}")
-
-# 动态库
-AddDynamicLibrary (${PROJECT_NAME})
-
-# 增加编译选项
-target_compile_definitions (${PROJECT_NAME} PUBLIC ${COMPILE_DEFINITIONS})
+CommonBuild (${PROJECT_NAME})
 
 enable_cuda_rdc (${PROJECT_NAME})
