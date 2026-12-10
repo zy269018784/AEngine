@@ -1,0 +1,53 @@
+function(InitCuda)
+    # 查找Toolkit
+    find_package(CUDAToolkit)
+    # 打开CUDA
+    enable_language (CUDA)
+    # 设置cuda标准
+    set (CMAKE_CUDA_STANDARD 17)
+
+    # CheckLanguage
+    include (CheckLanguage)
+    check_language(CUDA)
+    if (CMAKE_CUDA_COMPILER)
+        message (STATUS "CUDA  found")
+    else ()
+        message (STATUS "CUDA not found")
+    endif ()
+    message (STATUS "CMAKE_CUDA_COMPILER            ${CMAKE_CUDA_COMPILER}")
+    message (STATUS "CMAKE_CUDA_COMPILER_VERSION    ${CMAKE_CUDA_COMPILER_VERSION}")
+    message (STATUS "CMAKE_CUDA_HOST_COMPILER       ${CMAKE_CUDA_HOST_COMPILER}")
+    message (STATUS "CMAKE_CUDA_COMPILER_ID         ${CMAKE_CUDA_COMPILER_ID}")
+    message (STATUS "CMAKE_CUDA_ARCHITECTURES       ${CMAKE_CUDA_ARCHITECTURES}")
+    message (STATUS "CMAKE_CUDA_STANDARD            ${CMAKE_CUDA_STANDARD}")
+    message (STATUS "CMAKE_CUDA_EXTENSIONS          ${CMAKE_CUDA_EXTENSIONS}")
+    message (STATUS "CMAKE_CUDA_RUNTIME_LIBRARY     ${CMAKE_CUDA_RUNTIME_LIBRARY}")
+endfunction()
+
+function(add_cuda_build_configuration)
+
+    if(TARGET cuda_build_configuration)
+        return()
+    endif()
+
+    add_library(cuda_build_configuration INTERFACE)
+
+    target_compile_options (
+            cuda_build_configuration
+            INTERFACE
+            "$<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math;--expt-relaxed-constexpr;--extended-lambda;--forward-unknown-to-host-compiler>"
+            "$<$<COMPILE_LANGUAGE:CUDA>:$<IF:$<AND:$<CONFIG:Debug>,$<NOT:$<BOOL:$<TARGET_PROPERTY:CUDA_PTX_COMPILATION>>>>,-G;-g,-lineinfo;-maxrregcount;128>>"
+    )
+
+endfunction()
+
+
+function (enable_cuda_rdc target)
+    if(NOT TARGET ${target})
+        message(FATAL_ERROR "enable_cuda_rdc: 目标 '${target}' 不存在")
+        reeturn ()
+    endif ()
+
+    set_property(TARGET ${target} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+    set_property(TARGET ${target} PROPERTY CUDA_RESOLVE_DEVICE_SYMBOLS ON)
+endfunction ()

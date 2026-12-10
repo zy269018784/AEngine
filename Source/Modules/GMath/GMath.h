@@ -393,4 +393,33 @@ namespace GMath
     G_HOST_DEVICE inline GFloat Lerp(GFloat x, GFloat a, GFloat b) {
         return (1 - x) * a + x * b;
     }
+#if 1
+    // Floating-point Inline Functions
+    template <typename T>
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_floating_point_v<T>, bool>
+        IsNaN(T v) {
+        return std::isnan(v);
+#if 0
+#ifdef GMath_Support_Cuda
+#ifdef __linux__
+        return std::isnan(v);
+#elif defined(_WIN32) || defined(_WIN64)
+        return isnan(v);
+#endif
+#else
+        return std::isnan(v);
+#endif
+#endif
+    }
+
+    template <typename T>
+    G_HOST_DEVICE inline typename std::enable_if_t<std::is_integral_v<T>, GBool> IsNaN(T v) {
+        return false;
+    }
+
+    template <typename T>
+    G_HOST_DEVICE inline GBool boolIsNaN(T v) {
+        return false;
+    }
+#endif
 }

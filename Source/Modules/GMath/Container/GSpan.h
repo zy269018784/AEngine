@@ -61,13 +61,15 @@ namespace GMath {
         template <typename U>
         using EnableIfMutableView = typename std::enable_if_t<!std::is_const_v<T>, U>;
 
-        using value_type = typename std::remove_cv_t<T>;
+        using value_type = std::remove_cv_t<T>;
         using iterator = T*;
         using const_iterator = const T*;
 
         G_HOST_DEVICE GSpan() : ptr(nullptr), n(0) {}
 
         G_HOST_DEVICE GSpan(T* ptr, size_t n) : ptr(ptr), n(n) {}
+
+        //G_HOST_DEVICE GSpan(const T* p, size_t c) : ptr(p), n(c) {}
 
         template <size_t N>
         G_HOST_DEVICE GSpan(T(&a)[N]) : GSpan(a, N) {}

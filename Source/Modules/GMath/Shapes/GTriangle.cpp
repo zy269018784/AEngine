@@ -244,8 +244,8 @@ namespace GMath
         }
 
         GSurfaceInteraction Intr = InteractionFromIntersection(*TriIsect, 0, -ray.d);
-
-        return GShapeIntersection(Intr, TriIsect->t);
+        return {};
+       // return GShapeIntersection(Intr, TriIsect->t);
     }
 
 }

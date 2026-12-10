@@ -9,7 +9,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 enable_language(CXX)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # CUDA
@@ -26,7 +26,7 @@ if (${USE_CUDA})
     else ()
         message (STATUS "CUDA not found")
     endif ()
-    list (APPEND COMPILE_DEFINITIONS "GCore_Support_Cuda")
+    list (APPEND COMPILE_DEFINITIONS "GMath_Support_Cuda")
 endif ()
 
 # 清空SRC_LIST, INCLUDE_PATH
@@ -66,11 +66,11 @@ if (${USE_CUDA})
         message (STATUS "cuda_build_configuration ${v1}")
     endif()
 endif ()
-
 # 链接GCore库
 if(NOT TARGET GCore)
     add_subdirectory(${PROJECT_SOURCE_DIR}/../GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GCore)
 endif ()
+
 list (APPEND LIBRARYS GCore)
 
 # 动态库
@@ -88,3 +88,9 @@ endif ()
 
 # 增加编译选项
 target_compile_definitions (${PROJECT_NAME} PUBLIC ${COMPILE_DEFINITIONS})
+
+
+if (${USE_CUDA})
+    set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+    set_target_properties(${PROJECT_NAME} PROPERTIES CUDA_RESOLVE_DEVICE_SYMBOLS ON)
+endif ()
