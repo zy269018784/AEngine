@@ -1,25 +1,21 @@
 cmake_minimum_required(VERSION 3.20)
 project (GCore)
 
+include(${PROJECT_SOURCE_DIR}/../Cuda.cmake)
+include(${PROJECT_SOURCE_DIR}/../Build.cmake)
+
 #[[
 	语言
 #]]
-enable_language(C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
+EnableLangue()
 
-enable_language(CXX)
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# 设置源码, 头文件路径, 链接路径
+Setup_SRC_INCLUDE_LINK(${PROJECT_NAME})
+message (STATUS "${PROJECT_NAME}_INCLUDE_PATH     ${${PROJECT_NAME}_INCLUDE_PATH}")
+message (STATUS "${PROJECT_NAME}_SRC_LIST         ${${PROJECT_NAME}_SRC_LIST}")
 
-file(GLOB SUBDIRS LIST_DIRECTORIES true "${PROJECT_SOURCE_DIR}/*")
+# 动态库
+AddDynamicLibrary (${PROJECT_NAME})
 
-foreach(subdir ${SUBDIRS})
-    if(NOT IS_DIRECTORY "${subdir}")
-        continue()
-    endif()
-    message(STATUS "全部动态库: ${subdir}")
-
-    add_subdirectory(${subdir})
-endforeach()
-
+# 增加编译选项
+target_compile_definitions (${PROJECT_NAME} PUBLIC ${COMPILE_DEFINITIONS})

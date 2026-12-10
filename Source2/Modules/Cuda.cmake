@@ -42,12 +42,13 @@ function(add_cuda_build_configuration)
 endfunction()
 
 
-function (enable_cuda_rdc target)
-    if(NOT TARGET ${target})
-        message(FATAL_ERROR "enable_cuda_rdc: 目标 '${target}' 不存在")
+function (enable_cuda_rdc TargetName)
+    if(NOT TARGET ${TargetName})
+        message(FATAL_ERROR "enable_cuda_rdc: 目标 '${TargetName}' 不存在")
         reeturn ()
     endif ()
 
-    set_property(TARGET ${target} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
-    set_property(TARGET ${target} PROPERTY CUDA_RESOLVE_DEVICE_SYMBOLS ON)
+    set_property(TARGET ${TargetName} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+    set_property(TARGET ${TargetName} PROPERTY CUDA_RESOLVE_DEVICE_SYMBOLS ON)
 endfunction ()
+
