@@ -4,10 +4,17 @@ project (GMath)
 include(${PROJECT_SOURCE_DIR}/../Cuda.cmake)
 include(${PROJECT_SOURCE_DIR}/../Build.cmake)
 
-#[[
-	语言
-#]]
-EnableLangue()
+
+# 链接GCore库
+if(NOT TARGET GCore)
+    #add_subdirectory(${PROJECT_SOURCE_DIR}/../GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GCore)
+endif ()
+
+# 依赖GCore库
+#list (APPEND LIBRARYS GCore)
+
+# 依赖cuda库
+list (APPEND GMath_LIBRARYS cudadevrt cudart_static)
 
 
 # CUDA
@@ -20,16 +27,10 @@ if (${USE_CUDA})
     list (APPEND COMPILE_DEFINITIONS "${PROJECT_NAME}_Support_Cuda")
 endif ()
 
-# 链接GCore库
-if(NOT TARGET GCore)
-    #add_subdirectory(${PROJECT_SOURCE_DIR}/../GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GCore)
-endif ()
-
-# 依赖GCore库
-#list (APPEND LIBRARYS GCore)
-
-# 依赖cuda库
-list (APPEND GMath_LIBRARYS cudadevrt cudart_static)
+#[[
+	语言
+#]]
+EnableLangue()
 
 # 设置源码, 头文件路径, 链接路径
 Setup_SRC_INCLUDE_LINK(${PROJECT_NAME})
