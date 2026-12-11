@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project (GCore)
 
-include(${PROJECT_SOURCE_DIR}/../Build.cmake)
+include(${PROJECT_SOURCE_DIR}/../../CMake/Build.cmake)
 
 include (CheckCXXSourceCompiles)
 check_cxx_source_compiles ( "
@@ -24,4 +24,4 @@ else ()
     message (SEND_ERROR "Unable to find a way to allocate aligned memory")
 endif ()
 
-CommonBuild (${PROJECT_NAME})
+CommonBuildDynamicLibrary (${PROJECT_NAME})

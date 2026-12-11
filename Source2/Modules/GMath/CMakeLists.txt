@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project (GMath)
 
-include(${PROJECT_SOURCE_DIR}/../Cuda.cmake)
-include(${PROJECT_SOURCE_DIR}/../Build.cmake)
+include(${PROJECT_SOURCE_DIR}/../../CMake/Cuda.cmake)
+include(${PROJECT_SOURCE_DIR}/../../CMake/Build.cmake)
 
 
 # 链接GCore库
@@ -28,6 +28,6 @@ endif ()
 
 add_cuda_build_configuration ()
 
-CommonBuild (${PROJECT_NAME})
+CommonBuildDynamicLibrary (${PROJECT_NAME})
 
 enable_cuda_rdc (${PROJECT_NAME})
