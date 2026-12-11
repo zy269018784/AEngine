@@ -1,12 +1,12 @@
 #pragma once
 #include <GMath/Camera/GProjectiveCamera.h>
-
+#include <GCore/GExport.h>
 namespace GMath {
 
     struct GCameraSample;
     class GRay;
 
-    class GPerspectiveCamera : public GProjectiveCamera
+    class GEXPORT GPerspectiveCamera : public GProjectiveCamera
     {
     public:
         G_HOST_DEVICE GPerspectiveCamera() =default;

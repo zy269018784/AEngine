@@ -1,5 +1,5 @@
 #pragma once
-#if GCore_Support_Cuda
+#if Module_Support_Cuda
     #include "cuda.h"
     #include "cuda_runtime.h"
     #include "device_launch_parameters.h"

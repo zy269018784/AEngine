@@ -23,7 +23,7 @@ if (${USE_CUDA})
 endif ()
 
 if (${USE_CUDA})
-    list (APPEND ${PROJECT_NAME}_COMPILE_DEFINITIONS "${PROJECT_NAME}_Support_Cuda")
+    list (APPEND ${PROJECT_NAME}_COMPILE_DEFINITIONS "Module_Support_Cuda")
 endif ()
 
 add_cuda_build_configuration ()
@@ -31,3 +31,7 @@ add_cuda_build_configuration ()
 CommonBuildDynamicLibrary (${PROJECT_NAME})
 
 enable_cuda_rdc (${PROJECT_NAME})
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+        $<$<COMPILE_LANGUAGE:CUDA>:--std=c++17>
+)

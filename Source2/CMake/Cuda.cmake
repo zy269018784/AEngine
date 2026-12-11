@@ -5,7 +5,7 @@ function(InitCuda)
     enable_language (CUDA)
     # 设置cuda标准
     set (CMAKE_CUDA_STANDARD 17)
-
+    set (CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --std=c++17")
     # CheckLanguage
     include (CheckLanguage)
     check_language(CUDA)

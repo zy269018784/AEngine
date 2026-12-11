@@ -26,7 +26,7 @@ if (${USE_CUDA})
     else ()
         message (STATUS "CUDA not found")
     endif ()
-    list (APPEND COMPILE_DEFINITIONS "GMath_Support_Cuda")
+    list (APPEND COMPILE_DEFINITIONS "Module_Support_Cuda")
 endif ()
 
 # 清空SRC_LIST, INCLUDE_PATH

@@ -39,7 +39,8 @@ namespace GMath {
     }  // namespace span_internal
 
 
-    inline constexpr std::size_t dynamic_extent = -1;
+    //inline constexpr std::size_t dynamic_extent = -1;
+    constexpr std::size_t dynamic_extent = -1;
 
     // GSpan implementation partially based on absl::GSpan from Google's Abseil library.
     template <typename T>

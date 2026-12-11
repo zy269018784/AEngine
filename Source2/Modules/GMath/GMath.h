@@ -403,7 +403,7 @@ namespace GMath
         IsNaN(T v) {
         return std::isnan(v);
 #if 0
-#ifdef GMath_Support_Cuda
+#ifdef Support_Cuda
 #ifdef __linux__
         return std::isnan(v);
 #elif defined(_WIN32) || defined(_WIN64)

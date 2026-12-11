@@ -1,6 +1,13 @@
 ﻿#pragma once
+#include <GCore/GExport.h>
 #include <iostream>
+#include <new>
 
+#if defined(__cpp_lib_launder) && __cpp_lib_launder >= 201606
+    #pragma message("OK: std::launder 可用，C++17 已启用")
+#else
+    #error "C++17 未启用，nvcc 仍在用旧标准"
+#endif
 namespace GCore {
 
     /**
@@ -8,7 +15,7 @@ namespace GCore {
      * @tparam T Type of the value to store
      */
     template <typename T>
-    class  GOptional {
+    class GEXPORT GOptional {
     public:
         using value_type = T;
 

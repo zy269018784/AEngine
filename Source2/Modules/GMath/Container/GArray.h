@@ -14,7 +14,7 @@ namespace GMath
         using const_iterator = const value_type*;
         using size_t = std::size_t;
 
-        G_HOST_DEVICE GArray() = default;
+        GArray() = default;
         G_HOST_DEVICE GArray(std::initializer_list<T> v) {
             size_t i = 0;
             for (const T& val : v)

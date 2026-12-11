@@ -26,7 +26,7 @@ if (${USE_CUDA})
     else ()
         message (STATUS "CUDA not found")
     endif ()
-    list (APPEND COMPILE_DEFINITIONS "GCore_Support_Cuda")
+    list (APPEND COMPILE_DEFINITIONS "Module_Support_Cuda")
     set(CMAKE_CUDA_ARCHITECTURES 75)
 endif ()
 

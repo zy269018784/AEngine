@@ -13,6 +13,9 @@ function (AddDynamicLibrary TargetName)
     target_include_directories (${TargetName}	PUBLIC ${${TargetName}_INCLUDE_PATH})
     target_link_directories (${TargetName}	PUBLIC ${${TargetName}_LINK_PATH})
     target_link_libraries (${TargetName}      PUBLIC ${${TargetName}_LIBRARYS})
+
+    message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
+    message (STATUS "${TargetName}_LIBRARYS     ${${TargetName}_LIBRARYS}")
 endfunction ()
 
 function (AddExecutable TargetName)
@@ -20,6 +23,8 @@ function (AddExecutable TargetName)
     target_include_directories (${TargetName}	PUBLIC ${${TargetName}_INCLUDE_PATH})
     target_link_directories (${TargetName}	PUBLIC ${${TargetName}_LINK_PATH})
     target_link_libraries (${TargetName}      PUBLIC ${${TargetName}_LIBRARYS})
+    message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
+    message (STATUS "${TargetName}_LIBRARYS     ${${TargetName}_LIBRARYS}")
 endfunction ()
 
 function (Setup_SRC_INCLUDE_LINK TargetName)
@@ -48,8 +53,6 @@ function (CommonBuildDynamicLibrary TargetName)
 
     # 设置源码, 头文件路径, 链接路径
     Setup_SRC_INCLUDE_LINK(${TargetName})
-    message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
-    message (STATUS "${TargetName}_SRC_LIST         ${${TargetName}_SRC_LIST}")
 
     # 动态库
     AddDynamicLibrary (${TargetName})

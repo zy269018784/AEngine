@@ -25,3 +25,7 @@ else ()
 endif ()
 
 CommonBuildDynamicLibrary (${PROJECT_NAME})
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+        $<$<COMPILE_LANGUAGE:CUDA>:--std=c++17>
+)
