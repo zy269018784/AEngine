@@ -83,3 +83,18 @@ if(MSVC)
             $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=/MD>
     )
 endif()
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<$<CONFIG:Release>:$<TARGET_FILE:GCore>>"
+        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GCore>>"
+        COMMENT "正在将 GCore.dll 复制到 Release 目录 (仅 Release 配置)"
+)
+
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<$<CONFIG:Release>:$<TARGET_FILE:GMath>>"
+        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GMath>>"
+        COMMENT "正在将 GMath.dll 复制到 Release 目录 (仅 Release 配置)"
+)
