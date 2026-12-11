@@ -149,37 +149,103 @@ namespace GMath {
         GFloat cosTheta = std::cos(Radians(theta));
         return Rotate(sinTheta, cosTheta, axis);
     }
-    // clang-format on
 
-    // clang-format off
+    /*
+     *         pbrt的坐标系是左手坐标系
+     *         左手坐标系的核心是：
+     *              拇指 X轴的正方向
+     *              食指 Y轴的正方向
+     *              中指 Z轴的正方向
+     *              +θ = 顺时针
+     *          右手坐标系的核心是：
+     *              拇指 X轴的正方向
+     *              食指 Y轴的正方向
+     *              中指 Z轴的正方向
+     *              +θ = 逆时针
+     *         左手坐标系:
+     *              y+    z+
+     *              *    *
+     *              *   *
+     *              *  *
+     *              * *
+     *              * * * * * * *  x+
+     *              绕轴顺时针旋转
+     *              绕x轴顺时针旋转, 从y+往z+方向旋转, Alpha是与y轴的夹角, y = cos(Alpha), z = sin(Alpha).
+     *              绕y轴顺时针旋转, 从z+往x+方向旋转  Alpha是与z轴的夹角, z = cos(Alpha), x = sin(Alpha).
+     *              绕z轴顺时针旋转, 从x+往y+方向旋转  Alpha是与x轴的夹角, x = cos(Alpha), y = sin(Alpha).
+     *         右手坐标系:
+     *              z+    y+
+     *              *    *
+     *              *   *
+     *              *  *
+     *              * *
+     *              * * * * * * *  x+
+     *              绕轴逆时针旋转
+     *              绕x轴逆时针旋转, 从y+往z+方向旋转, Alpha是与y轴的夹角, y = cos(Alpha), z = sin(Alpha).
+     *              绕y轴逆时针旋转, 从z+往y+方向旋转  Alpha是与z轴的夹角, z = cos(Alpha), x = sin(Alpha).
+     *              绕z轴逆时针旋转, 从y+往x+方向旋转  Alpha是与x轴的夹角, x = cos(Alpha), y = sin(Alpha).
+     *        结论:
+     *          左手和右手坐标系的旋转矩阵是一样的
+     */
+
+    /*
+    * y = cos(Alpha)
+    * z = sin(Alpha)
+    * y' = cos(Alpha + Theta)
+    * z' = sin(Alpha + Theta)
+    * y' = y * cos(Theta) - z * sin(Theta)
+    * z' = x * sin(Theta) + z * cos(Theta)
+    * x' = x
+    */
     GTransform RotateX(GFloat theta) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
-        GSquareMatrix<4> m(1, 0, 0, 0,
-            0, cosTheta, -sinTheta, 0,
-            0, sinTheta, cosTheta, 0,
-            0, 0, 0, 1);
+        GSquareMatrix<4> m(
+                1,          0,          0,              0,
+                0,          cosTheta,   -sinTheta,      0,
+                0,          sinTheta,   cosTheta,       0,
+                0,          0,          0,              1);
         return GTransform(m, Transpose(m));
     }
     // clang-format on
 
-    // clang-format off
+    /*
+    * x = sin(Alpha)
+    * z = cos(Alpha)
+    * x' = sin(Alpha + Theta)
+    * z' = cos(Alpha + Theta)
+    * x' =  x * cos(Theta) + z * sin(Theta)
+    * z' = -x * sin(Theta) + z * cos(Theta)
+    * y' = y
+    */
     GTransform RotateY(GFloat theta) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
-        GSquareMatrix<4> m(cosTheta, 0, sinTheta, 0,
-            0, 1, 0, 0,
-            -sinTheta, 0, cosTheta, 0,
-            0, 0, 0, 1);
+        GSquareMatrix<4> m(
+                cosTheta,   0,          sinTheta,    0,
+                0,          1,          0,           0,
+                -sinTheta,  0,          cosTheta,    0,
+                0,          0,          0,           1);
         return GTransform(m, Transpose(m));
     }
+
+    /*
+    * x = cos(Alpha)
+    * y = sin(Alpha)
+    * x' = cos(Alpha + Theta)
+    * y' = sin(Alpha + Theta)
+    * x' = x * cos(Theta) - y * sin(Theta)
+    * y' = x * sin(Theta) - y * cos(Theta)
+    * z' = z
+    */
     GTransform RotateZ(GFloat theta) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
-        GSquareMatrix<4> m(cosTheta, -sinTheta, 0, 0,
-            sinTheta, cosTheta, 0, 0,
-            0, 0, 1, 0,
-            0, 0, 0, 1);
+        GSquareMatrix<4> m(
+                cosTheta,   -sinTheta,  0,      0,
+                sinTheta,   cosTheta,   0,      0,
+                0,          0,          1,      0,
+                0,          0,          0,      1);
         return GTransform(m, Transpose(m));
     }
     // clang-format on
