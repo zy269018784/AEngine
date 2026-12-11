@@ -1,9 +1,9 @@
 ﻿#pragma once
 #include <cmath>
 #include <algorithm>
-#include "BasicTypes.h"
 #include <GMath/Types/GFloat.h>
 #include <GMath/Container/GArray.h>
+#include <GCore/GHostDevice.h>
 namespace GMath {
 
     /**
@@ -23,13 +23,13 @@ namespace GMath {
          * @param y Y coordinate
          * @param z Z coordinate
          */
-        GTuple3(T x, T y, T z) : x(x), y(y), z(z) { }
+        G_HOST_DEVICE GTuple3(T x, T y, T z) : x(x), y(y), z(z) { }
 
         /**
          * @brief Check if any component is NaN
          * @return true if x, y, or z is NaN
          */
-        bool HasNaN() const { return IsNaN(x) || IsNaN(y) || IsNaN(z); }
+        G_HOST_DEVICE bool HasNaN() const { return IsNaN(x) || IsNaN(y) || IsNaN(z); }
 
         /**
          * @brief Add another tuple component-wise
@@ -38,7 +38,7 @@ namespace GMath {
          * @return New tuple with summed components
          */
         template <typename U>
-        auto operator+(Child<U> c) const -> Child<decltype(T{} + U{})> {
+        G_HOST_DEVICE auto operator+(Child<U> c) const -> Child<decltype(T{} + U{})> {
             return { x + c.x, y + c.y, z + c.z };
         }
 
@@ -49,7 +49,7 @@ namespace GMath {
          * @return New tuple with added scalar
          */
         template <typename U>
-        auto operator+(U c) const -> Child<decltype(T{} + U{})> {
+        G_HOST_DEVICE auto operator+(U c) const -> Child<decltype(T{} + U{})> {
             return { x + c, y + c, z + c };
         }
 
@@ -60,7 +60,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator+=(Child<U> c) {
+        G_HOST_DEVICE Child<T>& operator+=(Child<U> c) {
             x += c.x; y += c.y; z += c.z;
             return static_cast<Child<T>&>(*this);
         }
@@ -72,7 +72,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator+=(U c) {
+        G_HOST_DEVICE Child<T>& operator+=(U c) {
             x += c; y += c; z += c;
             return static_cast<Child<T>&>(*this);
         }
@@ -84,7 +84,7 @@ namespace GMath {
          * @return New tuple with subtracted components
          */
         template <typename U>
-        auto operator-(Child<U> c) const -> Child<decltype(T{} - U{})> {
+        G_HOST_DEVICE auto operator-(Child<U> c) const -> Child<decltype(T{} - U{})> {
             return { x - c.x, y - c.y, z - c.z };
         }
 
@@ -95,7 +95,7 @@ namespace GMath {
          * @return New tuple with subtracted scalar
          */
         template <typename U>
-        auto operator-(U c) const -> Child<decltype(T{} - U{})> {
+        G_HOST_DEVICE auto operator-(U c) const -> Child<decltype(T{} - U{})> {
             return { x - c, y - c, z - c };
         }
 
@@ -106,7 +106,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator-=(Child<U> c) {
+        G_HOST_DEVICE Child<T>& operator-=(Child<U> c) {
             x -= c.x; y -= c.y; z -= c.z;
             return static_cast<Child<T>&>(*this);
         }
@@ -118,7 +118,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator-=(U c) {
+        G_HOST_DEVICE Child<T>& operator-=(U c) {
             x -= c; y -= c; z -= c;
             return static_cast<Child<T>&>(*this);
         }
@@ -130,7 +130,7 @@ namespace GMath {
          * @return New tuple with multiplied components
          */
         template <typename U>
-        auto operator*(Child<U> c) const -> Child<decltype(T{} * U{})> {
+        G_HOST_DEVICE auto operator*(Child<U> c) const -> Child<decltype(T{} * U{})> {
             return { x * c.x, y * c.y, z * c.z };
         }
 
@@ -141,7 +141,7 @@ namespace GMath {
          * @return New tuple with scaled components
          */
         template <typename U>
-        auto operator*(U c) const -> Child<decltype(T{} * U{})> {
+        G_HOST_DEVICE auto operator*(U c) const -> Child<decltype(T{} * U{})> {
             return { x * c, y * c, z * c };
         }
 
@@ -152,7 +152,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator*=(Child<U> c) {
+        G_HOST_DEVICE Child<T>& operator*=(Child<U> c) {
             x *= c.x; y *= c.y; z *= c.z;
             return static_cast<Child<T>&>(*this);
         }
@@ -164,7 +164,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator*=(U c) {
+        G_HOST_DEVICE Child<T>& operator*=(U c) {
             x *= c; y *= c; z *= c;
             return static_cast<Child<T>&>(*this);
         }
@@ -176,7 +176,7 @@ namespace GMath {
          * @return New tuple with divided components
          */
         template <typename U>
-        auto operator/(Child<U> c) const -> Child<decltype(T{} / U{})> {
+        G_HOST_DEVICE auto operator/(Child<U> c) const -> Child<decltype(T{} / U{})> {
             return { x / c.x, y / c.y, z / c.z };
         }
 
@@ -187,7 +187,7 @@ namespace GMath {
          * @return New tuple with divided components
          */
         template <typename U>
-        auto operator/(U c) const -> Child<decltype(T{} / U{})> {
+        G_HOST_DEVICE auto operator/(U c) const -> Child<decltype(T{} / U{})> {
             return { x / c, y / c, z / c };
         }
 
@@ -198,7 +198,7 @@ namespace GMath {
          * @return Reference to this tuple
          */
         template <typename U>
-        Child<T>& operator/=(Child<U> c) {
+        G_HOST_DEVICE Child<T>& operator/=(Child<U> c) {
             x /= c.x; y /= c.y; z /= c.z;
             return static_cast<Child<T>&>(*this);
         }
@@ -211,7 +211,7 @@ namespace GMath {
          * @warning BUG: Current implementation assigns instead of divides
          */
         template <typename U>
-        Child<T>& operator/=(U c) {
+        G_HOST_DEVICE Child<T>& operator/=(U c) {
             x = c; y = c; z = c;  // FIXME: should be x/=c, y/=c, z/=c
             return static_cast<Child<T>&>(*this);
         }
@@ -221,27 +221,27 @@ namespace GMath {
          * @param c RHS tuple
          * @return true if all components equal
          */
-        bool operator==(Child<T> c) const { return x == c.x && y == c.y && z == c.z; }
+        G_HOST_DEVICE bool operator==(Child<T> c) const { return x == c.x && y == c.y && z == c.z; }
 
         /**
          * @brief Inequality comparison
          * @param c RHS tuple
          * @return true if any component differs
          */
-        bool operator!=(Child<T> c) const { return x != c.x || y != c.y || z != c.z; }
+        G_HOST_DEVICE bool operator!=(Child<T> c) const { return x != c.x || y != c.y || z != c.z; }
 
         /**
          * @brief Unary negation
          * @return Tuple with all components negated
          */
-        Child<T> operator-() const { return { -x, -y, -z }; }
+        G_HOST_DEVICE Child<T> operator-() const { return { -x, -y, -z }; }
 
         /**
          * @brief Indexed access (read-only)
          * @param i Index: 0 for x, 1 for y, 2 for z
          * @return Component value
          */
-        T operator[](int i) const {
+        G_HOST_DEVICE T operator[](int i) const {
             if (i == 0) return x;
             if (i == 1) return y;
             return z;
@@ -252,7 +252,7 @@ namespace GMath {
          * @param i Index: 0 for x, 1 for y, 2 for z
          * @return Reference to component
          */
-        T& operator[](int i) {
+        G_HOST_DEVICE T& operator[](int i) {
             if (i == 0) return x;
             if (i == 1) return y;
             return z;
@@ -269,7 +269,7 @@ namespace GMath {
      * @return Sum of squares of components: x^2 + y^2 + z^2
      */
     template <template <class> class C, typename T>
-    inline auto LengthSquared(GTuple3<C, T> n) {
+    G_HOST_DEVICE inline auto LengthSquared(GTuple3<C, T> n) {
         return Sqr(n.x) + Sqr(n.y) + Sqr(n.z);
     }
 
@@ -279,7 +279,7 @@ namespace GMath {
      * @return Euclidean distance from origin: sqrt(x^2 + y^2 + z^2)
      */
     template <template <class> class C, typename T>
-    inline auto Length(GTuple3<C, T> v) {
+    G_HOST_DEVICE inline auto Length(GTuple3<C, T> v) {
         using std::sqrt;
         return sqrt(LengthSquared(v));
     }
@@ -290,7 +290,7 @@ namespace GMath {
      * @return Unit vector pointing in same direction
      */
     template <template <class> class C, typename T>
-    inline auto Normalize(GTuple3<C, T> v) {
+    G_HOST_DEVICE  inline auto Normalize(GTuple3<C, T> v) {
         return v / Length(v);
     }
 
@@ -302,7 +302,7 @@ namespace GMath {
      * @return a*b + c
      */
     template <template <class> class C, typename T>
-    inline C<T> FMA(GFloat a, GTuple3<C, T> b, GTuple3<C, T> c) {
+    G_HOST_DEVICE inline C<T> FMA(GFloat a, GTuple3<C, T> b, GTuple3<C, T> c) {
         return { FMA(a, b.x, c.x), FMA(a, b.y, c.y), FMA(a, b.z, c.z) };
     }
 
@@ -314,7 +314,7 @@ namespace GMath {
      * @return a*b + c
      */
     template <template <class> class C, typename T>
-    inline C<T> FMA(GTuple3<C, T> a, GFloat b, GTuple3<C, T> c) {
+    G_HOST_DEVICE inline C<T> FMA(GTuple3<C, T> a, GFloat b, GTuple3<C, T> c) {
         return FMA(b, a, c);
     }
 
@@ -324,7 +324,7 @@ namespace GMath {
      * @return Tuple with absolute values of each component
      */
     template <template <class> class C, typename T>
-    inline C<T> Abs(GTuple3<C, T> t) {
+    G_HOST_DEVICE inline C<T> Abs(GTuple3<C, T> t) {
         using std::abs;
         return { abs(t.x), abs(t.y), abs(t.z) };
     }
@@ -336,7 +336,7 @@ namespace GMath {
      * @return Tuple containing min(t1.x, t2.x), min(t1.y, t2.y), min(t1.z, t2.z)
      */
     template <template <class> class C, typename T>
-    inline C<T> Min(GTuple3<C, T> t1, GTuple3<C, T> t2) {
+    G_HOST_DEVICE inline C<T> Min(GTuple3<C, T> t1, GTuple3<C, T> t2) {
         using std::min;
         return { min(t1.x, t2.x), min(t1.y, t2.y), min(t1.z, t2.z) };
     }
@@ -348,7 +348,7 @@ namespace GMath {
      * @return Tuple containing max(t1.x, t2.x), max(t1.y, t2.y), max(t1.z, t2.z)
      */
     template <template <class> class C, typename T>
-    inline C<T> Max(GTuple3<C, T> t1, GTuple3<C, T> t2) {
+    G_HOST_DEVICE inline C<T> Max(GTuple3<C, T> t1, GTuple3<C, T> t2) {
         using std::max;
         return { max(t1.x, t2.x), max(t1.y, t2.y), max(t1.z, t2.z) };
     }
@@ -359,7 +359,7 @@ namespace GMath {
      * @return Smallest of x, y, z
      */
     template <template <class> class C, typename T>
-    inline T MinComponentValue(GTuple3<C, T> t) {
+    G_HOST_DEVICE inline T MinComponentValue(GTuple3<C, T> t) {
         using std::min;
         return min({ t.x, t.y, t.z });
     }
@@ -370,7 +370,7 @@ namespace GMath {
      * @return 0 if x is smallest, 1 if y is smallest, 2 if z is smallest
      */
     template <template <class> class C, typename T>
-    inline int MinComponentIndex(GTuple3<C, T> t) {
+    G_HOST_DEVICE inline int MinComponentIndex(GTuple3<C, T> t) {
         return (t.x < t.y) ? ((t.x < t.z) ? 0 : 2) : ((t.y < t.z) ? 1 : 2);
     }
 
@@ -380,7 +380,7 @@ namespace GMath {
      * @return Largest of x, y, z
      */
     template <template <class> class C, typename T>
-    inline T MaxComponentValue(GTuple3<C, T> t) {
+    G_HOST_DEVICE inline T MaxComponentValue(GTuple3<C, T> t) {
         using std::max;
         return max({ t.x, t.y, t.z });
     }
@@ -391,7 +391,7 @@ namespace GMath {
      * @return 0 if x is largest, 1 if y is largest, 2 if z is largest
      */
     template <template <class> class C, typename T>
-    inline int MaxComponentIndex(GTuple3<C, T> t) {
+    G_HOST_DEVICE inline int MaxComponentIndex(GTuple3<C, T> t) {
         return (t.x > t.y) ? ((t.x > t.z) ? 0 : 2) : ((t.y > t.z) ? 1 : 2);
     }
 

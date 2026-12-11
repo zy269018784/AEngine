@@ -40,7 +40,7 @@ namespace GMath {
          * @param x X component
          * @param y Y component
          */
-         GNormal2(T x, T y) : GTuple2< GNormal2, T>(x, y) {}
+         G_HOST_DEVICE GNormal2(T x, T y) : GTuple2< GNormal2, T>(x, y) {}
 
         /**
          * @brief Construct from normal of different type (with conversion)
@@ -48,7 +48,7 @@ namespace GMath {
          * @param v Source normal
          */
         template <typename U>
-        explicit  GNormal2<T>( GNormal2<U> v)
+        G_HOST_DEVICE explicit  GNormal2<T>( GNormal2<U> v)
             : GTuple2< GNormal2, T>(T(v.x), T(v.y)) {}
 
         /**
@@ -58,7 +58,7 @@ namespace GMath {
          * @note Explicit: prevents unintended vector-to-normal conversion
          */
         template <typename U>
-        explicit  GNormal2<T>(GVector2<U> v)
+        G_HOST_DEVICE explicit  GNormal2<T>(GVector2<U> v)
             : GTuple2< GNormal2, T>(T(v.x), T(v.y)) {}
     };
 
@@ -77,7 +77,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal2<T>, U>::value,  GNormal2<T>>::type
-    inline operator+(U s,  GNormal2<T> t) {
+    G_HOST_DEVICE inline operator+(U s,  GNormal2<T> t) {
         return { s + t.x, s + t.y };
     }
 
@@ -91,7 +91,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal2<T>, U>::value,  GNormal2<T>>::type
-    inline operator-(U s,  GNormal2<T> t) {
+    G_HOST_DEVICE inline operator-(U s,  GNormal2<T> t) {
         return { s - t.x, s - t.y };
     }
 
@@ -105,7 +105,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal2<T>, U>::value,  GNormal2<T>>::type
-    inline operator*(U s,  GNormal2<T> t) {
+    G_HOST_DEVICE inline operator*(U s,  GNormal2<T> t) {
         return { s * t.x, s * t.y };
     }
 
@@ -119,7 +119,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal2<T>, U>::value,  GNormal2<T>>::type
-    inline operator/(U s,  GNormal2<T> t) {
+    G_HOST_DEVICE inline operator/(U s,  GNormal2<T> t) {
         return { s / t.x, s / t.y };
     }
 #endif

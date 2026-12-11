@@ -48,7 +48,7 @@ namespace GMath {
          * @param y Y coordinate
          * @param z Z coordinate
          */
-        GPoint3(T x, T y, T z) : GTuple3<GPoint3, T>(x, y, z) {}
+        G_HOST_DEVICE GPoint3(T x, T y, T z) : GTuple3<GPoint3, T>(x, y, z) {}
 
         /**
          * @brief Construct from point of different type (with conversion)
@@ -56,7 +56,7 @@ namespace GMath {
          * @param p Source point
          */
         template <typename U>
-        explicit GPoint3(GPoint3<U> p)
+        G_HOST_DEVICE explicit GPoint3(GPoint3<U> p)
             : GTuple3<GPoint3, T>(T(p.x), T(p.y), T(p.z)) {}
 
         /**
@@ -66,7 +66,7 @@ namespace GMath {
          * @note Explicit: prevents unintended vector-to-point conversion
          */
         template <typename U>
-        explicit GPoint3(GVector3<U> v)
+        G_HOST_DEVICE explicit GPoint3(GVector3<U> v)
             : GTuple3<GPoint3, T>(T(v.x), T(v.y), T(v.z)) {}
 
         // ========================================================================
@@ -80,7 +80,7 @@ namespace GMath {
          * @return Translated point
          */
         template <typename U>
-        auto operator+(GVector3<U> v) const -> GPoint3<decltype(T{} + U{})> {
+        G_HOST_DEVICE auto operator+(GVector3<U> v) const -> GPoint3<decltype(T{} + U{})> {
             return { x + v.x, y + v.y, z + v.z };
         }
 
@@ -91,7 +91,7 @@ namespace GMath {
          * @return Translated point
          */
         template <typename U>
-        auto operator-(GVector3<U> v) const -> GPoint3<decltype(T{} - U{})> {
+        G_HOST_DEVICE auto operator-(GVector3<U> v) const -> GPoint3<decltype(T{} - U{})> {
             return { x - v.x, y - v.y, z - v.z };
         }
 
@@ -102,7 +102,7 @@ namespace GMath {
          * @return Vector from p to this point
          */
         template <typename U>
-        auto operator-(GPoint3<U> p) const -> GVector3<decltype(T{} - U{})> {
+        G_HOST_DEVICE auto operator-(GPoint3<U> p) const -> GVector3<decltype(T{} - U{})> {
             return { x - p.x, y - p.y, z - p.z };
         }
 
@@ -117,7 +117,7 @@ namespace GMath {
          * @return Reference to this point
          */
         template <typename U>
-        GPoint3<T>& operator+=(GVector3<U> v) {
+        G_HOST_DEVICE GPoint3<T>& operator+=(GVector3<U> v) {
             x += v.x;
             y += v.y;
             z += v.z;
@@ -131,7 +131,7 @@ namespace GMath {
          * @return Reference to this point
          */
         template <typename U>
-        GPoint3<T>& operator-=(GVector3<U> v) {
+        G_HOST_DEVICE GPoint3<T>& operator-=(GVector3<U> v) {
             x -= v.x;
             y -= v.y;
             z -= v.z;
@@ -153,7 +153,7 @@ namespace GMath {
      */
     template <typename U, typename T>
     std::enable_if_t<std::is_fundamental_v<U>, GPoint3<decltype(T{} + U{})>>
-    operator+(U u, GPoint3<T> pt) {
+    G_HOST_DEVICE operator+(U u, GPoint3<T> pt) {
         return { u + pt.x, u + pt.y, u + pt.z };
     }
 
@@ -167,7 +167,7 @@ namespace GMath {
      */
     template <typename U, typename T>
     std::enable_if_t<std::is_fundamental_v<U>, GPoint3<decltype(T{} - U{})>>
-    operator-(U u, GPoint3<T> pt) {
+    G_HOST_DEVICE operator-(U u, GPoint3<T> pt) {
         return { u - pt.x, u - pt.y, u - pt.z };
     }
 
@@ -181,7 +181,7 @@ namespace GMath {
      */
     template <typename U, typename T>
     std::enable_if_t<std::is_fundamental_v<U>, GPoint3<decltype(T{} * U{})>>
-    operator*(U u, GPoint3<T> pt) {
+    G_HOST_DEVICE operator*(U u, GPoint3<T> pt) {
         return { u * pt.x, u * pt.y, u * pt.z };
     }
 
@@ -195,7 +195,7 @@ namespace GMath {
      */
     template <typename U, typename T>
     std::enable_if_t<std::is_fundamental_v<U>, GPoint3<decltype(T{} - U{})>>
-    operator/(U u, GPoint3<T> pt) {
+    G_HOST_DEVICE operator/(U u, GPoint3<T> pt) {
         return { u / pt.x, u / pt.y, u / pt.z };
     }
 

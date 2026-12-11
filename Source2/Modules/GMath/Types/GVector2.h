@@ -12,30 +12,30 @@ namespace GMath {
 
        GVector2() = default;
 
-       GVector2(T x, T y) : GTuple2<GVector2, T>(x, y) {}
-       GVector2(T a) : GTuple2<GVector2, T>(a, a) {}
+       G_HOST_DEVICE GVector2(T x, T y) : GTuple2<GVector2, T>(x, y) {}
+       G_HOST_DEVICE GVector2(T a) : GTuple2<GVector2, T>(a, a) {}
 
        template <typename U>
-       explicit GVector2(GVector2<U> v) : GTuple2<GVector2, T>(T(v.x), T(v.y)) {}
+       G_HOST_DEVICE explicit GVector2(GVector2<U> v) : GTuple2<GVector2, T>(T(v.x), T(v.y)) {}
     };
     // U + GVector2<T>
     template <typename U, typename T>
     std::enable_if_t < std::is_fundamental_v<U>, GVector2<decltype(T{} + U{}) >>
-           inline operator+(U u, GVector2<T> pt) { return { u + pt.x, u + pt.y}; }
+    G_HOST_DEVICE inline operator+(U u, GVector2<T> pt) { return { u + pt.x, u + pt.y}; }
 
     // U - GVector2<T>
     template <typename U, typename T>
     std::enable_if_t < std::is_fundamental_v<U>, GVector2<decltype(T{} - U{}) >>
-           inline operator-(U u, GVector2<T> pt) { return { u - pt.x, u - pt.y }; }
+    G_HOST_DEVICE  inline operator-(U u, GVector2<T> pt) { return { u - pt.x, u - pt.y }; }
 
     // U * GVector2<T>
     template <typename U, typename T>
     std::enable_if_t < std::is_fundamental_v<U>, GVector2<decltype(T{} *U{}) >>
-           inline operator*(U u, GVector2<T> pt) { return { u * pt.x, u * pt.y }; }
+    G_HOST_DEVICE inline operator*(U u, GVector2<T> pt) { return { u * pt.x, u * pt.y }; }
 
     // U / GVector2<T>
     template <typename U, typename T>
     std::enable_if_t < std::is_fundamental_v<U>, GVector2<decltype(T{} - U{}) >>
-           inline operator/(U u, GVector2<T> pt) { return { u / pt.x, u / pt.y }; }
+    G_HOST_DEVICE inline operator/(U u, GVector2<T> pt) { return { u / pt.x, u / pt.y }; }
 
 }

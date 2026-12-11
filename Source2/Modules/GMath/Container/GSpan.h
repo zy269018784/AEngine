@@ -74,7 +74,7 @@ namespace GMath {
         template <size_t N>
         G_HOST_DEVICE GSpan(T(&a)[N]) : GSpan(a, N) {}
 
-        G_HOST_DEVICE GSpan(std::initializer_list<value_type> v) : GSpan(v.begin(), v.size()) {}
+        //G_HOST_DEVICE GSpan(std::initializer_list<value_type> v) : GSpan(v.begin(), v.size()) {}
 
         // Explicit reference constructor for a mutable `GSpan<T>` type. Can be
         // replaced with MakeSpan() to infer the type parameter.

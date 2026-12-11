@@ -4,6 +4,7 @@
 #include <GMath/Util/GFrame.h>
 #include <GMath/Intersection/GSurfaceInteraction.h>
 #include <GCore/GOptional.h>
+#include <GCore/GHostDevice.h>
 using namespace GCore;
 namespace GMath
 {
@@ -14,7 +15,7 @@ namespace GMath
     public:
         GTransform() = default;
 
-        GTransform(const GSquareMatrix<4>& m) : m(m) {
+        G_HOST_DEVICE GTransform(const GSquareMatrix<4>& m) : m(m) {
                 GOptional<GSquareMatrix<4>> inv = Inverse(m);
                 if (inv)
                     mInv = *inv;
@@ -29,57 +30,57 @@ namespace GMath
                 }
         }
 
-        GTransform(const GFloat mat[4][4]) : GTransform(GSquareMatrix<4>(mat)) {}
+        G_HOST_DEVICE GTransform(const GFloat mat[4][4]) : GTransform(GSquareMatrix<4>(mat)) {}
 
-        GTransform(const GSquareMatrix<4>& m, const GSquareMatrix<4>& mInv) : m(m), mInv(mInv) {}
+        G_HOST_DEVICE GTransform(const GSquareMatrix<4>& m, const GSquareMatrix<4>& mInv) : m(m), mInv(mInv) {}
 
-        const GSquareMatrix<4>& GetMatrix() const { return m; }
+        G_HOST_DEVICE const GSquareMatrix<4>& GetMatrix() const { return m; }
 
-        const GSquareMatrix<4>& GetInverseMatrix() const { return mInv; }
+        G_HOST_DEVICE const GSquareMatrix<4>& GetInverseMatrix() const { return mInv; }
 
-        bool IsIdentity() const { return m.IsIdentity(); }
+        G_HOST_DEVICE bool IsIdentity() const { return m.IsIdentity(); }
 
-        bool operator==(const GTransform& t) const { return t.m == m; }
+        G_HOST_DEVICE bool operator==(const GTransform& t) const { return t.m == m; }
         
-        bool operator!=(const GTransform& t) const { return t.m != m; }
+        G_HOST_DEVICE bool operator!=(const GTransform& t) const { return t.m != m; }
 
-        GTransform operator*(const GTransform& t) const;
+        G_HOST_DEVICE GTransform operator*(const GTransform& t) const;
 
-        GTransform & operator*=(const GTransform& t);
+        G_HOST_DEVICE GTransform & operator*=(const GTransform& t);
 
-        explicit GTransform(const GFrame& frame);
+        G_HOST_DEVICE explicit GTransform(const GFrame& frame);
 
-        explicit GTransform(GQuaternion q);
+        G_HOST_DEVICE explicit GTransform(GQuaternion q);
 
-        explicit operator GQuaternion() const;
+        G_HOST_DEVICE explicit operator GQuaternion() const;
 
-        void Decompose(GVector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const;
-
-        template <typename T>
-        GNormal3<T> operator()(GNormal3<T>) const;
+        G_HOST_DEVICE void Decompose(GVector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const;
 
         template <typename T>
-        GPoint3<T> operator()(GPoint3<T> p) const;
+        G_HOST_DEVICE GNormal3<T> operator()(GNormal3<T>) const;
+
+        template <typename T>
+        G_HOST_DEVICE GPoint3<T> operator()(GPoint3<T> p) const;
         
         template <typename T>
-        inline GVector3<T> operator()(GVector3<T> v) const;
+        G_HOST_DEVICE inline GVector3<T> operator()(GVector3<T> v) const;
 
-        GBounds3f operator()(const GBounds3f& b) const;
-
-        template <typename T>
-        inline GNormal3<T> ApplyInverse(GNormal3<T>) const;
+        G_HOST_DEVICE GBounds3f operator()(const GBounds3f& b) const;
 
         template <typename T>
-        inline GPoint3<T> ApplyInverse(GPoint3<T> p) const;
+        G_HOST_DEVICE inline GNormal3<T> ApplyInverse(GNormal3<T>) const;
 
         template <typename T>
-        inline GVector3<T> ApplyInverse(GVector3<T> v) const;
+        G_HOST_DEVICE inline GPoint3<T> ApplyInverse(GPoint3<T> p) const;
 
-        inline GRay ApplyInverse(const GRay& r, GFloat* tMax = nullptr) const;
+        template <typename T>
+        G_HOST_DEVICE inline GVector3<T> ApplyInverse(GVector3<T> v) const;
 
-        GRay operator()(const GRay& r, GFloat* tMax = nullptr) const;
+        G_HOST_DEVICE inline GRay ApplyInverse(const GRay& r, GFloat* tMax = nullptr) const;
 
-        GSurfaceInteraction operator()(const GSurfaceInteraction& si) const;
+        G_HOST_DEVICE GRay operator()(const GRay& r, GFloat* tMax = nullptr) const;
+
+        G_HOST_DEVICE GSurfaceInteraction operator()(const GSurfaceInteraction& si) const;
 
     private:
         // GTransform Private Members
@@ -88,24 +89,24 @@ namespace GMath
 
     // GSquareMatrix Inline Functions
     template <int N>
-    inline GSquareMatrix<N> operator*(GFloat s, const GSquareMatrix<N>& m) {
+    G_HOST_DEVICE inline GSquareMatrix<N> operator*(GFloat s, const GSquareMatrix<N>& m) {
         return m * s;
     }
 
-    inline GTransform Inverse(const GTransform& t) {
+    G_HOST_DEVICE inline GTransform Inverse(const GTransform& t) {
         return GTransform(t.GetInverseMatrix(), t.GetMatrix());
     }
 
-    inline GTransform Transpose(const GTransform& t) {
+    G_HOST_DEVICE inline GTransform Transpose(const GTransform& t) {
         return GTransform(Transpose(t.GetMatrix()), Transpose(t.GetInverseMatrix()));
     }
 
-    inline GTransform::GTransform(const GFrame& frame) 
+    G_HOST_DEVICE inline GTransform::GTransform(const GFrame& frame)
         : GTransform(GSquareMatrix<4>(frame.x.x, frame.x.y, frame.x.z, 0, frame.y.x, frame.y.y,
             frame.y.z, 0, frame.z.x, frame.z.y, frame.z.z, 0, 0, 0, 0,
             1)) {}
 
-    inline GTransform::GTransform(GQuaternion q) {
+    G_HOST_DEVICE inline GTransform::GTransform(GQuaternion q) {
         GFloat xx = q.v.x * q.v.x, yy = q.v.y * q.v.y, zz = q.v.z * q.v.z;
         GFloat xy = q.v.x * q.v.y, xz = q.v.x * q.v.z, yz = q.v.y * q.v.z;
         GFloat wx = q.v.x * q.w, wy = q.v.y * q.w, wz = q.v.z * q.w;
@@ -126,7 +127,7 @@ namespace GMath
 
 
     template <typename T>
-    inline GNormal3<T> GTransform::operator()(GNormal3<T> n) const {
+    G_HOST_DEVICE inline GNormal3<T> GTransform::operator()(GNormal3<T> n) const {
         T x = n.x, y = n.y, z = n.z;
         return GNormal3<T>(mInv[0][0] * x + mInv[1][0] * y + mInv[2][0] * z,
             mInv[0][1] * x + mInv[1][1] * y + mInv[2][1] * z,
@@ -134,7 +135,7 @@ namespace GMath
     }
 
     template <typename T>
-    inline GPoint3<T> GTransform::operator()(GPoint3<T> p) const {
+    G_HOST_DEVICE inline GPoint3<T> GTransform::operator()(GPoint3<T> p) const {
         T xp = m[0][0] * p.x + m[0][1] * p.y + m[0][2] * p.z + m[0][3];
         T yp = m[1][0] * p.x + m[1][1] * p.y + m[1][2] * p.z + m[1][3];
         T zp = m[2][0] * p.x + m[2][1] * p.y + m[2][2] * p.z + m[2][3];
@@ -146,14 +147,14 @@ namespace GMath
     }
 
     template <typename T>
-    inline GVector3<T> GTransform::operator()(GVector3<T> v) const {
+    G_HOST_DEVICE inline GVector3<T> GTransform::operator()(GVector3<T> v) const {
         return GVector3<T>(m[0][0] * v.x + m[0][1] * v.y + m[0][2] * v.z,
             m[1][0] * v.x + m[1][1] * v.y + m[1][2] * v.z,
             m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z);
     }
 
     template <typename T>
-    inline GNormal3<T> GTransform::ApplyInverse(GNormal3<T> n) const {
+    G_HOST_DEVICE inline GNormal3<T> GTransform::ApplyInverse(GNormal3<T> n) const {
         T x = n.x, y = n.y, z = n.z;
         return GNormal3<T>(m[0][0] * x + m[1][0] * y + m[2][0] * z,
             m[0][1] * x + m[1][1] * y + m[2][1] * z,
@@ -161,7 +162,7 @@ namespace GMath
     }
 
     template <typename T>
-    inline GPoint3<T> GTransform::ApplyInverse(GPoint3<T> p) const {
+    G_HOST_DEVICE inline GPoint3<T> GTransform::ApplyInverse(GPoint3<T> p) const {
         T x = p.x, y = p.y, z = p.z;
         T xp = (mInv[0][0] * x + mInv[0][1] * y) + (mInv[0][2] * z + mInv[0][3]);
         T yp = (mInv[1][0] * x + mInv[1][1] * y) + (mInv[1][2] * z + mInv[1][3]);
@@ -175,14 +176,14 @@ namespace GMath
     }
 
     template <typename T>
-    inline GVector3<T> GTransform::ApplyInverse(GVector3<T> v) const {
+    G_HOST_DEVICE inline GVector3<T> GTransform::ApplyInverse(GVector3<T> v) const {
         T x = v.x, y = v.y, z = v.z;
         return GVector3<T>(mInv[0][0] * x + mInv[0][1] * y + mInv[0][2] * z,
             mInv[1][0] * x + mInv[1][1] * y + mInv[1][2] * z,
             mInv[2][0] * x + mInv[2][1] * y + mInv[2][2] * z);
     }
 
-    inline GRay GTransform::ApplyInverse(const GRay& r, GFloat* tMax) const {
+    G_HOST_DEVICE inline GRay GTransform::ApplyInverse(const GRay& r, GFloat* tMax) const {
         GPoint3fi o = ApplyInverse(GPoint3fi(r.o));
 
         GVector3f d = ApplyInverse(r.d);
@@ -200,7 +201,7 @@ namespace GMath
         return GRay(GPoint3f(o), d);
     }
 
-    inline GRay GTransform::operator()(const GRay& r, GFloat* tMax) const {
+    G_HOST_DEVICE inline GRay GTransform::operator()(const GRay& r, GFloat* tMax) const {
         GPoint3fi o = (*this)(GPoint3fi(r.o));
         GVector3f d = (*this)(r.d);
         // Offset ray origin to edge of error bounds and compute _tMax_

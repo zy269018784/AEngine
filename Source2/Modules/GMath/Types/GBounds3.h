@@ -23,25 +23,25 @@ namespace GMath {
          * @brief Construct an empty bounding box (inverted bounds)
          * @note pMin set to max values, pMax set to min values
          */
-         GBounds3() {
+         G_HOST_DEVICE GBounds3() {
             T minNum = std::numeric_limits<T>::lowest();
             T maxNum = std::numeric_limits<T>::max();
             pMin = GPoint3<T>(maxNum, maxNum, maxNum);
             pMax = GPoint3<T>(minNum, minNum, minNum);
-        }
+         }
 
         /**
          * @brief Construct a degenerate box from a single point
          * @param p Point (pMin = pMax = p)
          */
-        explicit  GBounds3(GPoint3<T> p) : pMin(p), pMax(p) {}
+        G_HOST_DEVICE explicit GBounds3(GPoint3<T> p) : pMin(p), pMax(p) {}
 
         /**
          * @brief Construct a box from two points (min and max computed automatically)
          * @param p1 First corner point
          * @param p2 Second corner point (opposite corner)
          */
-         GBounds3(GPoint3<T> p1, GPoint3<T> p2) : pMin(Min(p1, p2)), pMax(Max(p1, p2)) {}
+         G_HOST_DEVICE GBounds3(GPoint3<T> p1, GPoint3<T> p2) : pMin(Min(p1, p2)), pMax(Max(p1, p2)) {}
 
         /**
          * @brief Construct from bounds of different type (with conversion)
@@ -49,7 +49,7 @@ namespace GMath {
          * @param b Source bounds
          */
         template <typename U>
-        explicit  GBounds3(const  GBounds3<U>& b) {
+        G_HOST_DEVICE explicit  GBounds3(const  GBounds3<U>& b) {
             if (b.IsEmpty())
                 // Be careful about overflowing float->int conversions and the like
                     *this =  GBounds3<T>();
@@ -63,7 +63,7 @@ namespace GMath {
          * @brief Get the diagonal vector from pMin to pMax
          * @return Vector from min to max corner
          */
-        GVector3<T> Diagonal() const { return pMax - pMin; }
+        G_HOST_DEVICE GVector3<T> Diagonal() const { return pMax - pMin; }
 
         // ========================================================================
         // Geometric Properties
@@ -73,7 +73,7 @@ namespace GMath {
          * @brief Compute the surface area of the bounding box
          * @return Surface area (sum of all 6 faces)
          */
-        T Area() const {
+        G_HOST_DEVICE T Area() const {
             GVector3<T> d = Diagonal();
             return 2 * (d.x * d.y + d.x * d.z + d.y * d.z);
         }
@@ -82,7 +82,7 @@ namespace GMath {
          * @brief Compute the volume of the bounding box
          * @return Volume (width * height * depth)
          */
-        T Volume() const {
+        G_HOST_DEVICE T Volume() const {
             GVector3<T> d = Diagonal();
             return d.x * d.y * d.z;
         }
@@ -92,28 +92,28 @@ namespace GMath {
          * @param center Output: Center of the sphere
          * @param radius Output: Radius of the sphere
          */
-        void BoundingSphere(GPoint3<T>* center, GFloat* radius) const {
+        G_HOST_DEVICE void BoundingSphere(GPoint3<T>* center, GFloat* radius) const {
             *center = (pMin + pMax) / 2;
             *radius = Inside(*center, *this) ? Distance(*center, pMax) : 0;
         }
 
         /**
- * @brief Check if the bounding box is empty (degenerate or inverted)
- * @return true if pMin.x >= pMax.x or pMin.y >= pMax.y or pMin.z >= pMax.z
- */
-        bool IsEmpty() const { return pMin.x >= pMax.x || pMin.y >= pMax.y || pMin.z >= pMax.z; }
+         * @brief Check if the bounding box is empty (degenerate or inverted)
+         * @return true if pMin.x >= pMax.x or pMin.y >= pMax.y or pMin.z >= pMax.z
+         */
+        G_HOST_DEVICE bool IsEmpty() const { return pMin.x >= pMax.x || pMin.y >= pMax.y || pMin.z >= pMax.z; }
 
         /**
          * @brief Check if the bounding box is degenerate (strictly inverted)
          * @return true if pMin.x > pMax.x or pMin.y > pMax.y or pMin.z > pMax.z
          */
-        bool IsDegenerate() const { return pMin.x > pMax.x || pMin.y > pMax.y || pMin.z > pMax.z; }
+        G_HOST_DEVICE bool IsDegenerate() const { return pMin.x > pMax.x || pMin.y > pMax.y || pMin.z > pMax.z; }
 
         /**
          * @brief Get the dimension with the largest extent
          * @return 0 for x-axis, 1 for y-axis, 2 for z-axis
          */
-        int MaxDimension() const {
+        G_HOST_DEVICE int MaxDimension() const {
             GVector3<T> d = Diagonal();
             if (d.x > d.y && d.x > d.z)
                 return 0;
@@ -132,7 +132,7 @@ namespace GMath {
          * @param i 0 for pMin, 1 for pMax
          * @return The corner point
          */
-        GPoint3<T> operator[](int i) const {
+        G_HOST_DEVICE GPoint3<T> operator[](int i) const {
             return (i == 0) ? pMin : pMax;
         }
 
@@ -141,7 +141,7 @@ namespace GMath {
          * @param i 0 for pMin, 1 for pMax
          * @return Reference to the corner point
          */
-        GPoint3<T>& operator[](int i) {
+        G_HOST_DEVICE GPoint3<T>& operator[](int i) {
             return (i == 0) ? pMin : pMax;
         }
 
@@ -150,7 +150,7 @@ namespace GMath {
          * @param corner Corner index (0-7)
          * @return Corner point
          */
-        GPoint3<T> Corner(int corner) const {
+        G_HOST_DEVICE GPoint3<T> Corner(int corner) const {
             // DCHECK(corner >= 0 && corner < 8);
             return GPoint3<T>((*this)[(corner & 1)].x,
                              (*this)[(corner & 2) ? 1 : 0].y,
@@ -166,7 +166,7 @@ namespace GMath {
          * @param t Interpolation parameters (0-1 range)
          * @return Interpolated point
          */
-        GPoint3<T> Lerp3(GPoint3f t) const {
+        G_HOST_DEVICE GPoint3<T> Lerp3(GPoint3f t) const {
             return GPoint3<T>((1 - t.x) * pMin.x + t.x * pMax.x,
                              (1 - t.y) * pMin.y + t.y * pMax.y,
                              (1 - t.z) * pMin.z + t.z * pMax.z);
@@ -177,7 +177,7 @@ namespace GMath {
          * @param p Point inside the box
          * @return Offset vector with components in [0,1] range
          */
-        GVector3<T> Offset(GPoint3<T> p) const {
+        G_HOST_DEVICE GVector3<T> Offset(GPoint3<T> p) const {
             GVector3<T> o = p - pMin;
             if (pMax.x > pMin.x)
                 o.x /= pMax.x - pMin.x;
@@ -197,7 +197,7 @@ namespace GMath {
          * @param b RHS bounding box
          * @return true if both pMin and pMax are equal
          */
-        bool operator==(const  GBounds3<T>& b) const {
+        G_HOST_DEVICE bool operator==(const  GBounds3<T>& b) const {
             return b.pMin == pMin && b.pMax == pMax;
         }
 
@@ -206,7 +206,7 @@ namespace GMath {
          * @param b RHS bounding box
          * @return true if pMin or pMax differ
          */
-        bool operator!=(const  GBounds3<T>& b) const {
+        G_HOST_DEVICE bool operator!=(const  GBounds3<T>& b) const {
             return b.pMin != pMin || b.pMax != pMax;
         }
 
@@ -223,7 +223,7 @@ namespace GMath {
          * @param dirIsNeg Direction signs (1 if component negative, 0 otherwise)
          * @return true if ray intersects the bounding box
          */
-        bool IntersectP(GPoint3<T> o, GVector3<T> d, GFloat raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const;
+        G_HOST_DEVICE bool IntersectP(GPoint3<T> o, GVector3<T> d, GFloat raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const;
 
         // ========================================================================
         // Public Members
@@ -248,7 +248,7 @@ namespace GMath {
      * @return true if ray intersects the bounding box
      */
     template <typename T>
-    inline bool  GBounds3<T>::IntersectP(GPoint3<T> o, GVector3<T> d, GFloat raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const {
+    G_HOST_DEVICE inline bool  GBounds3<T>::IntersectP(GPoint3<T> o, GVector3<T> d, GFloat raytMax, GVector3<T> invDir, const int dirIsNeg[3]) const {
         const GBounds3f& bounds = *this;
 
         // Check for ray intersection against x and y slabs

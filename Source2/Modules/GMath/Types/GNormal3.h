@@ -40,7 +40,7 @@ namespace GMath {
          * @brief Construct with all components set to same value
          * @param a Value for x, y, and z components
          */
-         GNormal3(T a) : GTuple3<GNormal3, T>(a, a, a) {}
+         G_HOST_DEVICE GNormal3(T a) : GTuple3<GNormal3, T>(a, a, a) {}
 
         /**
          * @brief Construct from x, y, z components
@@ -48,7 +48,7 @@ namespace GMath {
          * @param y Y component
          * @param z Z component
          */
-         GNormal3(T x, T y, T z) : GTuple3<GNormal3, T>(x, y, z) {}
+         G_HOST_DEVICE GNormal3(T x, T y, T z) : GTuple3<GNormal3, T>(x, y, z) {}
 
         /**
          * @brief Construct from normal of different type (with conversion)
@@ -56,7 +56,7 @@ namespace GMath {
          * @param v Source normal
          */
         template <typename U>
-        explicit  GNormal3<T>( GNormal3<U> v)
+        G_HOST_DEVICE explicit  GNormal3<T>( GNormal3<U> v)
             : GTuple3< GNormal3, T>(T(v.x), T(v.y), T(v.z)) {}
 
         /**
@@ -66,7 +66,7 @@ namespace GMath {
          * @note Explicit: prevents unintended vector-to-normal conversion
          */
         template <typename U>
-        explicit GNormal3<T>(GVector3<U> v)
+        G_HOST_DEVICE explicit GNormal3<T>(GVector3<U> v)
             : GTuple3< GNormal3, T>(T(v.x), T(v.y), T(v.z)) {}
 
     };
@@ -86,7 +86,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    inline operator+(U s,  GNormal3<T> t) {
+    G_HOST_DEVICE inline operator+(U s,  GNormal3<T> t) {
         return { s + t.x, s + t.y, s + t.z };
     }
 
@@ -100,7 +100,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    inline operator-(U s,  GNormal3<T> t) {
+    G_HOST_DEVICE inline operator-(U s,  GNormal3<T> t) {
         return { s - t.x, s - t.y, s - t.z };
     }
 
@@ -114,7 +114,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    inline operator*(U s,  GNormal3<T> t) {
+    G_HOST_DEVICE inline operator*(U s,  GNormal3<T> t) {
         return { s * t.x, s * t.y, s * t.z };
     }
 
@@ -128,7 +128,7 @@ namespace GMath {
      */
     template <typename T, typename U>
     typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    inline operator/(U s,  GNormal3<T> t) {
+    G_HOST_DEVICE inline operator/(U s,  GNormal3<T> t) {
         return { s / t.x, s / t.y, s / t.z };
     }
 #endif

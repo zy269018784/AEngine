@@ -24,7 +24,7 @@ namespace GMath {
          * @param o GRay origin point
          * @param d GRay direction vector (should be normalized for consistent t values)
          */
-        GRay(GPoint3f o, GVector3f d) : o(o), d(d) {}
+        G_HOST_DEVICE GRay(GPoint3f o, GVector3f d) : o(o), d(d) {}
 
         // ========================================================================
         // Accessors
@@ -35,7 +35,7 @@ namespace GMath {
          * @param t Parameter value along the ray
          * @return Point on the ray: o + d * t
          */
-        GPoint3f operator()(GFloat t) const { return o + d * t; }
+        G_HOST_DEVICE GPoint3f operator()(GFloat t) const { return o + d * t; }
 
         // ========================================================================
         // Public Members

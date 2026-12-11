@@ -8,13 +8,13 @@ namespace GMath {
     public:
         //  GInterval Public Methods
         GInterval() = default;
-        explicit  GInterval( GFloat v) : low(v), high(v) {}
+        G_HOST_DEVICE explicit  GInterval( GFloat v) : low(v), high(v) {}
         
-        constexpr  GInterval( GFloat low,  GFloat high)
+        G_HOST_DEVICE constexpr  GInterval( GFloat low,  GFloat high)
             : low(std::min(low, high)), high(std::max(low, high)) {}
 
          
-        static  GInterval FromValueAndError( GFloat v,  GFloat err) {
+       G_HOST_DEVICE static  GInterval FromValueAndError( GFloat v,  GFloat err) {
             GInterval i;
             if (err == 0)
                 i.low = i.high = v;
@@ -25,46 +25,46 @@ namespace GMath {
             return i;
         }
 
-        GInterval& operator=( GFloat v) {
+        G_HOST_DEVICE GInterval& operator=( GFloat v) {
             low = high = v;
             return *this;
         }
 
-        GFloat UpperBound() const { return high; }
+        G_HOST_DEVICE GFloat UpperBound() const { return high; }
 
-        GFloat LowerBound() const { return low; }
+        G_HOST_DEVICE GFloat LowerBound() const { return low; }
 
-        GFloat Midpoint() const { return (low + high) / 2; }
+        G_HOST_DEVICE GFloat Midpoint() const { return (low + high) / 2; }
 
-        GFloat Width() const { return high - low; }
+        G_HOST_DEVICE GFloat Width() const { return high - low; }
 
      
-        GFloat operator[](int i) const
+        G_HOST_DEVICE GFloat operator[](int i) const
         {
             return (i == 0) ? low : high;
         }
         
-        explicit operator  GFloat() const { return Midpoint(); }
+        G_HOST_DEVICE explicit operator  GFloat() const { return Midpoint(); }
         
-        bool Exactly( GFloat v) const { return low == v && high == v; }
+        G_HOST_DEVICE bool Exactly( GFloat v) const { return low == v && high == v; }
         
-        bool operator==( GFloat v) const { return Exactly(v); }
+        G_HOST_DEVICE bool operator==( GFloat v) const { return Exactly(v); }
         
-        GInterval operator-() const { return { -high, -low }; }
+        G_HOST_DEVICE GInterval operator-() const { return { -high, -low }; }
         
-        GInterval operator+( GInterval i) const
+        G_HOST_DEVICE GInterval operator+( GInterval i) const
         {
             return { AddRoundDown(low, i.low), AddRoundUp(high, i.high) };
         }
 
          
-        GInterval operator-( GInterval i) const
+        G_HOST_DEVICE GInterval operator-( GInterval i) const
         {
             return { SubRoundDown(low, i.high), SubRoundUp(high, i.low) };
         }
 
          
-        GInterval operator*( GInterval i) const
+        G_HOST_DEVICE GInterval operator*( GInterval i) const
         {
              GFloat lp[4] = { MulRoundDown(low, i.low), MulRoundDown(high, i.low),
                            MulRoundDown(low, i.high), MulRoundDown(high, i.high) };
@@ -74,43 +74,44 @@ namespace GMath {
                     std::max({hp[0], hp[1], hp[2], hp[3]}) };
         }
 
-        GInterval operator/( GInterval i) const;
+        G_HOST_DEVICE GInterval operator/( GInterval i) const;
 
-        bool operator==( GInterval i) const {
+        G_HOST_DEVICE bool operator==( GInterval i) const {
             return low == i.low && high == i.high;
         }
 
          
-        bool operator!=( GFloat f) const { return f < low || f > high; }
+        G_HOST_DEVICE bool operator!=(float f) const { return f < low || f > high; }
 
         // std::string ToString() const;
 
-        GInterval& operator+=( GInterval i) {
+        G_HOST_DEVICE GInterval& operator+=( GInterval i) {
             *this =  GInterval(*this + i);
             return *this;
         }
-        GInterval& operator-=( GInterval i) {
+
+        G_HOST_DEVICE GInterval& operator-=( GInterval i) {
             *this =  GInterval(*this - i);
             return *this;
         }
         
-        GInterval& operator*=( GInterval i) 
+        G_HOST_DEVICE GInterval& operator*=( GInterval i)
         {
             *this =  GInterval(*this * i);
             return *this;
         }
         
-         GInterval& operator/=( GInterval i) 
+         G_HOST_DEVICE GInterval& operator/=( GInterval i)
         {
             *this =  GInterval(*this / i);
             return *this;
         }
          
-        GInterval& operator+=( GFloat f) { return *this +=  GInterval(f); }
+        G_HOST_DEVICE GInterval& operator+=( GFloat f) { return *this +=  GInterval(f); }
 
-        GInterval& operator-=( GFloat f) { return *this -=  GInterval(f); }
+        G_HOST_DEVICE GInterval& operator-=( GFloat f) { return *this -=  GInterval(f); }
          
-        GInterval& operator*=( GFloat f) {
+        G_HOST_DEVICE GInterval& operator*=( GFloat f) {
             if (f > 0)
                 *this =  GInterval(MulRoundDown(f, low), MulRoundUp(f, high));
             else
@@ -118,7 +119,7 @@ namespace GMath {
             return *this;
         }
          
-        GInterval& operator/=( GFloat f) {
+        G_HOST_DEVICE GInterval& operator/=( GFloat f) {
             if (f > 0)
                 *this =  GInterval(DivRoundDown(low, f), DivRoundUp(high, f));
             else
@@ -130,7 +131,7 @@ namespace GMath {
          GFloat low, high;
     };
 
-    inline bool InRange(GFloat v,  GInterval i) {
+    G_HOST_DEVICE inline bool InRange(GFloat v,  GInterval i) {
         return v >= i.LowerBound() && v <= i.UpperBound();
     }
 
