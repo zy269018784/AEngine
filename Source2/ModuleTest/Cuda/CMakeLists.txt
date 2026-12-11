@@ -25,6 +25,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CUDA_STANDARD 17)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 
+if(NOT TARGET GCore)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GCore)
+endif ()
+
+if(NOT TARGET GMath)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMath)
+endif ()
+
 find_package(CUDAToolkit)
 # 打开CUDA
 enable_language (CUDA)
@@ -58,6 +66,8 @@ add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/Main.cpp
         ${PROJECT_SOURCE_DIR}/Cuda.cpp
 )
+
+target_link_libraries (${PROJECT_NAME} PUBLIC GCore GMath)
 
 message (STATUS "Source   ${PROJECT_SOURCE_DIR}/Main.cpp")
 
