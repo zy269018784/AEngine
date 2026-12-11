@@ -3,9 +3,10 @@
 #include <GMath/Types/GRay.h>
 #include <GMath/Types/GTransform.h>
 #include <GCore/GHostDevice.h>
+#include <GCore/GExport.h>
 
 namespace GMath {
-    struct GCameraBaseParameters
+    GEXPORT struct GCameraBaseParameters
     {
         GTransform cameraFromWorld;
         GTransform worldFromCamera;
@@ -13,14 +14,14 @@ namespace GMath {
         GCameraBaseParameters(const GTransform &cameraFromWorld, const GTransform &worldFromCamerm);
     };
 
-    struct GCameraSample {
+    GEXPORT struct GCameraSample {
         GPoint2f pFilm;
         GPoint2f pLens;
         GFloat time = 0;
         GFloat filterWeight = 1;
     };
 
-    struct GFilm
+    GEXPORT struct GFilm
     {
         GFilm() = default;
         GFilm(GPoint2i Res)
@@ -31,7 +32,7 @@ namespace GMath {
         GPoint2i fullResolution;
     };
     
-    class GCameraBase {
+    class GEXPORT GCameraBase {
     public:
         GCameraBase() = default;
         GCameraBase(GCameraBaseParameters p);

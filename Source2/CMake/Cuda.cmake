@@ -48,7 +48,14 @@ function (enable_cuda_rdc TargetName)
         reeturn ()
     endif ()
 
-    set_property(TARGET ${TargetName} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
-    set_property(TARGET ${TargetName} PROPERTY CUDA_RESOLVE_DEVICE_SYMBOLS ON)
+    #set_property(TARGET ${TargetName} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+    #set_property(TARGET ${TargetName} PROPERTY CUDA_RESOLVE_DEVICE_SYMBOLS ON)
+
+    set_target_properties(${TargetName} PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+    set_target_properties(${TargetName} PROPERTIES CUDA_RESOLVE_DEVICE_SYMBOLS ON)
+
+    set_target_properties(${TargetName} PROPERTIES
+            CUDA_RUNTIME_LIBRARY Static
+    )
 endfunction ()
 

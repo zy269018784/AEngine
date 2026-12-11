@@ -45,3 +45,4 @@
             message (STATUS "cuda_build_configuration ${v1}")
         endif()
     endif ()
+

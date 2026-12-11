@@ -5,7 +5,7 @@
 #include <GMath/Types/GFloat.h>
 #include <GMath/Util/GUtil.h>
 #include <GMath/Types/GTypeDeclaration.h>
-
+#include <GMath/Types/GInterval.h>
 void GEXPORT HelloMath();
 namespace GMath
 {
@@ -242,7 +242,7 @@ namespace GMath
         return differenceOfProducts + error;
     }
 
-    G_HOST_DEVICE inline  GVector3f Cross(GVector3f v, GVector3f w)
+    G_HOST_DEVICE inline GVector3f Cross(GVector3f v, GVector3f w)
     {
         return {
             DifferenceOfProducts(v.y, w.z, v.z, w.y),
@@ -397,13 +397,7 @@ namespace GMath
         return (1 - x) * a + x * b;
     }
 
-    // Floating-point Inline Functions
-    template <typename T>
-    G_HOST_DEVICE inline GBool IsNaN(T v)
-    {
-        return std::isnan(v);
-    }
-#if 0
+#if 1
     // Floating-point Inline Functions
     template <typename T>
     G_HOST_DEVICE inline typename std::enable_if_t<std::is_floating_point_v<T>, bool>
@@ -427,9 +421,8 @@ namespace GMath
         return false;
     }
 
-    template <typename T>
-    G_HOST_DEVICE inline GBool boolIsNaN(T v) {
-        return false;
+    G_HOST_DEVICE inline GBool IsNaN(const GInterval& i) {
+        return IsNaN(i.LowerBound()) || IsNaN(i.UpperBound());
     }
 #endif
 }

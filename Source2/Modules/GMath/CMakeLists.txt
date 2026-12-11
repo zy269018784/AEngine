@@ -4,6 +4,13 @@ project (GMath)
 include(${PROJECT_SOURCE_DIR}/../../CMake/Cuda.cmake)
 include(${PROJECT_SOURCE_DIR}/../../CMake/Build.cmake)
 
+if(POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
+if(MSVC)
+    # Release 用 /MD，Debug 用 /MDd
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+endif()
 
 # 链接GCore库
 if(NOT TARGET GCore)

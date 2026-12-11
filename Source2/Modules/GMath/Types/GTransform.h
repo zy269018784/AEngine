@@ -217,24 +217,24 @@ namespace GMath
 
 
     // GTransform Function Declarations
-    GTransform Translate(GVector3f delta);
+    G_HOST_DEVICE GEXPORT GTransform Translate(GVector3f delta);
 
-    GTransform Scale(GFloat x, GFloat y, GFloat z);
+    G_HOST_DEVICE GEXPORT  GTransform Scale(GFloat x, GFloat y, GFloat z);
 
-    GTransform RotateX(GFloat theta);
+    G_HOST_DEVICE GEXPORT GTransform RotateX(GFloat theta);
 
-    GTransform RotateY(GFloat theta);
+    G_HOST_DEVICE GEXPORT GTransform RotateY(GFloat theta);
 
-    GTransform RotateZ(GFloat theta);
+    G_HOST_DEVICE GEXPORT GTransform RotateZ(GFloat theta);
 
-    GTransform Rotate(GFloat sinTheta, GFloat cosTheta, GVector3f axis);
-    GTransform Rotate(GFloat theta, GVector3f axis);
+    G_HOST_DEVICE GEXPORT GTransform Rotate(GFloat sinTheta, GFloat cosTheta, GVector3f axis);
+    G_HOST_DEVICE GEXPORT GTransform Rotate(GFloat theta, GVector3f axis);
 
-    GTransform LookAt(GPoint3f pos, GPoint3f look, GVector3f up);
+    G_HOST_DEVICE GEXPORT GTransform LookAt(GPoint3f pos, GPoint3f look, GVector3f up);
 
-    GTransform Orthographic(GFloat znear, GFloat zfar);
+    G_HOST_DEVICE GEXPORT GTransform Orthographic(GFloat znear, GFloat zfar);
 
-    GTransform Perspective(GFloat fov, GFloat znear, GFloat zfar);
+    G_HOST_DEVICE GEXPORT GTransform Perspective(GFloat fov, GFloat znear, GFloat zfar);
 
     static void showTransform(GTransform& t) {
         const GSquareMatrix<4>& mat = t.GetMatrix();

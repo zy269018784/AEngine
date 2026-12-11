@@ -2,6 +2,12 @@ cmake_minimum_required(VERSION 3.20)
 project (GMathTest)
 
 include(${PROJECT_SOURCE_DIR}/../../CMake/Build.cmake)
+
+if(MSVC)
+    # Release 用 /MD，Debug 用 /MDd
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+endif()
+
 # CUDA
 set (USE_CUDA true)
 if (${USE_CUDA})
@@ -23,6 +29,7 @@ list (APPEND ${PROJECT_NAME}_LIBRARYS
         cudart_static
         GMath
         GCore
+        cuda_build_configuration
 )
 
 set_source_files_properties (
@@ -52,6 +59,11 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 )
 ]]
 
+
 target_compile_options(${PROJECT_NAME} PRIVATE
         $<$<COMPILE_LANGUAGE:CUDA>:--std=c++17>
+)
+
+set_target_properties(GMathTest PROPERTIES
+        CUDA_RUNTIME_LIBRARY Static
 )

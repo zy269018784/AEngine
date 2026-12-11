@@ -4,6 +4,8 @@
 #include <GMath/Types/GFloat.h>
 #include <GMath/Container/GArray.h>
 #include <GCore/GHostDevice.h>
+#include <GMath/Types/GFloat.h>
+
 namespace GMath {
 
     /**
