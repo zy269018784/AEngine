@@ -3,6 +3,7 @@
 #include <GMath/Types/GPoint3.h>
 #include <GMath/Types/GFloat.h>
 #include <GMath/Types/GTypeDeclaration.h>
+#include <GMath/GMath2.h>
 namespace GMath {
     // ========================================================================
     //  GBounds3 Class

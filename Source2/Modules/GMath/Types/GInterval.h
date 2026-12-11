@@ -126,6 +126,10 @@ namespace GMath {
                 *this =  GInterval(DivRoundDown(high, f), DivRoundUp(low, f));
             return *this;
         }
+
+        G_HOST_DEVICE bool operator!=(GInterval i) const {
+            return low != i.low || high != i.high;
+        }
     
     private:
          GFloat low, high;
