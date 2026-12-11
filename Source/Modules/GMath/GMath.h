@@ -230,7 +230,10 @@ namespace GMath
     G_HOST_DEVICE inline constexpr GFloat EvaluatePolynomial(GFloat t, C c, Args... cRemaining) {
         return FMA(t, EvaluatePolynomial(t, cRemaining...), c);
     }
-    
+
+    /*
+     * 计算 a * b - c * d
+     */
     template <typename Ta, typename Tb, typename Tc, typename Td>
     G_HOST_DEVICE inline auto DifferenceOfProducts(Ta a, Tb b, Tc c, Td d) {
         auto cd = c * d;

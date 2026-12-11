@@ -1,0 +1,74 @@
+#pragma once
+#include <GMath/Types/BasicTypes.h>
+#include <GMath/GMath.h>
+
+namespace GMath {
+    class GFrame {
+    public:
+        // GFrame Public Methods
+        GFrame() : x(1, 0, 0), y(0, 1, 0), z(0, 0, 1) {}
+
+        GFrame(GVector3f x, GVector3f y, GVector3f z);
+
+        static GFrame FromXZ(GVector3f x, GVector3f z) { return GFrame(x, Cross(z, x), z); }
+
+        static GFrame FromXY(GVector3f x, GVector3f y) { return GFrame(x, y, Cross(x, y)); }
+
+        static GFrame FromZ(GVector3f z) {
+            GVector3f x, y;
+            CoordinateSystem(z, &x, &y);
+            return GFrame(x, y, z);
+        }
+
+        static GFrame FromX(GVector3f x) {
+            GVector3f y, z;
+            CoordinateSystem(x, &y, &z);
+            return GFrame(x, y, z);
+        }
+
+        static GFrame FromY(GVector3f y) {
+            GVector3f x, z;
+            CoordinateSystem(y, &z, &x);
+            return GFrame(x, y, z);
+        }
+
+        static GFrame FromX(GNormal3f x) {
+            GVector3f y, z;
+            CoordinateSystem(x, &y, &z);
+            return GFrame(GVector3f(x), y, z);
+        }
+
+        static GFrame FromY(GNormal3f y) {
+            GVector3f x, z;
+            CoordinateSystem(y, &z, &x);
+            return GFrame(x, GVector3f(y), z);
+        }
+
+        static GFrame FromZ(GNormal3f z) { return FromZ(GVector3f(z)); }
+
+        GVector3f ToLocal(GVector3f v) const {
+            return GVector3f(Dot(v, x), Dot(v, y), Dot(v, z));
+        }
+
+        GNormal3f ToLocal(GNormal3f n) const {
+            return GNormal3f(Dot(n, x), Dot(n, y), Dot(n, z));
+        }
+
+        GVector3f FromLocal(GVector3f v) const { return x * v.x + y * v.y + z * v.z ; }
+
+        GNormal3f FromLocal(GNormal3f n) const { return GNormal3f(x * n.x + y * n.y + z * n.z); }
+
+        // GFrame Public Members
+        GVector3f x, y, z;
+    };
+    inline GFrame::GFrame(GVector3f x, GVector3f y, GVector3f z) : x(x), y(y), z(z) {
+#if 0
+        std::abs(LengthSquared(x) - 1);
+        std::abs(LengthSquared(y) - 1);
+        std::abs(LengthSquared(z) - 1);
+        std::abs(Dot(x, y));
+        std::abs(Dot(y, z));
+        std::abs(Dot(z, x));
+#endif
+    }
+}

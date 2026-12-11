@@ -1,0 +1,11 @@
+﻿#pragma once
+#include <GMath/Types/GPoint2.h>
+#include <GMath/Types/GPoint3.h>
+#include <GMath/Types/GVector2.h>
+#include <GMath/Types/GVector3.h>
+#include <GMath/Types/GBounds2.h>
+#include <GMath/Types/GBounds3.h>
+#include <GMath/Types/GNormal2.h>
+#include <GMath/Types/GNormal3.h>
+#include <GMath/Types/GTypeDeclaration.h>
+#include <GMath/Types/GRay.h>

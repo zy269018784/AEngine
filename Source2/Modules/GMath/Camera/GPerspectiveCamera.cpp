@@ -1,0 +1,29 @@
+#include <GMath/Camera/GPerspectiveCamera.h>
+#include <GMath/Types/BasicTypes.h>
+#include <GMath/Sampling/GSampling.h>
+namespace GMath {
+
+    GRay GPerspectiveCamera::GenerateRay(GCameraSample sample) const {
+
+        GPoint3f pFilm = GPoint3f(sample.pFilm.x, sample.pFilm.y, 0);
+        GPoint3f pCamera = cameraFromRaster(pFilm);
+        
+        GRay ray(GPoint3f(0, 0, 0), Normalize(GVector3f(pCamera)));
+
+        // Modify ray for depth of field
+        if (lensRadius > 0) {
+            // Sample point on lens
+            GPoint2f pLens = lensRadius * SampleUniformDiskConcentric(sample.pLens);
+
+            // Compute point on plane of focus
+            GFloat ft = focalDistance / ray.d.z;
+            GPoint3f pFocus = ray(ft);
+
+            // Update ray for effect of lens
+            ray.o = GPoint3f(pLens.x, pLens.y, 0);
+            ray.d = Normalize(pFocus - ray.o);
+        }
+
+        return worldFromCamera(ray);
+    }
+}
