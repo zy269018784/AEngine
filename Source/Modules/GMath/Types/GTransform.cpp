@@ -121,6 +121,9 @@ namespace GMath {
         return GTransform(m, minv);
     }
 
+    /*
+     * Rodrigues' rotation formula
+     */
     GTransform Rotate(GFloat sinTheta, GFloat cosTheta, GVector3f axis) {
         GVector3f a = Normalize(axis);
         GSquareMatrix<4> m;
