@@ -72,66 +72,6 @@ namespace GMath {
 
     };
 
-
-    // ========================================================================
-    // Scalar Arithmetic Operators (U +  GNormal3)
-    // ========================================================================
-    /**
-     * @brief Scalar addition: s + normal
-     * @tparam T Normal component type
-     * @tparam U Scalar type
-     * @param s Left-hand side scalar
-     * @param t Right-hand side normal
-     * @return Normal with components (s + t.x, s + t.y, s + t.z)
-     */
-    template <typename T, typename U>
-    typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    G_HOST_DEVICE inline operator+(U s,  GNormal3<T> t) {
-        return { s + t.x, s + t.y, s + t.z };
-    }
-
-    /**
-     * @brief Scalar subtraction: s - normal
-     * @tparam T Normal component type
-     * @tparam U Scalar type
-     * @param s Left-hand side scalar
-     * @param t Right-hand side normal
-     * @return Normal with components (s - t.x, s - t.y, s - t.z)
-     */
-    template <typename T, typename U>
-    typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    G_HOST_DEVICE inline operator-(U s,  GNormal3<T> t) {
-        return { s - t.x, s - t.y, s - t.z };
-    }
-
-    /**
-     * @brief Scalar multiplication: s * normal
-     * @tparam T Normal component type
-     * @tparam U Scalar type
-     * @param s Left-hand side scalar multiplier
-     * @param t Right-hand side normal
-     * @return Normal with components (s * t.x, s * t.y, s * t.z)
-     */
-    template <typename T, typename U>
-    typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    G_HOST_DEVICE inline operator*(U s,  GNormal3<T> t) {
-        return { s * t.x, s * t.y, s * t.z };
-    }
-
-    /**
-     * @brief Scalar division: s / normal (component-wise)
-     * @tparam T Normal component type
-     * @tparam U Scalar type
-     * @param s Left-hand side scalar dividend
-     * @param t Right-hand side normal divisor
-     * @return Normal with components (s / t.x, s / t.y, s / t.z)
-     */
-    template <typename T, typename U>
-    typename std::enable_if<!std::is_same< GNormal3<T>, U>::value,  GNormal3<T>>::type
-    G_HOST_DEVICE inline operator/(U s,  GNormal3<T> t) {
-        return { s / t.x, s / t.y, s / t.z };
-    }
-
 #if 0
     // ========================================================================
     //  GNormal3 Geometric Functions (Currently disabled)
