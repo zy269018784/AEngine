@@ -8,6 +8,7 @@
 #else
     #error "C++17 未启用，nvcc 仍在用旧标准"
 #endif
+
 namespace GCore {
 
     /**

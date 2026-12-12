@@ -33,4 +33,12 @@ namespace GMath
     G_HOST_DEVICE inline GFloat FMA(GFloat a, GFloat b, GFloat c) {
         return std::fma(a, b, c);
     }
+
+    template <typename Ta, typename Tb, typename Tc, typename Td>
+    G_HOST_DEVICE inline auto DifferenceOfProducts(Ta a, Tb b, Tc c, Td d) {
+        auto cd = c * d;
+        auto differenceOfProducts = FMA(a, b, -cd);
+        auto error = FMA(-c, d, cd);
+        return differenceOfProducts + error;
+    }
 }
