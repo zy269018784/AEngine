@@ -22,4 +22,15 @@ namespace GMath
     G_HOST_DEVICE inline constexpr GFloat gamma(int n) {
         return (n * MachineEpsilon) / (1 - n * MachineEpsilon);
     }
+
+    /**
+     * @brief FMA for floating point (uses hardware FMA if available)
+     * @param a Multiplier
+     * @param b Multiplier
+     * @param c Addend
+     * @return a * b + c with single rounding
+     */
+    G_HOST_DEVICE inline GFloat FMA(GFloat a, GFloat b, GFloat c) {
+        return std::fma(a, b, c);
+    }
 }
