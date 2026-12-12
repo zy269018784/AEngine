@@ -5,8 +5,10 @@
 #include <GCore/Allocator/CudaDevice/GCUDADeviceMemoryResource.h>
 #include <GMath/Types/GFloat.h>
 #include <GMath/Utils/Util.h>
+#include <GMath/Types/GTypeDeclaration.h>
+#include <GMath/Types/GPoint2.h>
+#include <GMath/Types/GBounds2.h>
 #include <GMath/Types/GTypes.h>
-
 using namespace GCore;
 using namespace GMath;
 __global__ void helloKernel() {
@@ -19,14 +21,16 @@ __global__ void helloKernel() {
     GInt32 B = 40;
     B = Bit_Cast<GInt32, GInt32>(A);
 
-    GPoint2f a(432, 342);
-    GPoint2f b(2, 3);
+    GPoint2f a(0, 0);
+    GPoint2f b(100, 300);
     auto c = a - b;
 
+    GBounds2 bounds(a, b);
+    auto l1 = bounds.Lerp2(GPoint2f(0.1, 0.5));
 
    // printf("Hello World from thread %d (block %d, thread %d), gamma = %f, A = %d, B = %d\n",
    //    tid, blockIdx.x, threadIdx.x, g, A, B);
-    printf("A = %d, B = %d , c = %f %f\n", A, B, c.x, c.y);
+    printf("A = %d, B = %d , c = %f %f, l1 = %f %f\n", A, B, c.x, c.y, l1.x, l1.y);
 }
 
 void launchHello() {

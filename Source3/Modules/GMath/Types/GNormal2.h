@@ -1,4 +1,6 @@
 #pragma once
+#include <GCore/GExport.h>
+#include <GCore/GHostDevice.h>
 #include <GMath/Types/GTuple2.h>
 
 namespace GMath {
