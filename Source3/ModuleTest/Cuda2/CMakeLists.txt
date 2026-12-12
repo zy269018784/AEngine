@@ -1,0 +1,77 @@
+cmake_minimum_required(VERSION 3.20)
+
+
+# 关键：CMP0091 必须在 project() 之前设为 NEW，
+# 否则 CMAKE_MSVC_RUNTIME_LIBRARY 不生效
+if(POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
+
+# 统一 C++ 运行时库：Release 用 /MD，Debug 用 /MDd
+if(MSVC)
+    # Added in version 3.15.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+    #set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
+set(CMAKE_CUDA_ARCHITECTURES 120)
+
+project(CudaTest2 LANGUAGES CXX CUDA)
+
+# 全局 C++ 标准
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# CUDA 标准（.cu 文件用 C++17）
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+
+find_package(CUDAToolkit)
+# 打开CUDA
+enable_language (CUDA)
+# 设置cuda标准
+set (CMAKE_CUDA_STANDARD 17)
+set (CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --std=c++17")
+# CheckLanguage
+include (CheckLanguage)
+check_language(CUDA)
+if (CMAKE_CUDA_COMPILER)
+    message (STATUS "CUDA  found")
+else ()
+    message (STATUS "CUDA not found")
+endif ()
+message (STATUS "CMAKE_CUDA_COMPILER            ${CMAKE_CUDA_COMPILER}")
+message (STATUS "CMAKE_CUDA_COMPILER_VERSION    ${CMAKE_CUDA_COMPILER_VERSION}")
+message (STATUS "CMAKE_CUDA_HOST_COMPILER       ${CMAKE_CUDA_HOST_COMPILER}")
+message (STATUS "CMAKE_CUDA_COMPILER_ID         ${CMAKE_CUDA_COMPILER_ID}")
+message (STATUS "CMAKE_CUDA_ARCHITECTURES       ${CMAKE_CUDA_ARCHITECTURES}")
+message (STATUS "CMAKE_CUDA_STANDARD            ${CMAKE_CUDA_STANDARD}")
+message (STATUS "CMAKE_CUDA_EXTENSIONS          ${CMAKE_CUDA_EXTENSIONS}")
+message (STATUS "CMAKE_CUDA_RUNTIME_LIBRARY     ${CMAKE_CUDA_RUNTIME_LIBRARY}")
+
+
+set_source_files_properties (
+        ${PROJECT_SOURCE_DIR}/Cuda.cpp
+        PROPERTIES LANGUAGE CUDA
+)
+
+add_executable(${PROJECT_NAME}
+        ${PROJECT_SOURCE_DIR}/Main.cpp
+        ${PROJECT_SOURCE_DIR}/Cuda.cpp
+)
+
+message (STATUS "Source   ${PROJECT_SOURCE_DIR}/Main.cpp")
+
+# 目标级属性
+set_target_properties(${PROJECT_NAME} PROPERTIES
+        CUDA_STANDARD 17
+        CUDA_STANDARD_REQUIRED ON
+)
+
+# 强制 CUDA 主机部分也用 /MD，避免 LIBCMT 冲突（LNK4098）
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE
+            $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=/MD>
+    )
+endif()

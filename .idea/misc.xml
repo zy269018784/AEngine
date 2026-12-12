@@ -3,7 +3,7 @@
   <component name="CMakePythonSetting">
     <option name="pythonIntegrationState" value="YES" />
   </component>
-  <component name="CMakeWorkspace" PROJECT_DIR="$PROJECT_DIR$/Source2">
+  <component name="CMakeWorkspace" PROJECT_DIR="$PROJECT_DIR$/Source3">
     <contentRoot DIR="$PROJECT_DIR$/Source2/Modules" />
   </component>
 </project>
