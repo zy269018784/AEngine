@@ -20,7 +20,8 @@ namespace GMath {
         using iterator = T*;
         using const_iterator = const T*;
         using reverse_iterator = std::reverse_iterator<iterator>;
-        using const_reverse_iterator = std::reverse_iterator<const iterator>;
+       // using const_reverse_iterator = std::reverse_iterator<const iterator>;
+        using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
         GVector(const Allocator& alloc = {}) : alloc(alloc) {}
         GVector(size_t count, const T& value, const Allocator& alloc = {}) : alloc(alloc) {

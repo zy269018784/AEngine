@@ -9,7 +9,7 @@ namespace GMath {
     class GEXPORT GPerspectiveCamera : public GProjectiveCamera
     {
     public:
-        G_HOST_DEVICE GPerspectiveCamera() =default;
+        GPerspectiveCamera() =default;
         G_HOST_DEVICE GPerspectiveCamera(GCameraBaseParameters baseParameters, GFloat fov,
             GBounds2f screenWindow, GFloat lensRadius, GFloat focalDist)
             : GProjectiveCamera(baseParameters, Perspective(fov, 1e-2f, 1000.f), screenWindow,

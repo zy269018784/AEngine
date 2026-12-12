@@ -42,6 +42,16 @@ endif ()
 
 add_cuda_build_configuration ()
 
+set (SRC_LIST "")
+file(GLOB_RECURSE SRC_LIST      ${PROJECT_SOURCE_DIR}/*.cpp
+        ${PROJECT_SOURCE_DIR}/*.c
+        ${PROJECT_SOURCE_DIR}/*.h)
+
+set_source_files_properties(
+        ${SRC_LIST}
+        PROPERTIES LANGUAGE CUDA
+)
+
 CommonBuildDynamicLibrary (${PROJECT_NAME})
 
 enable_cuda_rdc (${PROJECT_NAME})

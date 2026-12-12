@@ -71,6 +71,9 @@ target_link_libraries (${PROJECT_NAME} PUBLIC GCore GMath)
 
 message (STATUS "Source   ${PROJECT_SOURCE_DIR}/Main.cpp")
 
+set_target_properties(${PROJECT_NAME} PROPERTIES
+        CUDA_SEPARABLE_COMPILATION ON
+)
 # 目标级属性
 set_target_properties(${PROJECT_NAME} PROPERTIES
         CUDA_STANDARD 17
