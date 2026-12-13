@@ -10,6 +10,7 @@ namespace GMath {
         
         GRay ray(GPoint3f(0, 0, 0), Normalize(GVector3f(pCamera)));
 
+
         // Modify ray for depth of field
         if (lensRadius > 0) {
             // Sample point on lens

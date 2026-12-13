@@ -36,17 +36,23 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
    //    tid, blockIdx.x, threadIdx.x, g, A, B);
     //printf("A = %d, B = %d , c = %f %f, l1 = %f %f\n", A, B, c.x, c.y, l1.x, l1.y);
     GCameraSample sample;
-    sample.pFilm = GPoint2f(0.3, 0.2);
+    sample.pFilm = GPoint2f(400, 300);
     GRay ray = camera->GenerateRay(sample);
-    printf("%f %f %f\n", ray.d.x, ray.d.y, ray.d.z);
+    //printf("%f %f %f %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
 }
 
 void launchHello() {
-    GCameraBaseParameters baseParameters;
+    GTransform cameraFromWorld;
+    GTransform worldFromCamera = LookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
+    cameraFromWorld = worldFromCamera.GetInverseMatrix();
+    GCameraBaseParameters baseParameters(cameraFromWorld, worldFromCamera);
     GFloat fov = 45;
     GBounds2f screenWindow = { {0, 0}, { 800, 600} };
     GFloat lensRadius = 1;
     GFloat focalDist = 1;
+
+    auto p1 = worldFromCamera(GPoint3f(0, 0, 1));
+    printf("p1 = %f %f %f\n", p1[0], p1[1], p1[2]);
 
     GPolymorphicAllocator *allocator = new GPolymorphicAllocator(new GCUDADeviceMemoryResource());
    // GPerspectiveCamera *camera = nullptr;
@@ -54,7 +60,7 @@ void launchHello() {
     allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, screenWindow, lensRadius, focalDist);
     GInt32 * p = allocator->new_object<GInt32>(10);
     printf("p= %d\n", p[0]);
-    helloKernel<<<2, 1>>>(camera);
+    helloKernel<<<1, 1>>>(camera);
     cudaDeviceSynchronize();
 
     cudaError_t err = cudaGetLastError();

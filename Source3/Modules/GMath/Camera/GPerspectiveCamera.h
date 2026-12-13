@@ -19,7 +19,7 @@ namespace GMath {
             cosTotalWidth = 0;
             dxCamera = {};
             dyCamera = {};
-            printf("hello GPerspectiveCamera");
+            printf("hello GPerspectiveCamera\n");
         }
 
         G_HOST_DEVICE GRay GenerateRay(GCameraSample sample) const;

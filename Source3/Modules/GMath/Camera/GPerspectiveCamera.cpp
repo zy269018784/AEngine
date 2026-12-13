@@ -1,14 +1,19 @@
 #include <GMath/Camera/GPerspectiveCamera.h>
 #include <GMath/Types/BasicTypes.h>
 #include <GMath/Sampling/GSampling.h>
+#include <stdio.h>
 namespace GMath {
-
+    /*
+     * 必须在cpp中也加G_HOST_DEVICE
+     */
     G_HOST_DEVICE GRay GPerspectiveCamera::GenerateRay(GCameraSample sample) const {
+
 
         GPoint3f pFilm = GPoint3f(sample.pFilm.x, sample.pFilm.y, 0);
         GPoint3f pCamera = cameraFromRaster(pFilm);
-        
+        printf("pCamera %f %f %f\n", pCamera.x, pCamera.y, pCamera.z);
         GRay ray(GPoint3f(0, 0, 0), Normalize(GVector3f(pCamera)));
+        printf("GenerateRay %f %f %f %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
 
         // Modify ray for depth of field
         if (lensRadius > 0) {
