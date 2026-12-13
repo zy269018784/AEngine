@@ -10,7 +10,7 @@ namespace GMath {
     }
 
     GCameraBase::GCameraBase(GCameraBaseParameters p)
-        : cameraFromWorld(p.cameraFromWorld), worldFromCamera(p.worldFromCamera)
+        : cameraFromWorld(p.cameraFromWorld), worldFromCamera(p.worldFromCamera),  fullResolution(p.fullResolution)
           {
     }
 }

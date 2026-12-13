@@ -4,12 +4,12 @@
 #include <GMath/Types/GTransform.h>
 #include <GCore/GHostDevice.h>
 #include <GCore/GExport.h>
-
 namespace GMath {
     struct GEXPORT GCameraBaseParameters
     {
         GTransform cameraFromWorld;
         GTransform worldFromCamera;
+        GPoint2i fullResolution;
         GCameraBaseParameters() = default;
         GCameraBaseParameters(const GTransform &cameraFromWorld, const GTransform &worldFromCamerm);
     };
@@ -69,6 +69,6 @@ namespace GMath {
     protected:
         GTransform cameraFromWorld;
         GTransform worldFromCamera;
-        GFilm film;
+        GPoint2i fullResolution;
     };
 }

@@ -46,8 +46,9 @@ void launchHello() {
     GTransform worldFromCamera = LookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
     cameraFromWorld = worldFromCamera.GetInverseMatrix();
     GCameraBaseParameters baseParameters(cameraFromWorld, worldFromCamera);
+    baseParameters.fullResolution = GPoint2i(800, 600);
     GFloat fov = 45;
-    GBounds2f screenWindow = { {0, 0}, { 800, 600} };
+    GBounds2f screenWindow = { {-800/600, -1}, { 800/600, 1} };
     GFloat lensRadius = 1;
     GFloat focalDist = 1;
 
