@@ -8,6 +8,7 @@
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GPoint2.h>
 #include <GMath/Types/GBounds2.h>
+#include <GMath/Types/GPoint3fi.h>
 #include <GMath/Types/GTypes.h>
 using namespace GCore;
 using namespace GMath;
@@ -24,6 +25,8 @@ __global__ void helloKernel() {
     GPoint2f a(0, 0);
     GPoint2f b(100, 300);
     auto c = a - b;
+
+    GPoint3fi fi;
 
     GBounds2 bounds(a, b);
     auto l1 = bounds.Lerp2(GPoint2f(0.1, 0.5));
