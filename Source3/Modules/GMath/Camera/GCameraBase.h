@@ -6,7 +6,7 @@
 #include <GCore/GExport.h>
 
 namespace GMath {
-    GEXPORT struct GCameraBaseParameters
+    struct GEXPORT GCameraBaseParameters
     {
         GTransform cameraFromWorld;
         GTransform worldFromCamera;
@@ -14,14 +14,15 @@ namespace GMath {
         GCameraBaseParameters(const GTransform &cameraFromWorld, const GTransform &worldFromCamerm);
     };
 
-    GEXPORT struct GCameraSample {
+    struct GEXPORT GCameraSample {
+        GCameraSample() = default;
         GPoint2f pFilm;
         GPoint2f pLens;
         GFloat time = 0;
         GFloat filterWeight = 1;
     };
 
-    GEXPORT struct GFilm
+    struct GEXPORT GFilm
     {
         GFilm() = default;
         GFilm(GPoint2i Res)

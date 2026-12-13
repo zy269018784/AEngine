@@ -3,7 +3,7 @@
 #include <GMath/Sampling/GSampling.h>
 namespace GMath {
 
-    GRay GPerspectiveCamera::GenerateRay(GCameraSample sample) const {
+    G_HOST_DEVICE GRay GPerspectiveCamera::GenerateRay(GCameraSample sample) const {
 
         GPoint3f pFilm = GPoint3f(sample.pFilm.x, sample.pFilm.y, 0);
         GPoint3f pCamera = cameraFromRaster(pFilm);

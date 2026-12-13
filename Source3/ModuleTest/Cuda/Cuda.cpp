@@ -10,9 +10,10 @@
 #include <GMath/Types/GBounds2.h>
 #include <GMath/Types/GPoint3fi.h>
 #include <GMath/Types/GTypes.h>
+#include <GMath/Camera/GPerspectiveCamera.h>
 using namespace GCore;
 using namespace GMath;
-__global__ void helloKernel() {
+__global__ void helloKernel(GPerspectiveCamera *camera) {
     int tid = threadIdx.x + blockIdx.x * blockDim.x;
 
 
@@ -33,14 +34,27 @@ __global__ void helloKernel() {
 
    // printf("Hello World from thread %d (block %d, thread %d), gamma = %f, A = %d, B = %d\n",
    //    tid, blockIdx.x, threadIdx.x, g, A, B);
-    printf("A = %d, B = %d , c = %f %f, l1 = %f %f\n", A, B, c.x, c.y, l1.x, l1.y);
+    //printf("A = %d, B = %d , c = %f %f, l1 = %f %f\n", A, B, c.x, c.y, l1.x, l1.y);
+    GCameraSample sample;
+    sample.pFilm = GPoint2f(0.3, 0.2);
+    GRay ray = camera->GenerateRay(sample);
+    printf("%f %f %f\n", ray.d.x, ray.d.y, ray.d.z);
 }
 
 void launchHello() {
+    GCameraBaseParameters baseParameters;
+    GFloat fov = 45;
+    GBounds2f screenWindow = { {0, 0}, { 800, 600} };
+    GFloat lensRadius = 1;
+    GFloat focalDist = 1;
 
     GPolymorphicAllocator *allocator = new GPolymorphicAllocator(new GCUDADeviceMemoryResource());
-
-    helloKernel<<<2, 1>>>();
+   // GPerspectiveCamera *camera = nullptr;
+    GPerspectiveCamera *camera = allocator->allocate_object<GPerspectiveCamera>(1);
+    allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, screenWindow, lensRadius, focalDist);
+    GInt32 * p = allocator->new_object<GInt32>(10);
+    printf("p= %d\n", p[0]);
+    helloKernel<<<2, 1>>>(camera);
     cudaDeviceSynchronize();
 
     cudaError_t err = cudaGetLastError();

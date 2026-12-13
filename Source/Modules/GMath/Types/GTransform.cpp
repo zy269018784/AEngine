@@ -3,7 +3,7 @@
 
 namespace GMath {
 
-    GTransform::operator GQuaternion() const {
+    G_HOST_DEVICE GTransform::operator GQuaternion() const {
         GFloat trace = m[0][0] + m[1][1] + m[2][2];
         GQuaternion quat;
         if (trace > 0.f) {
@@ -42,7 +42,7 @@ namespace GMath {
     }
 
 
-    void GTransform::Decompose(GVector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const {
+    G_HOST_DEVICE void GTransform::Decompose(GVector3f* T, GSquareMatrix<4>* R, GSquareMatrix<4>* S) const {
         // Extract translation _T_ from transformation matrix
         T->x = m[0][3];
         T->y = m[1][3];
@@ -81,23 +81,23 @@ namespace GMath {
     }
 
 
-    GBounds3f GTransform::operator()(const GBounds3f & b) const {
+    G_HOST_DEVICE GBounds3f GTransform::operator()(const GBounds3f & b) const {
         GBounds3f bt;
         for (int i = 0; i < 8; ++i)
             bt = Union(bt, (*this)(b.Corner(i)));
         return bt;
     }
 
-    GTransform GTransform::operator*(const GTransform& t2) const {
+    G_HOST_DEVICE GTransform GTransform::operator*(const GTransform& t2) const {
         return GTransform(m * t2.m, t2.mInv * mInv);
     }
 
-    GTransform &GTransform::operator*=(const GTransform& t) {
+    G_HOST_DEVICE GTransform &GTransform::operator*=(const GTransform& t) {
         *this = *this * t;
         return *this;
     }
 
-    GTransform Translate(GVector3f delta) {
+    G_HOST_DEVICE GTransform Translate(GVector3f delta) {
         GSquareMatrix<4> m(1, 0, 0, delta.x,
                           0, 1, 0, delta.y,
                           0, 0, 1, delta.z,
@@ -109,7 +109,7 @@ namespace GMath {
         return GTransform(m, minv);
     }
 
-    GTransform Scale(GFloat x, GFloat y, GFloat z) {
+    G_HOST_DEVICE GTransform Scale(GFloat x, GFloat y, GFloat z) {
         GSquareMatrix<4> m(x, 0, 0, 0,
                           0, y, 0, 0,
                           0, 0, z, 0,
@@ -124,7 +124,7 @@ namespace GMath {
     /*
      * Rodrigues' rotation formula
      */
-    GTransform Rotate(GFloat sinTheta, GFloat cosTheta, GVector3f axis) {
+    G_HOST_DEVICE GTransform Rotate(GFloat sinTheta, GFloat cosTheta, GVector3f axis) {
         GVector3f a = Normalize(axis);
         GSquareMatrix<4> m;
         // Compute rotation of first basis vector
@@ -147,7 +147,7 @@ namespace GMath {
         return GTransform(m, Transpose(m));
     }
 
-    GTransform Rotate(GFloat theta, GVector3f axis) {
+    G_HOST_DEVICE GTransform Rotate(GFloat theta, GVector3f axis) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
         return Rotate(sinTheta, cosTheta, axis);
@@ -200,7 +200,7 @@ namespace GMath {
     * z' = x * sin(Theta) + z * cos(Theta)
     * x' = x
     */
-    GTransform RotateX(GFloat theta) {
+    G_HOST_DEVICE GTransform RotateX(GFloat theta) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
         GSquareMatrix<4> m(
@@ -221,7 +221,7 @@ namespace GMath {
     * z' = -x * sin(Theta) + z * cos(Theta)
     * y' = y
     */
-    GTransform RotateY(GFloat theta) {
+    G_HOST_DEVICE GTransform RotateY(GFloat theta) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
         GSquareMatrix<4> m(
@@ -241,7 +241,7 @@ namespace GMath {
     * y' = x * sin(Theta) - y * cos(Theta)
     * z' = z
     */
-    GTransform RotateZ(GFloat theta) {
+    G_HOST_DEVICE GTransform RotateZ(GFloat theta) {
         GFloat sinTheta = std::sin(Radians(theta));
         GFloat cosTheta = std::cos(Radians(theta));
         GSquareMatrix<4> m(
@@ -253,7 +253,7 @@ namespace GMath {
     }
     // clang-format on
 
-    GTransform LookAt(GPoint3f pos, GPoint3f look, GVector3f up) {
+    G_HOST_DEVICE GTransform LookAt(GPoint3f pos, GPoint3f look, GVector3f up) {
         GSquareMatrix<4> worldFromCamera;
         // Initialize fourth column of viewing matrix
         worldFromCamera[0][3] = pos.x;
@@ -281,11 +281,11 @@ namespace GMath {
         return GTransform(cameraFromWorld, worldFromCamera);
     }
 
-    GTransform Orthographic(GFloat zNear, GFloat zFar) {
+    G_HOST_DEVICE GTransform Orthographic(GFloat zNear, GFloat zFar) {
         return Scale(1, 1, 1 / (zFar - zNear)) * Translate(GVector3f(0, 0, -zNear));
     }
 
-    GTransform Perspective(GFloat fov, GFloat n, GFloat f) {
+    G_HOST_DEVICE GTransform Perspective(GFloat fov, GFloat n, GFloat f) {
         // Perform projective divide for perspective projection
         GSquareMatrix<4> persp(1, 0, 0, 0,
                               0, 1, 0, 0,
@@ -297,7 +297,7 @@ namespace GMath {
         return Scale(invTanAng, invTanAng, 1) * GTransform(persp);
     }
 
-    GSurfaceInteraction GTransform::operator()(const GSurfaceInteraction& si) const {
+    G_HOST_DEVICE GSurfaceInteraction GTransform::operator()(const GSurfaceInteraction& si) const {
         GSurfaceInteraction ret;
         const GTransform& t = *this;
 

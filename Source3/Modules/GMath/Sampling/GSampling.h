@@ -1,4 +1,7 @@
 #pragma once
+#include <GCore/GHostDevice.h>
+#include <GCore/GOptional.h>
+#include <GCore/Allocator/GPolymorphicAllocator.h>
 #include <GMath/Types/BasicTypes.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Container/GArray.h>
@@ -7,9 +10,7 @@
 #include <GMath/Types/GVector2.h>
 #include <GMath/Types/GVector3.h>
 #include <GMath/Container/GVector.h>
-#include <GCore/Allocator/GPolymorphicAllocator.h>
-#include <GCore/GHostDevice.h>
-#include <GCore/GOptional.h>
+
 
 using namespace std;
 using namespace GCore;

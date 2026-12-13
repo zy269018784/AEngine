@@ -58,3 +58,5 @@ endif()
 target_compile_options(${PROJECT_NAME} PRIVATE
         $<$<COMPILE_LANGUAGE:CUDA>:--std=c++17>
 )
+
+enable_cuda_rdc (${PROJECT_NAME})

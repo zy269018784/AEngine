@@ -222,7 +222,7 @@ namespace GMath
     // GTransform Function Declarations
     G_HOST_DEVICE GEXPORT GTransform Translate(GVector3f delta);
 
-    G_HOST_DEVICE GEXPORT  GTransform Scale(GFloat x, GFloat y, GFloat z);
+    G_HOST_DEVICE GEXPORT GTransform Scale(GFloat x, GFloat y, GFloat z);
 
     G_HOST_DEVICE GEXPORT GTransform RotateX(GFloat theta);
 

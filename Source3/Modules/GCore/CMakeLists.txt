@@ -30,6 +30,19 @@ else ()
     message (SEND_ERROR "Unable to find a way to allocate aligned memory")
 endif ()
 
+# CUDA
+set (USE_CUDA true)
+if (${USE_CUDA})
+    InitCuda()
+endif ()
+
+if (${USE_CUDA})
+    list (APPEND ${PROJECT_NAME}_COMPILE_DEFINITIONS "Module_Support_Cuda")
+endif ()
+
+# 依赖cuda库
+list (APPEND ${PROJECT_NAME}_LIBRARYS  cudart)
+
 CommonBuildDynamicLibrary (${PROJECT_NAME})
 
 target_compile_options(${PROJECT_NAME} PRIVATE
