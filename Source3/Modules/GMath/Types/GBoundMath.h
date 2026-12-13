@@ -104,7 +104,12 @@ namespace GMath
                 ba.pMin.z >= bb.pMin.z && ba.pMax.z <= bb.pMax.z);
     }
 
-    
+    /**
+     * @brief 求三维边界与一个点的并集
+     * @param b   输入的三维边界
+     * @param p   要并入的点
+     * @return 同时包含 b 与点 p 的最小三维边界
+     */
     template <typename T>
     G_HOST_DEVICE inline GBounds3<T> Union(const GBounds3<T>& b, GPoint3<T> p) {
         GBounds3<T> ret;
