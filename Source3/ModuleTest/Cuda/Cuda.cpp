@@ -42,9 +42,9 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
 }
 
 void launchHello() {
-    GTransform cameraFromWorld;
-    GTransform worldFromCamera = LookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
-    cameraFromWorld = worldFromCamera.GetInverseMatrix();
+    GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
+    GTransform worldFromCamera;
+    worldFromCamera = cameraFromWorld.GetInverseMatrix();
     GCameraBaseParameters baseParameters(cameraFromWorld, worldFromCamera);
     baseParameters.fullResolution = GPoint2i(800, 600);
     GFloat fov = 45;
