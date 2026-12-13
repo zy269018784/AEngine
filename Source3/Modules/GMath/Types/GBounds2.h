@@ -2,6 +2,7 @@
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
 #include <GMath/Types/GPoint2.h>
+#include <GMath/Types/GVector2.h>
 #include <GMath/Types/GPointMath.h>
 #include <GMath/Types/GBoundMath.h>
 #include <GMath/Types/GTypeDeclaration.h>
@@ -239,6 +240,7 @@ namespace GMath {
      * @param dirIsNeg Direction signs: 1 if component negative, 0 otherwise
      * @return true if ray intersects the bounding box
      */
+#if 0
     template <typename T>
     G_HOST_DEVICE inline bool  GBounds2<T>::IntersectP(GPoint2<T> o, GVector2<T> d, GFloat raytMax, GVector2<T> invDir, const int dirIsNeg[2]) const {
         const GBounds2f& bounds = *this;
@@ -264,4 +266,6 @@ namespace GMath {
 
         return (tMin < raytMax) && (tMax > 0);
     }
+#endif
+
 } // namespace GMath
