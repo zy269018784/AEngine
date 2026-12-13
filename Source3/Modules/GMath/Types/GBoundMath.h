@@ -58,6 +58,7 @@ namespace GMath
         return ret;
     }
 
+
     /**
      * @brief 求两个二维边界的交集
      * @param b1 第一个二维边界
@@ -103,6 +104,15 @@ namespace GMath
                 ba.pMin.z >= bb.pMin.z && ba.pMax.z <= bb.pMax.z);
     }
 
+    
+    template <typename T>
+    G_HOST_DEVICE inline GBounds3<T> Union(const GBounds3<T>& b, GPoint3<T> p) {
+        GBounds3<T> ret;
+        ret.pMin = Min(b.pMin, p);
+        ret.pMax = Max(b.pMax, p);
+        return ret;
+    }
+    
     /**
      * @brief 求两个三维边界的并集
      * @param b1 第一个三维边界

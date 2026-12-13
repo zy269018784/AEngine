@@ -176,4 +176,18 @@ namespace GMath
         m[i][i] = v;
         InitDiag<N>(m, i + 1, args...);
     }
+
+    template <typename T, typename U, typename V>
+    GEXPORT G_HOST_DEVICE inline constexpr T Clamp(T val, U low, V high) {
+        if (val < low)
+            return T(low);
+        else if (val > high)
+            return T(high);
+        else
+            return val;
+    }
+
+    GEXPORT G_HOST_DEVICE inline float SafeSqrt(float x) {
+        return std::sqrt(fmaxf(0.f, x));
+    }
 }

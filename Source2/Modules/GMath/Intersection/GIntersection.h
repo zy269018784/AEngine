@@ -1,4 +1,4 @@
-﻿#pragma once
+﻿ #pragma once
 #include <GMath/Types/GTypes.h>
 #include <GMath/Intersection/GSurfaceInteraction.h>
 namespace GMath
