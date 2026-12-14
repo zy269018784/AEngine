@@ -11,6 +11,8 @@
 #include <GMath/Types/GPoint3fi.h>
 #include <GMath/Types/GTypes.h>
 #include <GMath/Camera/GPerspectiveCamera.h>
+#include <GMath/BxDF/GBSDF.h>
+#include <GMath/BxDF/GDiffuseBxDF.h>
 using namespace GCore;
 using namespace GMath;
 __global__ void helloKernel(GPerspectiveCamera *camera) {
@@ -37,7 +39,7 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
     //printf("A = %d, B = %d , c = %f %f, l1 = %f %f\n", A, B, c.x, c.y, l1.x, l1.y);
     GCameraSample sample;
     GRay ray ;
-
+#if 0
     sample.pFilm = GPoint2f(0, 300);
     ray = camera->GenerateRay(sample);
 
@@ -55,7 +57,10 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
 
     sample.pFilm = GPoint2f(800, 600);
     camera->GenerateRay(sample);
+#endif
     //printf("%f %f %f %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
+
+    GBSDF bsdf;
 }
 
 void launchHello() {

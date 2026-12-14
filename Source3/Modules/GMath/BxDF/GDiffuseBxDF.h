@@ -5,7 +5,7 @@
 #include <GMath/Types/GVector3.h>
 #include <GMath/Types/GPoint2.h>
 #include <GMath/BxDF/GBSDFSample.h>
-#include <GMath/BxDF/BxDF.h>
+#include <GMath/BxDF/GBxDF.h>
 namespace GMath {
 
     class GEXPORT DiffuseBxDF : public GBxDF {

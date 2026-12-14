@@ -6,6 +6,7 @@
 #include <GMath/Types/GPoint2.h>
 #include <GMath/BxDF/GBSDFSample.h>
 #include <GMath/BxDF/GBxDF.h>
+
 namespace GMath {
 
     class GEXPORT GConductorBxDF : public GBxDF {

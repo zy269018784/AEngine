@@ -1,6 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
+#include <GMath/BxDF/GBSDFSample.h>
 namespace  GMath
 {
     class GEXPORT GBxDF

@@ -3,16 +3,17 @@
 #include <GCore/GHostDevice.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GVector3.h>
+#include <GMath/Types/GPoint2.h>
 #include <GMath/Types/GNormal3.h>
 #include <GMath/BxDF/GBSDFSample.h>
 #include <GMath/BxDF/GBxDF.h>
-#include <GMath/GFrame.h>
-namespace Render {
-    class GEXPORT BSDF {
+#include <GMath/Utils/GFrame.h>
+namespace GMath {
+    class GEXPORT GBSDF {
     public:
-        BSDF() = default;
-        G_HOST_DEVICE BSDF(GNormal3f ns, GVector3f dpdus, BxDF bxdf)
-            :  bxdf(bxdf), shadingFrame(Frame::FromZ(ns))
+        GBSDF() = default;
+        G_HOST_DEVICE GBSDF(GNormal3f ns, GVector3f dpdus, GBxDF *bxdf)
+            :  bxdf(bxdf), shadingFrame(GFrame::FromZ(ns))
         {
 
         }
@@ -22,7 +23,7 @@ namespace Render {
         // 转世界坐标
         G_HOST_DEVICE GVector3f FromLocal(GVector3f v) const { return shadingFrame.FromLocal(v); }
 
-        G_HOST_DEVICE BSDFSample Sample_f(GVector3f woRender, GFloat u, GPoint2f u2) const {
+        G_HOST_DEVICE GBSDFSample Sample_f(GVector3f woRender, GFloat u, GPoint2f u2) const {
             
             //printf("woRender %f %f %f\n", woRender.x, woRender.y, woRender.z);
             GVector3f wo = ToLocal(woRender);
