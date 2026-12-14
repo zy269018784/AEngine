@@ -3,8 +3,9 @@
 #include <GCore/GHostDevice.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GVector3.h>
-#include <GMath/Types/GNormal3fh>
+#include <GMath/Types/GNormal3.h>
 #include <GMath/BxDF/GBSDFSample.h>
+#include <GMath/BxDF/GBxDF.h>
 #include <GMath/GFrame.h>
 namespace Render {
     class GEXPORT BSDF {
@@ -30,7 +31,7 @@ namespace Render {
             if (wo.z == 0)
                 return {};
 
-            GBSDFSample bs = bxdf.Sample_f(wo, u, u2);
+            GBSDFSample bs = bxdf->Sample_f(wo, u, u2);
             //printf("bs.wi %f %f %f, %f\n", bs.wi.x, bs.wi.y, bs.wi.z, u);
             
             bs.wi = FromLocal(bs.wi);
@@ -44,7 +45,7 @@ namespace Render {
             if (wo.z == 0)
                 return {};
 
-            return bxdf.f(wo, wi);
+            return bxdf->f(wo, wi);
         }
 
         G_HOST_DEVICE GFloat PDF(GVector3f woRender, GVector3f wiRender) const
@@ -52,11 +53,11 @@ namespace Render {
             GVector3f wo = ToLocal(woRender), wi = ToLocal(wiRender);
             if (wo.z == 0)
                 return 0;
-            return bxdf.PDF(wo, wi);
+            return bxdf->PDF(wo, wi);
         }
 
     public:
-        GBxDF bxdf;
+        GBxDF* bxdf;
         GFrame shadingFrame;
     };
 }

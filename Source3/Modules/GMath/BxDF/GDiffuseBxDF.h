@@ -5,13 +5,14 @@
 #include <GMath/Types/GVector3.h>
 #include <GMath/Types/GPoint2.h>
 #include <GMath/BxDF/GBSDFSample.h>
+#include <GMath/BxDF/BxDF.h>
 namespace GMath {
 
-    class GEXPORT DiffuseBxDF {
+    class GEXPORT DiffuseBxDF : public GBxDF {
     public:
         DiffuseBxDF() = default;
-        G_HOST_DEVICE GBSDFSample Sample_f(GVector3f wo, GFloat uc, GPoint2f u) const;
-        G_HOST_DEVICE GBSDFSample f(GVector3f wo, GVector3f wi);
-        G_HOST_DEVICE GFloat PDF(GVector3f wo, GVector3f wi)  const { return 0; };
+        G_HOST_DEVICE GBSDFSample Sample_f(GVector3f wo, GFloat uc, GPoint2f u) const override final;
+        G_HOST_DEVICE GBSDFSample f(GVector3f wo, GVector3f wi) override final ;
+        G_HOST_DEVICE GFloat PDF(GVector3f wo, GVector3f wi)  const  override final  { return 0; };
     };
 }
