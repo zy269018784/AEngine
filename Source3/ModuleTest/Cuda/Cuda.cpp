@@ -60,7 +60,23 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
 #endif
     //printf("%f %f %f %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
 
-    GBSDF bsdf;
+    GBSDF bsdf(GNormal3f(1, 0, 0), {}, nullptr);
+    printf("x %f %f %f, y %f %f %f, z %f %f %f\n",
+        bsdf.shadingFrame.x.x, bsdf.shadingFrame.x.y, bsdf.shadingFrame.x.z,
+        bsdf.shadingFrame.y.x, bsdf.shadingFrame.y.y, bsdf.shadingFrame.y.z,
+        bsdf.shadingFrame.z.x, bsdf.shadingFrame.z.y, bsdf.shadingFrame.z.z);
+
+    GBSDF bsdf2(GNormal3f(0, 1, 0), {}, nullptr);
+    printf("x %f %f %f, y %f %f %f, z %f %f %f\n",
+        bsdf2.shadingFrame.x.x, bsdf2.shadingFrame.x.y, bsdf2.shadingFrame.x.z,
+        bsdf2.shadingFrame.y.x, bsdf2.shadingFrame.y.y, bsdf2.shadingFrame.y.z,
+        bsdf2.shadingFrame.z.x, bsdf2.shadingFrame.z.y, bsdf2.shadingFrame.z.z);
+
+    GBSDF bsdf3(GNormal3f(0, 0, 1), {}, nullptr);
+    printf("x %f %f %f, y %f %f %f, z %f %f %f\n",
+        bsdf3.shadingFrame.x.x, bsdf3.shadingFrame.x.y, bsdf3.shadingFrame.x.z,
+        bsdf3.shadingFrame.y.x, bsdf3.shadingFrame.y.y, bsdf3.shadingFrame.y.z,
+        bsdf3.shadingFrame.z.x, bsdf3.shadingFrame.z.y, bsdf3.shadingFrame.z.z);
 }
 
 void launchHello() {
