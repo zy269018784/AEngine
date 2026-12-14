@@ -36,8 +36,25 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
    //    tid, blockIdx.x, threadIdx.x, g, A, B);
     //printf("A = %d, B = %d , c = %f %f, l1 = %f %f\n", A, B, c.x, c.y, l1.x, l1.y);
     GCameraSample sample;
+    GRay ray ;
+
+    sample.pFilm = GPoint2f(0, 300);
+    ray = camera->GenerateRay(sample);
+
     sample.pFilm = GPoint2f(400, 300);
-    GRay ray = camera->GenerateRay(sample);
+    ray = camera->GenerateRay(sample);
+
+    sample.pFilm = GPoint2f(800, 300);
+    ray = camera->GenerateRay(sample);
+
+    sample.pFilm = GPoint2f(800, 0);
+    camera->GenerateRay(sample);
+
+    sample.pFilm = GPoint2f(800, 300);
+    camera->GenerateRay(sample);
+
+    sample.pFilm = GPoint2f(800, 600);
+    camera->GenerateRay(sample);
     //printf("%f %f %f %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
 }
 

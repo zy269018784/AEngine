@@ -10,6 +10,7 @@ namespace GMath {
      * Screen   (-1,  -1)     (  1,   0)    (  1,  1)       (-1, 1)  原点在中间,   x+朝右, y+朝上
      * NDC      ( 0,  -1)     (  1,  -1)    (  1,  0)       ( 0, 0)  原点在左上角, x+朝右, y+朝上
      * Raster   ( 0, 600)     (800, 600)    (800,  0)       ( 0, 0)  原点在左上角, x+朝右, y+朝下
+     * Camera
      */
     class GProjectiveCamera : public GCameraBase {
     public:

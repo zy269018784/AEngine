@@ -16,6 +16,9 @@ namespace GMath {
 
     struct GEXPORT GCameraSample {
         GCameraSample() = default;
+        /*
+         * 光栅化空间
+         */
         GPoint2f pFilm;
         GPoint2f pLens;
         GFloat time = 0;
