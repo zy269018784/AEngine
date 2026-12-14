@@ -10,10 +10,6 @@ namespace GMath {
         GPoint3f pFilm = GPoint3f(sample.pFilm.x, sample.pFilm.y, 0);
         GPoint3f pCamera = cameraFromRaster(pFilm);
         GRay ray(GPoint3f(0, 0, 0), Normalize(GVector3f(pCamera)));
-        printf("pFilm = %f %f %f, pCamera = %f %f %f, ray = %f %f %f\n",
-            pFilm.x, pFilm.y, pFilm.z,
-                                pCamera.x, pCamera.y, pCamera.z,
- ray.d.x, ray.d.y, ray.d.z);
         // Modify ray for depth of field
         if (lensRadius > 0) {
             // Sample point on lens
