@@ -59,4 +59,9 @@ namespace GMath
     G_HOST_DEVICE inline T Dot(GVector3<T> v, GNormal3<T> w) {
         return v.x * w.x + v.y * w.y + v.z * w.z;
     }
+
+    G_HOST_DEVICE inline bool SameHemisphere(GVector3f w, GVector3f wp) {
+        return w.z * wp.z > 0;
+    }
+
 }
