@@ -27,6 +27,7 @@ namespace GMath
 	using GPoint3u  = GPoint3<unsigned int>;
 	using GVector2f = GVector2<GFloat>;
 	using GVector2i = GVector2<int>;
+	using GVector2u = GVector2<unsigned int>;
 	using GVector3f = GVector3<GFloat>;
 	using GVector3i = GVector3<int>;
 	using GVector3u = GVector3<unsigned int>;

@@ -11,6 +11,10 @@ set(CMAKE_CUDA_ARCHITECTURES 120)
 
 project (GMath)
 
+set_property(GLOBAL PROPERTY ${PROJECT_NAME}_INCLUDE_PATH "")
+set_property(GLOBAL PROPERTY ${PROJECT_NAME}_LINK_PATH "")
+set_property(GLOBAL PROPERTY ${PROJECT_NAME}_LIBRARYS "")
+
 # 链接GCore库
 if(NOT TARGET GCore)
     add_subdirectory(${PROJECT_SOURCE_DIR}/../GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GCore)

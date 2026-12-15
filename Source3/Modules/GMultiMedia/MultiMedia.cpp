@@ -1,3 +1,3 @@
-//
-// Created by admin on 2026/12/15.
-//
+#include <GCore/GExport.h>
+void GEXPORT hellomm()
+{}

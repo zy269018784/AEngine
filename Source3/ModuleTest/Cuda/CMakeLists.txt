@@ -35,6 +35,11 @@ if(NOT TARGET GMath)
     add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMath)
 endif ()
 
+if(NOT TARGET GMultiMedia)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMultiMedia)
+endif ()
+
+
 find_package(CUDAToolkit)
 # 打开CUDA
 enable_language (CUDA)
@@ -94,6 +99,13 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         "$<$<CONFIG:Release>:$<TARGET_FILE:GCore>>"
         "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GCore>>"
         COMMENT "正在将 GCore.dll 复制到 Release 目录 (仅 Release 配置)"
+)
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<$<CONFIG:Release>:$<TARGET_FILE:GMultiMedia>>"
+        "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GMultiMedia>>"
+        COMMENT "正在将 GMultiMedia.dll 复制到 Release 目录 (仅 Release 配置)"
 )
 
 #[[

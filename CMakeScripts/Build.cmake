@@ -15,8 +15,8 @@ function (AddStaticLibrary TargetName)
     target_include_directories (${TargetName}	PUBLIC ${${TargetName}_INCLUDE_PATH})
     target_link_directories (${TargetName}	PUBLIC ${${TargetName}_LINK_PATH})
     target_link_libraries (${TargetName}      PUBLIC ${${TargetName}_LIBRARYS})
-
     message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
+    message (STATUS "${TargetName}_LINK_PATH     ${${TargetName}_LINK_PATH}")
     message (STATUS "${TargetName}_LIBRARYS     ${${TargetName}_LIBRARYS}")
 endfunction ()
 
@@ -25,8 +25,8 @@ function (AddDynamicLibrary TargetName)
     target_include_directories (${TargetName}	PUBLIC ${${TargetName}_INCLUDE_PATH})
     target_link_directories (${TargetName}	PUBLIC ${${TargetName}_LINK_PATH})
     target_link_libraries (${TargetName}      PUBLIC ${${TargetName}_LIBRARYS})
-
     message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
+    message (STATUS "${TargetName}_LINK_PATH     ${${TargetName}_LINK_PATH}")
     message (STATUS "${TargetName}_LIBRARYS     ${${TargetName}_LIBRARYS}")
 endfunction ()
 
@@ -36,6 +36,7 @@ function (AddExecutable TargetName)
     target_link_directories (${TargetName}	PUBLIC ${${TargetName}_LINK_PATH})
     target_link_libraries (${TargetName}      PUBLIC ${${TargetName}_LIBRARYS})
     message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
+    message (STATUS "${TargetName}_LINK_PATH     ${${TargetName}_LINK_PATH}")
     message (STATUS "${TargetName}_LIBRARYS     ${${TargetName}_LIBRARYS}")
 endfunction ()
 
@@ -53,7 +54,11 @@ function (Setup_SRC_INCLUDE_LINK TargetName)
     message (STATUS "PROJECT_SOURCE_DIR ${PROJECT_SOURCE_DIR}")
 
     # 回传给调用者作用域
-    set(${TargetName}_INCLUDE_PATH  ${INCLUDE_PATH} PARENT_SCOPE)
+    message (STATUS "AAAA ${TargetName}_INCLUDE_PATH  ${${TargetName}_INCLUDE_PATH}")
+   # set ((${TargetName}_INCLUDE_PATH  ${INCLUDE_PATH} PARENT_SCOPE)
+    list (APPEND ${TargetName}_INCLUDE_PATH  ${INCLUDE_PATH})
+    set (${TargetName}_INCLUDE_PATH  ${${TargetName}_INCLUDE_PATH} PARENT_SCOPE)
+    message (STATUS "BBBB ${TargetName}_INCLUDE_PATH  ${${TargetName}_INCLUDE_PATH}")
     set(${TargetName}_SRC_LIST      ${SRC_LIST} PARENT_SCOPE)
 endfunction ()
 
@@ -65,7 +70,7 @@ function (CommonBuildDynamicLibrary TargetName)
 
     # 设置源码, 头文件路径, 链接路径
     Setup_SRC_INCLUDE_LINK(${TargetName})
-
+    message (STATUS "CCC ${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
     # 动态库
     AddDynamicLibrary (${TargetName})
 
@@ -98,8 +103,6 @@ function (CommonBuildExecutable TargetName)
 
     # 设置源码, 头文件路径, 链接路径
     Setup_SRC_INCLUDE_LINK(${TargetName})
-    message (STATUS "${TargetName}_INCLUDE_PATH     ${${TargetName}_INCLUDE_PATH}")
-    message (STATUS "${TargetName}_SRC_LIST         ${${TargetName}_SRC_LIST}")
 
     # 可执行文件
     AddExecutable (${TargetName})

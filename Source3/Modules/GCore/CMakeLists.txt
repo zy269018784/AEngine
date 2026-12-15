@@ -9,6 +9,10 @@ SetMSVC_MD()
 
 project (GCore)
 
+set_property(GLOBAL PROPERTY ${PROJECT_NAME}_INCLUDE_PATH "")
+set_property(GLOBAL PROPERTY ${PROJECT_NAME}_LINK_PATH "")
+set_property(GLOBAL PROPERTY ${PROJECT_NAME}_LIBRARYS "")
+
 include (CheckCXXSourceCompiles)
 check_cxx_source_compiles ( "
 #include <malloc.h>

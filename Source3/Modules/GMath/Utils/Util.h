@@ -2,7 +2,7 @@
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
 #include <GMath/Types/BasicTypes.h>
-//#include <GMath/Types/GInterval.h>
+#include <cmath>
 namespace GMath
 {
     /**

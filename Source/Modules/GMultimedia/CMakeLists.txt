@@ -28,6 +28,7 @@ list (APPEND SRC_LIST ${MODULE_SRC_LIST})
 
 # 库
 set (LIBRARYS "")
+
 # 三方库
 # ffmpeg
 list (APPEND INCLUDE_PATH   ${LIBRARY_PATH}/ffmpeg/8.0.1/include)
