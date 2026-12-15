@@ -1,20 +1,22 @@
-﻿#if 1
+﻿
+namespace GMultiMedia
+{
 #include <GMultiMedia/GImageFile.h>
-
+#include <GMath/Utils/Util.h>
 /*
-	c++
+c++
 */
 #include <memory>
 #include <vector>
 #include <fstream>
 /*
-	stb
+stb
 */
 #define STBI_WINDOWS_UTF8
 #include <stb_image.h>
 #include <stb_image_write.h>
 /*
-	openexr
+openexr
 */
 #include <OpenEXR/ImfHeader.h>
 #include <OpenEXR/ImfFrameBuffer.h>
@@ -30,70 +32,72 @@
 #include <OpenEXR/ImfRgba.h>
 #include <OpenEXR/ImfChannelList.h>
 /*
-	webp
+webp
 */
 #include <webp/encode.h>
 #include <webp/decode.h>
 #include <webp/mux.h>
 #include <webp/demux.h>
 /*
-	gif
+gif
 */
-#include <gif_lib.h>
+//#include <gif_lib.h>
 
-bool HasExtension(std::string filename, std::string e) {
-    std::string ext = e;
-    if (!ext.empty() && ext[0] == '.')
-        ext.erase(0, 1);
+using namespace GMath;
 
-    size_t pos = filename.find('.');
-    std::string filenameExtension;
-    if (pos != std::string::npos)
-    {
-        filenameExtension = filename.substr(pos + 1);
-    }
+GBool HasExtension(std::string filename, std::string e) {
+	std::string ext = e;
+	if (!ext.empty() && ext[0] == '.')
+		ext.erase(0, 1);
 
-    if (ext.size() > filenameExtension.size())
-        return false;
-    return std::equal(ext.rbegin(), ext.rend(), filenameExtension.rbegin(),
-        [](char a, char b) { return std::tolower(a) == std::tolower(b); });
+	size_t pos = filename.find('.');
+	std::string filenameExtension;
+	if (pos != std::string::npos)
+	{
+		filenameExtension = filename.substr(pos + 1);
+	}
+
+	if (ext.size() > filenameExtension.size())
+		return false;
+	return std::equal(ext.rbegin(), ext.rend(), filenameExtension.rbegin(),
+		[](char a, char b) { return std::tolower(a) == std::tolower(b); });
 }
 
 GImageFile::GImageFile(GVector2u InResolution, PixelFormat InFormat, void* InPixels)
 	: Resolution(InResolution), Format(InFormat), Pixels(InPixels)
 {
-	auto Count = Resolution.X * Resolution.Y;
+	auto Count = Resolution.x * Resolution.y;
 	if (!InPixels)
 	{
 		switch (InFormat)
 		{
 		case GImageFile::PixelFormat::PF_R8_UINT:
 			Count *= 1;
-			Pixels = (void*)(new std::uint8_t[Count]);
+			Pixels = (void*)(new GInt32[Count]);
 			break;
 		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
 			Count *= 3;
-			Pixels = (void*)(new std::uint8_t[Count]);
+			Pixels = (void*)(new GInt32[Count]);
 			break;
 		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
 			Count *= 3;
-			Pixels = (void*)(new float[Count]);
+			Pixels = (void*)(new GFloat[Count]);
 			break;
 		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
 			Count *= 1.5;
-			Pixels = (void*)(new float[Count]);
+			Pixels = (void*)(new GFloat[Count]);
 			break;
 		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
 			Count *= 4;
-			Pixels = (void*)(new std::uint8_t[Count]);
+			Pixels = (void*)(new GInt32[Count]);
 			break;
 		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
 			Count *= 4;
-			Pixels = (void*)(new float[Count]);
+			Pixels = (void*)(new GFloat[Count]);
 			break;
 		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
 			Count *= 2;
-			Pixels = (void*)(new float[Count]);
+			Pixels = (void*)(new GFloat[Count]);
 			break;
 		default:
 			break;
@@ -103,23 +107,23 @@ GImageFile::GImageFile(GVector2u InResolution, PixelFormat InFormat, void* InPix
 
 GImageFile::~GImageFile()
 {
-	std::uint8_t* P8;
-	float* P32;
+	GInt32* P8;
+	GFloat* P32;
 	switch (Format)
 	{
 	case GImageFile::PixelFormat::PF_R8G8B8_UINT:
 	case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-		P8 = (std::uint8_t*)(Pixels);
+		P8 = (GInt32*)(Pixels);
 		delete P8;
 		break;
 	case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
 	case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-		P32 = (float*)(Pixels);
+		P32 = (GFloat*)(Pixels);
 		delete P32;
 		break;
 	case GImageFile::PixelFormat::PF_R16G16B16_HALF:
 	case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-		P32 = (float*)(Pixels);
+		P32 = (GFloat*)(Pixels);
 		delete P32;
 		break;
 	default:
@@ -127,9 +131,9 @@ GImageFile::~GImageFile()
 	}
 }
 
-int GImageFile::NChannels() const
+GInt32 GImageFile::NChannels() const
 {
-	int N = 0;
+	GInt32 N = 0;
 	switch (Format)
 	{
 	case GImageFile::PixelFormat::PF_R8_UINT:
@@ -162,18 +166,18 @@ GVector2u GImageFile::GetResolution() const
 	return Resolution;
 }
 
-float GImageFile::GetChannel(Vector2i P, int Channel, WrapMode WrapModeU, WrapMode WrapModeV) const
+GFloat GImageFile::GetChannel(GVector2i P, GInt32 Channel, WrapMode WrapModeU, WrapMode WrapModeV) const
 {
-	float V;
+	GFloat V;
 	if (!RemapPixelCoords(&P, WrapModeU, WrapModeV))
 		return 0;
-	int Offset = P.Y * Resolution.X + P.X;
-	std::uint8_t* P8;
-	float* P32;
+	GInt32 Offset = P.y * Resolution.x + P.x;
+	GInt32* P8;
+	GFloat* P32;
 	switch (Format)
 	{
 	case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-		P8 = (std::uint8_t*)(Pixels);
+		P8 = (GInt32*)(Pixels);
 		Offset = 3 * Offset + Channel;
 		V = P8[Offset];
 		break;
@@ -181,12 +185,12 @@ float GImageFile::GetChannel(Vector2i P, int Channel, WrapMode WrapModeU, WrapMo
 		Offset = 3 * Offset + Channel;
 		break;
 	case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
-		P32 = (float*)(Pixels);
+		P32 = (GFloat*)(Pixels);
 		Offset = 3 * Offset + Channel;
 		V = P32[Offset];
 		break;
 	case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-		P8 = (std::uint8_t*)(Pixels);
+		P8 = (GInt32*)(Pixels);
 		Offset = 4 * Offset + Channel;
 		V = P8[Offset];
 		break;
@@ -194,7 +198,7 @@ float GImageFile::GetChannel(Vector2i P, int Channel, WrapMode WrapModeU, WrapMo
 		Offset = 4 * Offset + Channel;
 		break;
 	case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-		P32 = (float*)(Pixels);
+		P32 = (GFloat*)(Pixels);
 		Offset = 4 * Offset + Channel;
 		V = P32[Offset];
 		break;
@@ -204,17 +208,17 @@ float GImageFile::GetChannel(Vector2i P, int Channel, WrapMode WrapModeU, WrapMo
 	return V;
 }
 
-bool GImageFile::RemapPixelCoords(Vector2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const
+GBool GImageFile::RemapPixelCoords(GVector2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const
 {
 	switch (WrapModeU)
 	{
 	case GImageFile::WrapMode::Black:
 		break;
 	case GImageFile::WrapMode::Clamp:
-		P->X = Clamp(P->X, 0, Resolution.X - 1);
+		P->x = Clamp(P->x, 0, Resolution.x - 1);
 		break;
 	case GImageFile::WrapMode::Repeat:
-		P->X = Mod(P->X, Resolution.X);
+		P->x = Mod((GUInt32)P->x, Resolution.x);
 		break;
 	case GImageFile::WrapMode::OctahedralSphere:
 		break;
@@ -226,10 +230,10 @@ bool GImageFile::RemapPixelCoords(Vector2i* P, WrapMode WrapModeU, WrapMode Wrap
 	case GImageFile::WrapMode::Black:
 		break;
 	case GImageFile::WrapMode::Clamp:
-		P->Y = Clamp(P->Y, 0, Resolution.X - 1);
+		P->y = Clamp(P->y, 0, Resolution.x - 1);
 		break;
 	case GImageFile::WrapMode::Repeat:
-		P->Y = Mod(P->X, Resolution.Y);
+		P->y = Mod((GUInt32)P->x, Resolution.y);
 		break;
 	case GImageFile::WrapMode::OctahedralSphere:
 		break;
@@ -239,7 +243,7 @@ bool GImageFile::RemapPixelCoords(Vector2i* P, WrapMode WrapModeU, WrapMode Wrap
 	return true;
 }
 
-bool GImageFile::Write(std::string filename) const
+GBool GImageFile::Write(std::string filename) const
 {
 	if (HasExtension(filename, "png"))
 		return WritePNG(filename);
@@ -282,21 +286,21 @@ GImageFile* GImageFile::Read(std::string filename)
 GImageFile* GImageFile::ReadPNG(const std::string filename)
 {
 	GImageFile* image = nullptr;
-	int width, height, channels;
-	std::uint8_t* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
+	GInt32 width, height, channels;
+	GUInt8* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
 	std::cout << "png channels " << channels << std::endl;
 	if (data) {
-		std::vector<std::uint8_t> pixels;
+		std::vector<GInt32> pixels;
 		std::copy(data, data + width * height * channels / sizeof(unsigned char), std::back_inserter(pixels));
 
 		switch (channels) {
 		case 3:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		case 4:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		default:
 			printf("%s: %d channel image unsupported.", filename.c_str(), channels);
@@ -308,20 +312,20 @@ GImageFile* GImageFile::ReadPNG(const std::string filename)
 GImageFile* GImageFile::ReadJPG(const std::string filename)
 {
 	GImageFile* image = nullptr;
-	int width, height, channels;
-	std::uint8_t* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
+	GInt32 width, height, channels;
+	GUInt8* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
 	if (data) {
-		std::vector<std::uint8_t> pixels;
+		std::vector<GInt32> pixels;
 		std::copy(data, data + width * height * channels / sizeof(unsigned char), std::back_inserter(pixels));
 
 		switch (channels) {
-		case 3: 
+		case 3:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
-		case 4: 
+		case 4:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		default:
 			printf("%s: %d channel image unsupported.", filename.c_str(), channels);
@@ -333,20 +337,20 @@ GImageFile* GImageFile::ReadJPG(const std::string filename)
 GImageFile* GImageFile::ReadTGA(const std::string filename)
 {
 	GImageFile* image = nullptr;
-	int width, height, channels;
-	std::uint8_t* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
+	GInt32 width, height, channels;
+	GUInt8* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
 	if (data) {
-		std::vector<std::uint8_t> pixels;
+		std::vector<GInt32> pixels;
 		std::copy(data, data + width * height * channels / sizeof(unsigned char), std::back_inserter(pixels));
 
 		switch (channels) {
 		case 3:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		case 4:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		default:
 			printf("%s: %d channel image unsupported.", filename.c_str(), channels);
@@ -358,20 +362,20 @@ GImageFile* GImageFile::ReadTGA(const std::string filename)
 GImageFile* GImageFile::ReadBMP(const std::string filename)
 {
 	GImageFile* image = nullptr;
-	int width, height, channels;
-	std::uint8_t* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
+	GInt32 width, height, channels;
+	GUInt8* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
 	if (data) {
-		std::vector<std::uint8_t> pixels;
+		std::vector<GInt32> pixels;
 		std::copy(data, data + width * height * channels / sizeof(unsigned char), std::back_inserter(pixels));
 
 		switch (channels) {
 		case 3:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		case 4:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		default:
 			printf("%s: %d channel image unsupported.", filename.c_str(), channels);
@@ -383,20 +387,20 @@ GImageFile* GImageFile::ReadBMP(const std::string filename)
 GImageFile* GImageFile::ReadHDR(const std::string filename)
 {
 	GImageFile* image = nullptr;
-	int width, height, channels;
-	float* data = stbi_loadf(filename.c_str(), &width, &height, &channels, 0);
+	GInt32 width, height, channels;
+	GFloat* data = stbi_loadf(filename.c_str(), &width, &height, &channels, 0);
 	if (data) {
-		std::vector<float> pixels;
+		std::vector<GFloat> pixels;
 		std::copy(data, data + width * height * channels / sizeof(unsigned char), std::back_inserter(pixels));
 
 		switch (channels) {
 		case 3:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R32G32B32_FLOAT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		case 4:
 			image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R32G32B32A32_FLOAT);
-			std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+			std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 			break;
 		default:
 			printf("%s: %d channel image unsupported.", filename.c_str(), channels);
@@ -410,13 +414,13 @@ GImageFile* GImageFile::ReadEXR(const std::string filename)
 	return nullptr;
 }
 
-static std::vector<uint8_t> readFile(const std::string& filename) {
+static std::vector<GUInt8> readFile(const std::string& filename) {
 	std::ifstream file(filename, std::ios::binary | std::ios::ate);
 	if (!file.is_open()) return {};
 
 	size_t size = file.tellg();
 	file.seekg(0);
-	std::vector<uint8_t> data(size);
+	std::vector<GUInt8> data(size);
 	file.read(reinterpret_cast<char*>(data.data()), size);
 	file.close();
 	return data;
@@ -425,10 +429,10 @@ static std::vector<uint8_t> readFile(const std::string& filename) {
 GImageFile* GImageFile::ReadWEBP(const std::string filename)
 {
 	GImageFile* image = nullptr;
-	int width, height, channels;
-	std::uint8_t* rgb_data = nullptr;
+	GInt32 width, height, channels;
+	GUInt8* rgb_data = nullptr;
 	// 读取文件数据
-	std::vector<std::uint8_t> webp_data = readFile(filename);
+	std::vector<GUInt8> webp_data = readFile(filename);
 	if (webp_data.empty()) {
 		return {};
 	}
@@ -448,13 +452,13 @@ GImageFile* GImageFile::ReadWEBP(const std::string filename)
 		/*
 			拷贝到临时缓冲
 		*/
-		std::vector<std::uint8_t> pixels;
+		std::vector<GInt32> pixels;
 		std::copy(rgb_data, rgb_data + width * height * 3, std::back_inserter(pixels));
 		/*
 			拷贝image内存
 		*/
 		image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
-		std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+		std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 	}
 	else
 	{
@@ -468,14 +472,14 @@ GImageFile* GImageFile::ReadWEBP(const std::string filename)
 		/*
 			拷贝到临时缓冲
 		*/
-		std::vector<std::uint8_t> pixels;
+		std::vector<GInt32> pixels;
 		std::copy(rgb_data, rgb_data + width * height * 4, std::back_inserter(pixels));
 
 		/*
 			拷贝image内存
 		*/
 		image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
-		std::copy(pixels.begin(), pixels.end(), (std::uint8_t*)image->Pixels);
+		std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 	}
 
 	WebPFree(rgb_data);
@@ -488,98 +492,98 @@ GImageFile* GImageFile::ReadGIF(const std::string name)
 	return image;
 }
 
-bool GImageFile::WritePNG(std::string filename) const
+GBool GImageFile::WritePNG(std::string filename) const
 {
 #if 1
-	std::unique_ptr<uint8_t[]> Pixel8 = std::make_unique<uint8_t[]>(NChannels() * Resolution.X * Resolution.Y);
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				Pixel8[NChannels() * (row * Resolution.X + col) + c] = GetChannel({ col, row }, c);
+	std::unique_ptr<GUInt8[]> Pixel8 = std::make_unique<GUInt8[]>(NChannels() * Resolution.x * Resolution.y);
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				Pixel8[NChannels() * (row * Resolution.x + col) + c] = GetChannel({ col, row }, c);
 			}
 		}
 	}
-	int stride_bytes = Resolution.X * NChannels();
+	GInt32 stride_bytes = Resolution.x * NChannels();
 
-	stbi_write_png(filename.c_str(), Resolution.X, Resolution.Y, NChannels(), Pixel8.get(), stride_bytes);
+	stbi_write_png(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel8.get(), stride_bytes);
 
 	return true;
 #else
-	return fpng::fpng_encode_image_to_file(filename.c_str(), p8, resolution.x, Resolution.Y, channelNameSize);
+	return fpng::fpng_encode_image_to_file(filename.c_str(), p8, resolution.x, Resolution.y, channelNameSize);
 #endif
 }
 
-bool GImageFile::WriteJPG(std::string filename) const
+GBool GImageFile::WriteJPG(std::string filename) const
 {
-	std::unique_ptr<uint8_t[]> Pixel8 = std::make_unique<uint8_t[]>(NChannels() * Resolution.X * Resolution.Y);
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				Pixel8[NChannels() * (row * Resolution.X + col) + c] = GetChannel({ col, row }, c);
+	std::unique_ptr<GUInt8[]> Pixel8 = std::make_unique<GUInt8[]>(NChannels() * Resolution.x * Resolution.y);
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				Pixel8[NChannels() * (row * Resolution.x + col) + c] = GetChannel({ col, row }, c);
 			}
 		}
 	}
-	stbi_write_jpg(filename.c_str(), Resolution.X, Resolution.Y, NChannels(), Pixel8.get(), 100);
+	stbi_write_jpg(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel8.get(), 100);
 	return true;
 }
 
-bool GImageFile::WriteTGA(std::string filename) const
+GBool GImageFile::WriteTGA(std::string filename) const
 {
-	std::unique_ptr<uint8_t[]> Pixel8 = std::make_unique<uint8_t[]>(NChannels() * Resolution.X * Resolution.Y);
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				Pixel8[NChannels() * (row * Resolution.X + col) + c] = GetChannel({ col, row }, c);
+	std::unique_ptr<GUInt8[]> Pixel8 = std::make_unique<GUInt8[]>(NChannels() * Resolution.x * Resolution.y);
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				Pixel8[NChannels() * (row * Resolution.x + col) + c] = GetChannel({ col, row }, c);
 			}
 		}
 	}
-	stbi_write_tga(filename.c_str(), Resolution.X, Resolution.Y, NChannels(), Pixel8.get());
+	stbi_write_tga(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel8.get());
 	return true;
 }
 
-bool GImageFile::WriteBMP(std::string filename) const
+GBool GImageFile::WriteBMP(std::string filename) const
 {
-	std::unique_ptr<uint8_t[]> Pixel8 = std::make_unique<uint8_t[]>(NChannels() * Resolution.X * Resolution.Y);
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				Pixel8[NChannels() * (row * Resolution.X + col) + c] = GetChannel({ col, row }, c);
+	std::unique_ptr<GUInt8[]> Pixel8 = std::make_unique<GUInt8[]>(NChannels() * Resolution.x * Resolution.y);
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				Pixel8[NChannels() * (row * Resolution.x + col) + c] = GetChannel({ col, row }, c);
 			}
 		}
 	}
-	stbi_write_bmp(filename.c_str(), Resolution.X, Resolution.Y, NChannels(), Pixel8.get());
+	stbi_write_bmp(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel8.get());
 	return true;
 }
 
-bool GImageFile::WriteHDR(std::string filename) const
+GBool GImageFile::WriteHDR(std::string filename) const
 {
-	std::unique_ptr<float []> Pixel32 = std::make_unique<float[]>(NChannels() * Resolution.X * Resolution.Y);
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				Pixel32[NChannels() * (row * Resolution.X + col) + c] = GetChannel({ col, row }, c);
+	std::unique_ptr<GFloat []> Pixel32 = std::make_unique<GFloat[]>(NChannels() * Resolution.x * Resolution.y);
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				Pixel32[NChannels() * (row * Resolution.x + col) + c] = GetChannel({ col, row }, c);
 			}
 		}
 	}
-	stbi_write_hdr(filename.c_str(), Resolution.X, Resolution.Y, NChannels(), Pixel32.get());
+	stbi_write_hdr(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel32.get());
 	return true;
 }
 
-bool GImageFile::WriteEXR(std::string filename) const
+GBool GImageFile::WriteEXR(std::string filename) const
 {
-	Imf::Rgba* pixels = new Imf::Rgba[Resolution.X * Resolution.Y];
+	Imf::Rgba* pixels = new Imf::Rgba[Resolution.x * Resolution.y];
 
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
 			if (NChannels() > 0)
-				pixels[(row * Resolution.X + col)].r = (GetChannel({ col, row }, 0));
+				pixels[(row * Resolution.x + col)].r = (GetChannel({ col, row }, 0));
 			if (NChannels() > 1)
-				pixels[(row * Resolution.X + col)].g = (GetChannel({ col, row }, 1));
+				pixels[(row * Resolution.x + col)].g = (GetChannel({ col, row }, 1));
 			if (NChannels() > 2)
-				pixels[(row * Resolution.X + col)].b = (GetChannel({ col, row }, 2));
+				pixels[(row * Resolution.x + col)].b = (GetChannel({ col, row }, 2));
 			if (NChannels() > 3)
-				pixels[(row * Resolution.X + col)].a = (GetChannel({ col, row }, 3));
-			else pixels[(row * Resolution.X + col)].a = 1.0f;
+				pixels[(row * Resolution.x + col)].a = (GetChannel({ col, row }, 3));
+			else pixels[(row * Resolution.x + col)].a = 1.0f;
 		}
 	}
 
@@ -590,40 +594,40 @@ bool GImageFile::WriteEXR(std::string filename) const
 		chs = Imf::WRITE_RGB;
 	chs = Imf::WRITE_RGBA;
 
-	Imf::RgbaOutputFile file(filename.c_str(), Resolution.X, Resolution.Y, chs);
-	file.setFrameBuffer(pixels, 1, Resolution.X);
-	file.writePixels(Resolution.Y);
+	Imf::RgbaOutputFile file(filename.c_str(), Resolution.x, Resolution.y, chs);
+	file.setFrameBuffer(pixels, 1, Resolution.x);
+	file.writePixels(Resolution.y);
 
 	delete[] pixels;
 	return true;
 }
 /*
-	std::unique_ptr<float []> Pixel32 = std::make_unique<float[]>(NChannels() * Resolution.X * Resolution.Y);
-	for (int row = 0; row < Resolution.Y; row++) {
-		for (int col = 0; col < Resolution.X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				Pixel32[NChannels() * (row * Resolution.X + col) + c] = GetChannel({ col, row }, c);
+	std::unique_ptr<GFloat []> Pixel32 = std::make_unique<GFloat[]>(NChannels() * Resolution.x * Resolution.y);
+	for (GInt32 row = 0; row < Resolution.y; row++) {
+		for (GInt32 col = 0; col < Resolution.x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				Pixel32[NChannels() * (row * Resolution.x + col) + c] = GetChannel({ col, row }, c);
 			}
 		}
 	}
-	stbi_write_hdr(filename.c_str(), Resolution.X, Resolution.Y, NChannels(), Pixel32.get());
+	stbi_write_hdr(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel32.get());
 	return true;
 */
-bool GImageFile::WriteWEBP(std::string filename) const
+GBool GImageFile::WriteWEBP(std::string filename) const
 {
-	std::uint8_t* output = nullptr;
+	GUInt8* output = nullptr;
 	size_t size = 0;
 	if (4 == NChannels())
-	{	
-		const std::uint8_t* rgba_data = (std::uint8_t*)Pixels;
+	{
+		const GUInt8* rgba_data = (GUInt8*)Pixels;
 		// 编码 RGBA 数据（支持透明度）
-		size = WebPEncodeRGBA(rgba_data, Resolution.X, Resolution.Y, Resolution.X * 4, 80.f, &output);
+		size = WebPEncodeRGBA(rgba_data, Resolution.x, Resolution.y, Resolution.x * 4, 80.f, &output);
 	}
 	else
 	{
-		const std::uint8_t* rgb_data = (std::uint8_t*)Pixels;
+		const GUInt8* rgb_data = (GUInt8*)Pixels;
 		// 编码 RGB 数据
-		size = WebPEncodeRGB(rgb_data, Resolution.X, Resolution.Y, Resolution.X * 3, 80.f , &output);
+		size = WebPEncodeRGB(rgb_data, Resolution.x, Resolution.y, Resolution.x * 3, 80.f , &output);
 	}
 
 	if (size == 0) {
@@ -643,18 +647,19 @@ bool GImageFile::WriteWEBP(std::string filename) const
 	return true;
 }
 
-bool GImageFile::WriteGIF(std::string filename) const
+GBool GImageFile::WriteGIF(std::string filename) const
 {
-	int error = 0;
+#if 0
+	GInt32 error = 0;
 	GifFileType* gif = EGifOpenFileName(filename.c_str(), false, &error);
 	if (!gif) {
 		printf("Error creating GIF file: %s\n", GifErrorString(error));
 		return 1;
 	}
 
-	int width  = Resolution.X;
-	int height = Resolution.Y;
-	int colorMapSize = 256;
+	GInt32 width  = Resolution.x;
+	GInt32 height = Resolution.y;
+	GInt32 colorMapSize = 256;
 
 	// 创建颜色映射
 	ColorMapObject* colorMap = GifMakeMapObject(colorMapSize, NULL);
@@ -665,7 +670,7 @@ bool GImageFile::WriteGIF(std::string filename) const
 	}
 
 	// 填充颜色映射（这里创建一个简单的灰度映射）
-	for (int i = 0; i < colorMapSize; i++) {
+	for (GInt32 i = 0; i < colorMapSize; i++) {
 		colorMap->Colors[i].Red = i;
 		colorMap->Colors[i].Green = i;
 		colorMap->Colors[i].Blue = i;
@@ -683,9 +688,9 @@ bool GImageFile::WriteGIF(std::string filename) const
 
 	// 分配图像数据（这里创建一个简单的渐变）
 	GifByteType* pixels = (GifByteType*)malloc(width * height);
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x++) {
-			int index = (x + y) % colorMapSize;
+	for (GInt32 y = 0; y < height; y++) {
+		for (GInt32 x = 0; x < width; x++) {
+			GInt32 index = (x + y) % colorMapSize;
 			pixels[y * width + x] = index;
 		}
 	}
@@ -700,7 +705,7 @@ bool GImageFile::WriteGIF(std::string filename) const
 	}
 
 	// 写入图像数据（按行写入）
-	for (int i = 0; i < height; i++) {
+	for (GInt32 i = 0; i < height; i++) {
 		if (EGifPutLine(gif, pixels + i * width, width) != GIF_OK) {
 			printf("Error writing image data: %s\n", GifErrorString(gif->Error));
 			free(pixels);
@@ -713,10 +718,11 @@ bool GImageFile::WriteGIF(std::string filename) const
 	free(pixels);
 	GifFreeMapObject(colorMap);
 	EGifCloseFile(gif, &error);
+#endif
 	return true;
 }
 
-bool GImageFile::WriteSVG(std::string name) const
+GBool GImageFile::WriteSVG(std::string name) const
 {
 	return true;
 }
@@ -726,13 +732,13 @@ bool GImageFile::WriteSVG(std::string name) const
 
 void GImageFile::DrawImage(GVector2u P, const GImageFile& Image)
 {
-	uint8_t* Pixel8 = (uint8_t*)Pixels;
-	for (int row = 0; row < Image.GetResolution().Y; row++) {
-		for (int col = 0; col < Image.GetResolution().X; col++) {
-			for (int c = 0; c < NChannels(); ++c) {
-				int row2 = P.Y + row;
-				int col2 = P.X + col;
-				Pixel8[NChannels() * (row2 * Resolution.X + col2) + c] = Image.GetChannel({ col, row }, c);
+	GUInt8* Pixel8 = (GUInt8*)Pixels;
+	for (GInt32 row = 0; row < Image.GetResolution().y; row++) {
+		for (GInt32 col = 0; col < Image.GetResolution().x; col++) {
+			for (GInt32 c = 0; c < NChannels(); ++c) {
+				GInt32 row2 = P.y + row;
+				GInt32 col2 = P.x + col;
+				Pixel8[NChannels() * (row2 * Resolution.x + col2) + c] = Image.GetChannel({ col, row }, c);
 			}
 		}
 	}
@@ -748,7 +754,7 @@ void GImageFile::DrawLine(const GVector2u& p1, const GVector2u& p2)
 
 }
 
-void GImageFile::DrawLine(int x1, int y1, int x2, int y2)
+void GImageFile::DrawLine(GInt32 x1, GInt32 y1, GInt32 x2, GInt32 y2)
 {
 
 }
@@ -762,4 +768,4 @@ void GImageFile::DrawText(const GVector2u& position, const std::string& text)
 {
 
 }
-#endif
+}

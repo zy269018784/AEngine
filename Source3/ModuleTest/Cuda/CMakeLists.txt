@@ -36,7 +36,7 @@ if(NOT TARGET GMath)
 endif ()
 
 if(NOT TARGET GMultiMedia)
-    add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMultiMedia)
+  #  add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMultiMedia)
 endif ()
 
 

@@ -13,6 +13,7 @@
 #include <GMath/Camera/GPerspectiveCamera.h>
 #include <GMath/BxDF/GBSDF.h>
 #include <GMath/BxDF/GDiffuseBxDF.h>
+#include <GMultiMedia/GImageFile.h>
 using namespace GCore;
 using namespace GMath;
 __global__ void helloKernel(GPerspectiveCamera *camera) {
@@ -80,6 +81,7 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
 }
 
 void launchHello() {
+   // GImageFile FILE;
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
     GTransform worldFromCamera;
     worldFromCamera = cameraFromWorld.GetInverseMatrix();

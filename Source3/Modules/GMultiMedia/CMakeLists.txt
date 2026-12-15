@@ -60,6 +60,24 @@ list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/libtwolame/0.4.0/inc
 list (APPEND ${PROJECT_NAME}_LINK_PATH      ${LIBRARY_PATH}/libtwolame/0.4.0/lib)
 #list (APPEND ${PROJECT_NAME}_LIBRARYS		twolame)
 
+list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/OpenEXR/3.2/include)
+list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/OpenEXR/3.2/include/Imath)
+list (APPEND ${PROJECT_NAME}_LINK_PATH      ${LIBRARY_PATH}/OpenEXR/3.2/lib)
+list (APPEND ${PROJECT_NAME}_LIBRARYS		OpenEXR-3_2 OpenEXRCore-3_2 OpenEXRUtil-3_2)
+
+#list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/Imath/3.2.2/include)
+#list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/Imath/3.2.2/include/Imath)
+#list (APPEND ${PROJECT_NAME}_LINK_PATH      ${LIBRARY_PATH}/Imath/3.2.2/lib)
+list (APPEND ${PROJECT_NAME}_LIBRARYS		Iex-3_2 IlmThread-3_2 Imath-3_1)
+
+list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/webp/1.6.0/include)
+list (APPEND ${PROJECT_NAME}_LINK_PATH      ${LIBRARY_PATH}/webp/1.6.0/lib)
+list (APPEND ${PROJECT_NAME}_LIBRARYS		webp webpdecoder webpdemux webpmux sharpyuv)
+#[[
+list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${LIBRARY_PATH}/giflib/5.2.2/include)
+list (APPEND ${PROJECT_NAME}_LINK_PATH      ${LIBRARY_PATH}/giflib/5.2.2/lib)
+list (APPEND ${PROJECT_NAME}_LIBRARYS		gif)
+]]
 list (APPEND ${PROJECT_NAME}_INCLUDE_PATH   ${PROJECT_SOURCE_DIR}/stb/include)
 
 CommonBuildDynamicLibrary (${PROJECT_NAME})

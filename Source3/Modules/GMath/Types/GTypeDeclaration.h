@@ -20,25 +20,25 @@ namespace GMath
 	template <typename T>
 	class GNormal3;
 	using GPoint2f  = GPoint2<GFloat>;
-	using GPoint2i  = GPoint2<int>;
-	using GPoint2u  = GPoint2<unsigned int>;
+	using GPoint2i  = GPoint2<GInt32>;
+	using GPoint2u  = GPoint2<GUInt32>;
 	using GPoint3f  = GPoint3<GFloat>;
-	using GPoint3i  = GPoint3<int>;
-	using GPoint3u  = GPoint3<unsigned int>;
+	using GPoint3i  = GPoint3<GInt32>;
+	using GPoint3u  = GPoint3<GUInt32>;
 	using GVector2f = GVector2<GFloat>;
-	using GVector2i = GVector2<int>;
-	using GVector2u = GVector2<unsigned int>;
+	using GVector2i = GVector2<GInt32>;
+	using GVector2u = GVector2<GUInt32>;
 	using GVector3f = GVector3<GFloat>;
-	using GVector3i = GVector3<int>;
-	using GVector3u = GVector3<unsigned int>;
+	using GVector3i = GVector3<GInt32>;
+	using GVector3u = GVector3<GUInt32>;
 	using GBounds2f = GBounds2<GFloat>;
-	using GBounds2i = GBounds2<int>;
+	using GBounds2i = GBounds2<GInt32>;
 	using GBounds3f = GBounds3<GFloat>;
-	using GBounds3i = GBounds3<int>;
+	using GBounds3i = GBounds3<GInt32>;
 	using GNormal2f = GNormal2<GFloat>;
-	using GNormal2i = GNormal2<int>;
+	using GNormal2i = GNormal2<GInt32>;
 	using GNormal3f = GNormal3<GFloat>;
-	using GNormal3i = GNormal3<int>;
+	using GNormal3i = GNormal3<GInt32>;
 
 	#define Pi		3.14159265358979323846f
 	#define InvPi	0.31830988618379067154f

@@ -2,6 +2,8 @@
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
 #include <GMath/BxDF/GBSDFSample.h>
+#include <GMath/Types/GTypeDeclaration.h>
+#include <GMath/Types/GPoint2.h>
 namespace  GMath
 {
     class GEXPORT GBxDF

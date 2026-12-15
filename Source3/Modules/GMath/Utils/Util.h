@@ -38,6 +38,12 @@ namespace GMath
         b = std::move(tmp);
     }
 
+    template <typename T>
+    G_HOST_DEVICE inline T Mod(T a, T b) {
+        T result = a - b * (a / b);
+        return (T)((result < 0) ? result + b : result);
+    }
+
     /**
      * @brief 计算一个值的平方
      * @tparam T 数值类型
