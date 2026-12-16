@@ -1,7 +1,4 @@
-﻿
-namespace GMultiMedia
-{
-#include <GMultiMedia/GImageFile.h>
+﻿#include <GMultiMedia/GImageFile.h>
 #include <GMath/Utils/Util.h>
 /*
 c++
@@ -44,7 +41,9 @@ gif
 //#include <gif_lib.h>
 
 using namespace GMath;
-
+#if 1
+namespace GMultiMedia
+{
 GBool HasExtension(std::string filename, std::string e) {
 	std::string ext = e;
 	if (!ext.empty() && ext[0] == '.')
@@ -769,3 +768,4 @@ void GImageFile::DrawText(const GVector2u& position, const std::string& text)
 
 }
 }
+#endif

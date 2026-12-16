@@ -4,7 +4,7 @@
 #include <GMath/Types/GVector2.h>
 #include <cstdint>
 #include <string>
-
+#if 1
 using namespace GMath;
 namespace GMultiMedia
 {
@@ -84,3 +84,4 @@ namespace GMultiMedia
         void* Pixels;
     };
 }
+#endif
