@@ -10,7 +10,7 @@ namespace GMath {
      * Screen   (-1,  -1)     (  1,   0)    (  1,  1)       (-1, 1)  原点在中间,   x+朝右, y+朝上
      * NDC      ( 0,  -1)     (  1,  -1)    (  1,  0)       ( 0, 0)  原点在左上角, x+朝右, y+朝上
      * Raster   ( 0, 600)     (800, 600)    (800,  0)       ( 0, 0)  原点在左上角, x+朝右, y+朝下
-     * Camera
+     * Camera   (-0.004142 -0.002071 0.010000) ( 0.004142 -0.002071 0.010000) ( 0.004142 0.004142 0.010000) (-0.004142 0.004142 0.010000)
      */
     class GEXPORT GProjectiveCamera : public GCameraBase {
     public:
@@ -58,6 +58,19 @@ namespace GMath {
             cameraFromRaster = Inverse(screenFromCamera) * screenFromRaster;
             cameraFromNDC = cameraFromRaster * rasterFromNDC;
             cameraFromScreen = cameraFromRaster * rasterFromScreen;
+
+            GPoint3f p1;
+            GPoint3f p2;
+            // ( 0, 600)     (800, 600)    (800,  0)       ( 0, 0)
+            // (-0.004142 -0.002071 0.010000) ( 0.004142 -0.002071 0.010000) ( 0.004142 0.004142 0.010000) (-0.004142 0.004142 0.010000)
+            p2 = cameraFromRaster(GPoint3f(0, 600, 0));
+            printf("cameraFromRaster %f %f %f\n", p2.x, p2.y, p2.z);
+            p2 = cameraFromRaster(GPoint3f(800, 600, 0));
+            printf("cameraFromRaster %f %f %f\n", p2.x, p2.y, p2.z);
+            p2 = cameraFromRaster(GPoint3f(800, 0, 0));
+            printf("cameraFromRaster %f %f %f\n", p2.x, p2.y, p2.z);
+            p2 = cameraFromRaster(GPoint3f(0, 0, 0));
+            printf("cameraFromRaster %f %f %f\n", p2.x, p2.y, p2.z);
         }
     public:
         // GProjectiveCamera Protected Members

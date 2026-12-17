@@ -14,10 +14,10 @@ namespace GMath {
         GPoint3f pFilm = GPoint3f(sample.pFilm.x, sample.pFilm.y, 0);
        // printf("pFilm %f %f\n", pFilm.x, pFilm.y);
         GPoint3f pCamera = cameraFromRaster(pFilm);
-       // printf("pCamera %f %f %f\n", pCamera.x, pCamera.y, pCamera.z);
+      //  printf("pCamera %f %f %f\n", pCamera.x, pCamera.y, pCamera.z);
         GRay ray(GPoint3f(0, 0, 0), Normalize(GVector3f(pCamera)));
 
-      //  printf("o = %f %f %f, d = %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
+      //   printf("o = %f %f %f, d = %f %f %f\n", ray.o.x, ray.o.y, ray.o.z, ray.d.x, ray.d.y, ray.d.z);
         // Modify ray for depth of field
         if (lensRadius > 0) {
             // Sample point on lens
@@ -31,6 +31,10 @@ namespace GMath {
             ray.o = GPoint3f(pLens.x, pLens.y, 0);
             ray.d = Normalize(pFocus - ray.o);
         }
+
+        GRay ray2 = WorldFromCamera(ray);
+       // printf("ray2.o = %f %f %f, ray2.d = %f %f %f\n", ray2.o.x, ray2.o.y, ray2.o.z, ray2.d.x, ray2.d.y, ray2.d.z);
+        return ray2;
         return WorldFromCamera(ray);
     }
 }

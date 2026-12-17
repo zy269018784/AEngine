@@ -254,7 +254,7 @@ namespace GMultiMedia
 		{
 		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
 		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-			P8[PixelOffset(p) + c] = v;
+			P8[PixelOffset(p) + c] = (GUInt8)v;
 			break;
 		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
 		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:

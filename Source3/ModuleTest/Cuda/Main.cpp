@@ -24,10 +24,10 @@ void launchHello();
 int main()
 {
 
-    GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 1}, {0, 1, 0});
+    GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 10}, {0, 1, 0});
     GTransform worldFromCamera(cameraFromWorld.GetInverseMatrix());
 
-    GPoint3f p11(0, 0, 0);
+    GPoint3f p11(0, 0, 1);
 
     GPoint3f p21(0, 0, 0);
     GPoint3f p31(0, 0, 0);
@@ -41,7 +41,7 @@ int main()
 
 
     GCameraBaseParameters baseParameters(cameraFromWorld, worldFromCamera);
-    baseParameters.fullResolution = GPoint2i(800, 600);
+    baseParameters.fullResolution = GPoint2i(800, 800);
     GFloat fov = 45;
     GFloat lensRadius = 0;
     GFloat focalDist = 1;
@@ -51,42 +51,48 @@ int main()
     GPerspectiveCamera *camera = allocator->allocate_object<GPerspectiveCamera>(1);
     allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, lensRadius, focalDist);
 
-    GCameraSample sample;
-    sample.pFilm = GPoint2f(799, 300);
-    GRay ray = camera->GenerateRay(sample);
-   // GPoint3f p1(-100, -100, 2000), p2( 100, -100, 2000), p3( 100, 100, 2000);
-    GPoint3f p1(-2666.67f, -2000.0f, 2000);
-    GPoint3f p2( 2666.67f, -2000.0f, 2000);
-    GPoint3f p3( 2666.67f,  2000.0f, 2000);
+    GRay ray;
+   // GPoint3f p1(-200, -200, 200), p2( 200, -200, 200), p3( 200, 200, 200);
+    GPoint3f p1(-400, -400, 200), p2( 400, -400, 200), p3( 400, 400, 200);
     GTriangle tri(&p1, &p2, &p3);
-  //  tri.Intersect(ray);
 
-    sample.pFilm = GPoint2f(401, 300);
+    GCameraSample sample;
+    sample.pFilm = GPoint2f(0, 0);
     ray = camera->GenerateRay(sample);
-    GOptional<GShapeIntersection> intr = tri.Intersect(ray);
-    std::cout << ray.o.x << " "<< ray.o.y << " "<< ray.o.z << " "  << std::endl;
-    std::cout << ray.d.x << " "<< ray.d.y << " "<< ray.d.z << " "  << std::endl;
+
+    GRay ray3;
+    ray3.o = GPoint3f(400, 400, 0);
+    ray3.d = GVector3f(0, 0, 1);
+    GOptional<GShapeIntersection> intr = tri.Intersect(ray3);
+    std::cout << "ray.o " << ray.o.x << " "<< ray.o.y << " "<< ray.o.z << " "  << std::endl;
+    std::cout << "ray.d " << ray.d.x << " "<< ray.d.y << " "<< ray.d.z << " "  << std::endl;
     if (intr)
     {
         std::cout << "intr" << std::endl;
-        std::cout << intr->intr.p().x << " "<< intr->intr.p().y << " "<< intr->intr.p().z << " "  << std::endl;
+        std::cout << intr->intr.p().x << " "<< intr->intr.p().y << " "<< intr->intr.p().z << " " << intr->tHit  << std::endl;
     }
-    return 0;
+    //return 0;
 
-    GImageFile FILE(GVector2u(800, 600), GImageFile::PixelFormat::PF_R8G8B8_UINT, allocator);
-    for (int i = 0; i < 800; i++)
+    GImageFile FILE(GVector2u(800, 800), GImageFile::PixelFormat::PF_R8G8B8_UINT, allocator);
+    for (int i = -400; i < 400; i++)
     {
-        for (int j = 0; j < 600; j++)
+        for (int j = -400; j < 400; j++)
         {
-            sample.pFilm = GPoint2f(i, j);
+            sample.pFilm = GPoint2f(i + 400, j + 400);
             ray = camera->GenerateRay(sample);
-            GOptional<GShapeIntersection> intr = tri.Intersect(ray);
-            if (intr)
+            GRay ray3;
+            ray3.o = GPoint3f(i, j, 0);
+            ray3.d = GVector3f(0, 0, 1);
+            GOptional<GShapeIntersection> intr2 = tri.Intersect(ray);
+            //std::cout << "i j " << i << " " << j << std::endl;
+            if (intr2)
             {
-                FILE.SetChannel(GPoint2i(i, j), 0, 255);
-                FILE.SetChannel(GPoint2i(i, j), 1, 255);
-                FILE.SetChannel(GPoint2i(i, j), 2, 0);
-              //  std::cout << "i j " << i << " " << j << std::endl;
+                FILE.SetChannel(GPoint2i(i + 400, j + 400), 0, 255);
+                FILE.SetChannel(GPoint2i(i + 400, j + 400), 1, 0);
+                FILE.SetChannel(GPoint2i(i + 400, j + 400), 2, 0);
+               // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
+               // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
+                intr2.reset();
             }
         }
     }

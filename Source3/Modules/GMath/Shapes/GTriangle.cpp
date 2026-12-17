@@ -146,7 +146,7 @@ namespace GMath
         GFloat e0 = DifferenceOfProducts(p1t.x, p2t.y, p1t.y, p2t.x);
         GFloat e1 = DifferenceOfProducts(p2t.x, p0t.y, p2t.y, p0t.x);
         GFloat e2 = DifferenceOfProducts(p0t.x, p1t.y, p0t.y, p1t.x);
-
+       // printf("e0 = %f  e1 = %f  e2 = %f\n", e0, e1, e2);
 
         // Fall back to double precision test at triangle edges
         if (sizeof(GFloat) == sizeof(float) && (e0 == 0.0f || e1 == 0.0f || e2 == 0.0f)) {
@@ -186,7 +186,7 @@ namespace GMath
         GFloat b0 = e0 * invDet, b1 = e1 * invDet, b2 = e2 * invDet;
         GFloat t = tScaled * invDet;
 
-        printf("b0 = %f  b1 = %f  b2 = %f t = %f\n", b0, b1, b2, t);
+       // printf("b0 = %f  b1 = %f  b2 = %f t = %f\n", b0, b1, b2, t);
         return TriangleIntersection{ b0, b1, b2, t };
     }
 
@@ -206,7 +206,7 @@ namespace GMath
         pHit = p0 * ti.b0 + p1 * ti.b1 + p2 * ti.b2;
         pi = GPoint3fi(pHit, 0);
 
-      //  std::cout << "pHit = (" << pHit.x << ", " << pHit.y << ", " << pHit.z << ")" << std::endl;
+        //std::cout << "pHit = (" << pHit.x << ", " << pHit.y << ", " << pHit.z << ")" << std::endl;
         // 交点的UV
         GPoint2f uvHit;
         uvHit = ti.b0 * uv0 + ti.b1 * uv1 + ti.b2 * uv2;
@@ -244,6 +244,10 @@ namespace GMath
             return {};
         }
 
+        if (TriIsect->t <= 0) {
+            return {};
+        }
+//
         GSurfaceInteraction Intr = InteractionFromIntersection(*TriIsect, 0, -ray.d);
        // return {};
        // return {Intr, TriIsect->t};
