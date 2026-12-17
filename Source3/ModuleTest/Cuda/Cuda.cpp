@@ -100,6 +100,9 @@ void launchHello() {
 
     GUInt8 *pixels = (GUInt8 *)allocator->allocate_bytes(800 * 600 * 3);
     GImageFile FILE(GVector2u(800, 600), GImageFile::PixelFormat::PF_R8G8B8_UINT, pixels);
+   //FILE.SetChannel(GPoint2i(400, 300), 0, 0);
+   //FILE.SetChannel(GPoint2i(400, 300), 1, 255);
+   //FILE.SetChannel(GPoint2i(400, 300), 2, 0);
     FILE.Write("1.png");
 
    // GPerspectiveCamera *camera = nullptr;

@@ -244,6 +244,27 @@ namespace GMultiMedia
 		return true;
 	}
 
+	void GImageFile::SetChannel(GPoint2i p, int c, GFloat v)
+	{
+		GUInt8* P8 = (GUInt8*)(Pixels);
+		GUInt16* P16 = (GUInt16*)(Pixels);
+		GUInt32* P32 = (GUInt32*)(Pixels);
+		switch (Format)
+		{
+		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
+
+			P8[PixelOffset(p) + c] = v;
+			break;
+		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
+			break;
+			//case GImageFile::PixelFormat::Half: break;
+			//case GImageFile::PixelFormat::Float:
+			//p32[PixelOffset(p) + c] = v;
+			//break;
+		default: break;
+		}
+	}
+
 	GBool GImageFile::Write(std::string filename) const
 	{
 		if (HasExtension(filename, "png"))
@@ -263,6 +284,10 @@ namespace GMultiMedia
 		else if (HasExtension(filename, "gif"))
 			return WriteGIF(filename);
 		return false;
+	}
+
+	GUInt32 GImageFile::PixelOffset(GPoint2i p) const {
+		 return NChannels() * (p.y * Resolution.x + p.x);
 	}
 
 	GImageFile* GImageFile::Read(std::string filename)

@@ -2,6 +2,7 @@
 #include <GCore/GExport.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GVector2.h>
+#include <GMath/Types/GPoint2.h>
 #include <cstdint>
 #include <string>
 #if 1
@@ -41,6 +42,8 @@ namespace GMultiMedia
         GVector2u GetResolution() const;
         GFloat GetChannel(GVector2i P, GInt32 Channel, WrapMode WrapModeU = WrapMode::Clamp, WrapMode WrapModeV = WrapMode::Clamp) const;
         GBool RemapPixelCoords(GVector2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const;
+        void SetChannel(GPoint2i p, int c, GFloat v);
+        GUInt32 PixelOffset(GPoint2i p) const;
     public:
         void DrawImage(GVector2u P, const GImageFile& Image);
         void DrawEllipse(GVector2u Rect);
