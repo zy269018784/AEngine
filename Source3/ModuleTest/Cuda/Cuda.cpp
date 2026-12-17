@@ -107,7 +107,7 @@ void launchHello() {
 
    // GPerspectiveCamera *camera = nullptr;
     GPerspectiveCamera *camera = allocator->allocate_object<GPerspectiveCamera>(1);
-    allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, screenWindow, lensRadius, focalDist);
+    allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, lensRadius, focalDist);
     GInt32 * p = allocator->new_object<GInt32>(10);
     printf("p= %d\n", p[0]);
     helloKernel<<<1, 1>>>(camera);

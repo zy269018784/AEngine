@@ -11,15 +11,13 @@ namespace GMath {
     {
     public:
         GPerspectiveCamera() =default;
-        G_HOST_DEVICE GPerspectiveCamera(GCameraBaseParameters baseParameters, GFloat fov,
-            GBounds2f screenWindow, GFloat lensRadius, GFloat focalDist)
-            : GProjectiveCamera(baseParameters, Perspective(fov, 1e-2f, 1000.f), screenWindow,
+        G_HOST_DEVICE GPerspectiveCamera(GCameraBaseParameters baseParameters, GFloat fov,  GFloat lensRadius, GFloat focalDist)
+            : GProjectiveCamera(baseParameters, Perspective(fov, 1e-2f, 1000.f),
                 lensRadius, focalDist) {
 
             cosTotalWidth = 0;
             dxCamera = {};
             dyCamera = {};
-            printf("hello GPerspectiveCamera\n");
         }
 
         G_HOST_DEVICE GRay GenerateRay(GCameraSample sample) const;

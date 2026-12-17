@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <GCore/GExport.h>
 #include <GMath/Types/GPoint3fi.h>
 #include <GMath/Types/GPoint2.h>
 #include <GMath/Types/GNormal3.h>
@@ -6,7 +7,7 @@
 #include <GMath/Types/GTypeDeclaration.h>
 namespace GMath
 {
-    class GSurfaceInteraction {
+    class GEXPORT GSurfaceInteraction {
     public:
         GSurfaceInteraction() = default;
         GSurfaceInteraction(GPoint3fi pi) {

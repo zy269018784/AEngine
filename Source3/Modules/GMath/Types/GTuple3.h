@@ -3,6 +3,8 @@
 #include <GCore/GHostDevice.h>
 #include <GMath/Types/BasicTypes.h>
 #include <GMath/Utils/Util.h>
+
+#include <GMath/Container/GArray.h>
 #include <cmath>
 #include <algorithm>
 
@@ -396,9 +398,9 @@ namespace GMath {
         return (t.x > t.y) ? ((t.x > t.z) ? 0 : 2) : ((t.y > t.z) ? 1 : 2);
     }
 
-    //template <template <class> class C, typename T>
-    //inline C<T> Permute(GTuple3<C, T> t, GArray<int, 3> p) {
-    //    return { t[p[0]], t[p[1]], t[p[2]] };
-    //}
+     template <template <class> class C, typename T>
+     G_HOST_DEVICE inline C<T> Permute(GTuple3<C, T> t, GArray<int, 3> p) {
+         return { t[p[0]], t[p[1]], t[p[2]] };
+     }
 
 } // namespace GMath

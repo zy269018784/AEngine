@@ -146,7 +146,7 @@ namespace GMultiMedia
 		}
 	}
 
-	GInt32 GImageFile::NChannels() const
+	GUInt32 GImageFile::NChannels() const
 	{
 		GInt32 N = 0;
 		switch (Format)
@@ -291,6 +291,11 @@ namespace GMultiMedia
 
 	GUInt32 GImageFile::PixelOffset(GPoint2i p) const {
 		 return NChannels() * (p.y * Resolution.x + p.x);
+	}
+
+	GUInt32 GImageFile::StrideBytes() const
+	{
+		return Resolution.x * NChannels();
 	}
 
 	GImageFile* GImageFile::Read(std::string filename)
@@ -523,7 +528,6 @@ namespace GMultiMedia
 
 	GBool GImageFile::WritePNG(std::string filename) const
 	{
-		std::cout << "hello1" << std::endl;
 	#if 1
 		std::unique_ptr<GUInt8[]> Pixel8 = std::make_unique<GUInt8[]>(NChannels() * Resolution.x * Resolution.y);
 		for (GInt32 row = 0; row < Resolution.y; row++) {
@@ -533,10 +537,8 @@ namespace GMultiMedia
 				}
 			}
 		}
-		std::cout << "png" << std::endl;
-		GInt32 stride_bytes = Resolution.x * NChannels();
 
-		stbi_write_png(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel8.get(), stride_bytes);
+		stbi_write_png(filename.c_str(), Resolution.x, Resolution.y, NChannels(), Pixel8.get(), StrideBytes());
 
 		return true;
 	#else

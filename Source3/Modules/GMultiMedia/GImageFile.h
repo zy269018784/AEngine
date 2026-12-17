@@ -40,13 +40,14 @@ namespace GMultiMedia
        // virtual ~GImageFile() = default;
         virtual ~GImageFile();
     public:
-        GInt32 NChannels() const;
+        GUInt32 NChannels() const;
         GImageFile::PixelFormat GetFormat() const;
         GVector2u GetResolution() const;
         GFloat GetChannel(GPoint2i P, GInt32 Channel, WrapMode WrapModeU = WrapMode::Clamp, WrapMode WrapModeV = WrapMode::Clamp) const;
         GBool RemapPixelCoords(GPoint2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const;
         void SetChannel(GPoint2i p, int c, GFloat v);
         GUInt32 PixelOffset(GPoint2i p) const;
+        GUInt32 StrideBytes() const;
     public:
         void DrawImage(GVector2u P, const GImageFile& Image);
         void DrawEllipse(GVector2u Rect);

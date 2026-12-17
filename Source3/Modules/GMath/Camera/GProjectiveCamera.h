@@ -2,34 +2,41 @@
 #include <GMath/Camera/GCameraBase.h>
 #include <GMath/Types/BasicTypes.h>
 #include <GMath/Types/GTransform.h>
-
+#include <stdio.h>
 namespace GMath {
     /*
-     *           GBounds2f screenWindow = { {-800/600, -1}, { 800/600, 1} };
+     *           GBounds2f ScreenWindow = { {-800/600, -1}, { 800/600, 1} };
      *          左下角         右下角        右上角            左上角
      * Screen   (-1,  -1)     (  1,   0)    (  1,  1)       (-1, 1)  原点在中间,   x+朝右, y+朝上
      * NDC      ( 0,  -1)     (  1,  -1)    (  1,  0)       ( 0, 0)  原点在左上角, x+朝右, y+朝上
      * Raster   ( 0, 600)     (800, 600)    (800,  0)       ( 0, 0)  原点在左上角, x+朝右, y+朝下
      * Camera
      */
-    class GProjectiveCamera : public GCameraBase {
+    class GEXPORT GProjectiveCamera : public GCameraBase {
     public:
         // GProjectiveCamera Public Methods
         G_HOST_DEVICE GProjectiveCamera() = default;
 
         G_HOST_DEVICE GProjectiveCamera(GCameraBaseParameters baseParameters,
-            const GTransform& screenFromCamera, GBounds2f screenWindow,
+            const GTransform& screenFromCamera, 
             GFloat lensRadius, GFloat focalDistance)
             : GCameraBase(baseParameters),
             screenFromCamera(screenFromCamera),
             lensRadius(lensRadius),
             focalDistance(focalDistance) {
-            
+
+            ScreenWindow =  GBounds2f(
+                GPoint2f ( -(GFloat)baseParameters.fullResolution.x / baseParameters.fullResolution.y, -1),
+                GPoint2f (  (GFloat)baseParameters.fullResolution.x  / baseParameters.fullResolution.y,  1 )
+            );
+
+            printf("ScreenWindow %f %f %f %f\n",  ScreenWindow.pMin.x , ScreenWindow.pMin.y, ScreenWindow.pMax.x,ScreenWindow.pMax.y);
+
             // -> NDC
             NDCFromScreen =
-                Scale(1 / (screenWindow.pMax.x - screenWindow.pMin.x),
-                    1 / (screenWindow.pMax.y - screenWindow.pMin.y), 1) *
-                Translate(GVector3f(-screenWindow.pMin.x, -screenWindow.pMax.y, 0));
+                Scale(1 / (ScreenWindow.pMax.x - ScreenWindow.pMin.x),
+                      1 / (ScreenWindow.pMax.y - ScreenWindow.pMin.y), 1) *
+                Translate(GVector3f(-ScreenWindow.pMin.x, -ScreenWindow.pMax.y, 0));
 
 
             // -> raster 
@@ -67,6 +74,8 @@ namespace GMath {
         GTransform NDCFromRaster;        // Inverse(rasterFromNDC) = NDCFromScreen * screenFromRaster
         GTransform NDCFromCamera;        // Inverse(cameraFromNDC) = NDCFromScreen * screenFromCamera
         GFloat lensRadius, focalDistance;
+
+        GBounds2f ScreenWindow;
     };
 
 }
