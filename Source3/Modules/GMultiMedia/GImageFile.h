@@ -33,6 +33,7 @@ namespace GMultiMedia
     public:
         GImageFile() = default;
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, void* InPixels = nullptr);
+       // virtual ~GImageFile() = default;
         virtual ~GImageFile();
     public:
         GInt32 NChannels() const;

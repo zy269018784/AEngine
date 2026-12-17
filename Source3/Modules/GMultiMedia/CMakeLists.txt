@@ -10,12 +10,16 @@ SetMSVC_MD()
 project (GMultiMedia)
 
 # 链接GCore库
+if(NOT TARGET GCore)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/../GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GCore)
+endif ()
+
 if(NOT TARGET GMath)
-    add_subdirectory(${PROJECT_SOURCE_DIR}/../GCore ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMath)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/../GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMath)
 endif ()
 
 # 依赖GCore库
-list (APPEND ${PROJECT_NAME}_LIBRARYS GCore)
+list (APPEND ${PROJECT_NAME}_LIBRARYS GCore GMath)
 
 set (LIBRARY_PATH D:/projects/Library)
 set_property(GLOBAL PROPERTY ${PROJECT_NAME}_INCLUDE_PATH "")

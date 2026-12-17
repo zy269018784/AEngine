@@ -16,6 +16,7 @@
 #include <GMultiMedia/GImageFile.h>
 using namespace GCore;
 using namespace GMath;
+using namespace GMultiMedia;
 __global__ void helloKernel(GPerspectiveCamera *camera) {
     int tid = threadIdx.x + blockIdx.x * blockDim.x;
 
@@ -81,7 +82,7 @@ __global__ void helloKernel(GPerspectiveCamera *camera) {
 }
 
 void launchHello() {
-   // GImageFile FILE;
+
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
     GTransform worldFromCamera;
     worldFromCamera = cameraFromWorld.GetInverseMatrix();
@@ -96,6 +97,11 @@ void launchHello() {
     printf("p1 = %f %f %f\n", p1[0], p1[1], p1[2]);
 
     GPolymorphicAllocator *allocator = new GPolymorphicAllocator(new GCUDADeviceMemoryResource());
+
+    GUInt8 *pixels = (GUInt8 *)allocator->allocate_bytes(800 * 600 * 3);
+    GImageFile FILE(GVector2u(800, 600), GImageFile::PixelFormat::PF_R8G8B8_UINT, pixels);
+    FILE.Write("1.png");
+
    // GPerspectiveCamera *camera = nullptr;
     GPerspectiveCamera *camera = allocator->allocate_object<GPerspectiveCamera>(1);
     allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, screenWindow, lensRadius, focalDist);

@@ -36,7 +36,7 @@ if(NOT TARGET GMath)
 endif ()
 
 if(NOT TARGET GMultiMedia)
-  #  add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMultiMedia)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/../../Modules/GMath ${CMAKE_CURRENT_BINARY_DIR}/Modules/GMultiMedia)
 endif ()
 
 
@@ -74,7 +74,7 @@ add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/Cuda.cpp
 )
 
-target_link_libraries (${PROJECT_NAME} PUBLIC GCore GMath)
+target_link_libraries (${PROJECT_NAME} PUBLIC GCore GMath GMultiMedia)
 
 message (STATUS "Source   ${PROJECT_SOURCE_DIR}/Main.cpp")
 
@@ -108,11 +108,10 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMENT "正在将 GMultiMedia.dll 复制到 Release 目录 (仅 Release 配置)"
 )
 
-#[[
+
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "$<$<CONFIG:Release>:$<TARGET_FILE:GMath>>"
         "$<$<CONFIG:Release>:${CMAKE_CURRENT_BINARY_DIR}/Release/$<TARGET_FILE_NAME:GMath>>"
         COMMENT "正在将 GMath.dll 复制到 Release 目录 (仅 Release 配置)"
 )
-]]
