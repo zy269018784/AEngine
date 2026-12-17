@@ -167,40 +167,40 @@ namespace GMultiMedia
 		return Resolution;
 	}
 
-	GFloat GImageFile::GetChannel(GVector2i P, GInt32 Channel, WrapMode WrapModeU, WrapMode WrapModeV) const
+	GFloat GImageFile::GetChannel(GPoint2i P, GInt32 Channel, WrapMode WrapModeU, WrapMode WrapModeV) const
 	{
 		GFloat V;
 		if (!RemapPixelCoords(&P, WrapModeU, WrapModeV))
 			return 0;
-		GInt32 Offset = P.y * Resolution.x + P.x;
+		GInt32 Offset = PixelOffset(P) + Channel;
 		GUInt8* P8;
 		GFloat* P32;
 		switch (Format)
 		{
 		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
 			P8 = (GUInt8*)(Pixels);
-			Offset = 3 * Offset + Channel;
+			//Offset = 3 * Offset + Channel;
 			V = P8[Offset];
 			break;
 		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
-			Offset = 3 * Offset + Channel;
+			//Offset = 3 * Offset + Channel;
 			break;
 		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
 			P32 = (GFloat*)(Pixels);
-			Offset = 3 * Offset + Channel;
+			//Offset = 3 * Offset + Channel;
 			V = P32[Offset];
 			break;
 		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
 			P8 = (GUInt8*)(Pixels);
-			Offset = 4 * Offset + Channel;
+			//Offset = 4 * Offset + Channel;
 			V = P8[Offset];
 			break;
 		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-			Offset = 4 * Offset + Channel;
+			//Offset = 4 * Offset + Channel;
 			break;
 		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
 			P32 = (GFloat*)(Pixels);
-			Offset = 4 * Offset + Channel;
+			//Offset = 4 * Offset + Channel;
 			V = P32[Offset];
 			break;
 		default:
@@ -209,7 +209,7 @@ namespace GMultiMedia
 		return V;
 	}
 
-	GBool GImageFile::RemapPixelCoords(GVector2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const
+	GBool GImageFile::RemapPixelCoords(GPoint2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const
 	{
 		switch (WrapModeU)
 		{
@@ -252,15 +252,17 @@ namespace GMultiMedia
 		switch (Format)
 		{
 		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-
+		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
 			P8[PixelOffset(p) + c] = v;
 			break;
-		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
+		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
+		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
+			P16[PixelOffset(p) + c] = v;
 			break;
-			//case GImageFile::PixelFormat::Half: break;
-			//case GImageFile::PixelFormat::Float:
-			//p32[PixelOffset(p) + c] = v;
-			//break;
+		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
+		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
+			P32[PixelOffset(p) + c] = v;
+			break;
 		default: break;
 		}
 	}
@@ -653,7 +655,7 @@ namespace GMultiMedia
 		}
 		else
 		{
-			const GUInt8* rgb_data = (GUInt8*)Pixels;
+			GUInt8* rgb_data = (GUInt8*)Pixels;
 			// 编码 RGB 数据
 			size = WebPEncodeRGB(rgb_data, Resolution.x, Resolution.y, Resolution.x * 3, 80.f , &output);
 		}

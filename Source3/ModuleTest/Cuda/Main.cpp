@@ -30,6 +30,10 @@ int main()
     FILE.SetChannel(GPoint2i(400, 300), 1, 255);
     FILE.SetChannel(GPoint2i(400, 300), 2, 0);
     FILE.Write("1.png");
+    FILE.Write("1.jpg");
+    FILE.Write("1.webp");
+    FILE.Write("1.exr");
+    FILE.Write("1.hdr");
     //launchHello();
     return 0;
 }
