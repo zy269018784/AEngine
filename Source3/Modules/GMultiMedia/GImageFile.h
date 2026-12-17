@@ -3,10 +3,12 @@
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GVector2.h>
 #include <GMath/Types/GPoint2.h>
+#include <GCore/Allocator/GPolymorphicAllocator.h>
 #include <cstdint>
 #include <string>
 #if 1
 using namespace GMath;
+using namespace GCore;
 namespace GMultiMedia
 {
     class GEXPORT GImageFile
@@ -34,6 +36,7 @@ namespace GMultiMedia
     public:
         GImageFile() = default;
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, void* InPixels = nullptr);
+        GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator);
        // virtual ~GImageFile() = default;
         virtual ~GImageFile();
     public:
@@ -86,6 +89,8 @@ namespace GMultiMedia
             像素指针
         */
         void* Pixels;
+
+        GPolymorphicAllocator *Allocator;
     };
 }
 #endif

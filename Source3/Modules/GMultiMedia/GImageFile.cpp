@@ -103,35 +103,49 @@ namespace GMultiMedia
 			}
 		}
 	}
-//	GImageFile::~GImageFile() {}
-#if 1
+
+	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator)
+		: Resolution(InResolution), Format(InFormat), Pixels(nullptr), Allocator(InAllocator)
+	{
+		auto Count = Resolution.x * Resolution.y * NChannels();
+		if (Allocator)
+			Pixels = Allocator->allocate_bytes(Count);
+	}
+
 	GImageFile::~GImageFile()
 	{
-
-		GInt32* P8;
-		GFloat* P32;
-		switch (Format)
+		if (Allocator)
 		{
-		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-			P8 = (GInt32*)(Pixels);
-			delete P8;
-			break;
-		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
-		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-			P32 = (GFloat*)(Pixels);
-			delete P32;
-			break;
-		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
-		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-			P32 = (GFloat*)(Pixels);
-			delete P32;
-			break;
-		default:
-			break;
+			auto Count = Resolution.x * Resolution.y * NChannels();
+			Allocator->deallocate_bytes(Pixels, Count);
+		}
+		else
+		{
+			GInt32* P8;
+			GFloat* P32;
+			switch (Format)
+			{
+			case GImageFile::PixelFormat::PF_R8G8B8_UINT:
+			case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
+				P8 = (GInt32*)(Pixels);
+				delete P8;
+				break;
+			case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
+			case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
+				P32 = (GFloat*)(Pixels);
+				delete P32;
+				break;
+			case GImageFile::PixelFormat::PF_R16G16B16_HALF:
+			case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
+				P32 = (GFloat*)(Pixels);
+				delete P32;
+				break;
+			default:
+				break;
+			}
 		}
 	}
-#endif
+
 	GInt32 GImageFile::NChannels() const
 	{
 		GInt32 N = 0;
@@ -172,35 +186,22 @@ namespace GMultiMedia
 		GFloat V;
 		if (!RemapPixelCoords(&P, WrapModeU, WrapModeV))
 			return 0;
-		GInt32 Offset = PixelOffset(P) + Channel;
-		GUInt8* P8;
-		GFloat* P32;
+		GInt32 Offset	= PixelOffset(P) + Channel;
+		GUInt8* P8		= (GUInt8*)(Pixels);
+		GUInt16* P16	= (GUInt16*)(Pixels);
+		GFloat* P32		= (GFloat*)(Pixels);
 		switch (Format)
 		{
 		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-			P8 = (GUInt8*)(Pixels);
-			//Offset = 3 * Offset + Channel;
+		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
 			V = P8[Offset];
 			break;
 		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
-			//Offset = 3 * Offset + Channel;
-			break;
-		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
-			P32 = (GFloat*)(Pixels);
-			//Offset = 3 * Offset + Channel;
-			V = P32[Offset];
-			break;
-		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-			P8 = (GUInt8*)(Pixels);
-			//Offset = 4 * Offset + Channel;
+		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
 			V = P8[Offset];
 			break;
-		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-			//Offset = 4 * Offset + Channel;
-			break;
+		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
 		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-			P32 = (GFloat*)(Pixels);
-			//Offset = 4 * Offset + Channel;
 			V = P32[Offset];
 			break;
 		default:
