@@ -39,9 +39,10 @@ int main()
     printf("p31 %f %f %f\n", p31.x, p31.y, p31.z);
 
 
+    GPoint2i Res(400, 200);
 
     GCameraBaseParameters baseParameters(cameraFromWorld, worldFromCamera);
-    baseParameters.fullResolution = GPoint2i(800, 800);
+    baseParameters.fullResolution = Res;
     GFloat fov = 45;
     GFloat lensRadius = 0;
     GFloat focalDist = 1;
@@ -52,8 +53,10 @@ int main()
     allocator->construct<GPerspectiveCamera>(camera, baseParameters, fov, lensRadius, focalDist);
 
     GRay ray;
+
+    GFloat Z = 800;
    // GPoint3f p1(-200, -200, 200), p2( 200, -200, 200), p3( 200, 200, 200);
-    GPoint3f p1(-400, -400, 200), p2( 400, -400, 200), p3( 400, 400, 200);
+    GPoint3f p1(-400, -400, Z), p2( 400, -400, Z), p3( 400, 400, Z);
     GTriangle tri(&p1, &p2, &p3);
 
     GCameraSample sample;
@@ -73,23 +76,23 @@ int main()
     }
     //return 0;
 
-    GImageFile FILE(GVector2u(800, 800), GImageFile::PixelFormat::PF_R8G8B8_UINT, allocator);
-    for (int i = -400; i < 400; i++)
+    GImageFile FILE(GVector2u(Res.x, Res.y), GImageFile::PixelFormat::PF_R8G8B8_UINT, allocator);
+    for (int i = 0; i < FILE.GetResolution().x; i++)
     {
-        for (int j = -400; j < 400; j++)
+        for (int j = 0; j < FILE.GetResolution().y; j++)
         {
-            sample.pFilm = GPoint2f(i + 400, j + 400);
+            sample.pFilm = GPoint2f(i, j);
             ray = camera->GenerateRay(sample);
-            GRay ray3;
-            ray3.o = GPoint3f(i, j, 0);
-            ray3.d = GVector3f(0, 0, 1);
+            //GRay ray3;
+            //ray3.o = GPoint3f(i, j, 0);
+            //ray3.d = GVector3f(0, 0, 1);
             GOptional<GShapeIntersection> intr2 = tri.Intersect(ray);
             //std::cout << "i j " << i << " " << j << std::endl;
             if (intr2)
             {
-                FILE.SetChannel(GPoint2i(i + 400, j + 400), 0, 255);
-                FILE.SetChannel(GPoint2i(i + 400, j + 400), 1, 0);
-                FILE.SetChannel(GPoint2i(i + 400, j + 400), 2, 0);
+                FILE.SetChannel(GPoint2i(i, j), 0, 255);
+                FILE.SetChannel(GPoint2i(i, j), 1, 0);
+                FILE.SetChannel(GPoint2i(i, j), 2, 255);
                // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
                // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
                 intr2.reset();
@@ -97,7 +100,7 @@ int main()
         }
     }
 
-    FILE.Write("1.png");
+    FILE.Write("test.png");
 
     //launchHello();
     return 0;
