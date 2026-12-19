@@ -100,6 +100,7 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
+        
         ret = fmt_ctx->InterleavedWriteFrame(pkt);
        // ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
         /* pkt is now blank (av_interleaved_write_frame() takes ownership of
