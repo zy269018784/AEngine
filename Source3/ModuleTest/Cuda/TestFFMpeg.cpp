@@ -249,15 +249,13 @@ static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
         fprintf(stderr, "Error allocating an audio frame\n");
         exit(1);
     }
-
-    frame->GetHandle()->format = sample_fmt;
-    av_channel_layout_copy(&frame->GetHandle()->ch_layout, channel_layout);
-    frame->GetHandle()->sample_rate = sample_rate;
-    frame->GetHandle()->nb_samples = nb_samples;
+    frame->SetSampleFormat(sample_fmt);
+    frame->ChannelLayoutCopy(channel_layout);
+    frame->SetSampleRate(sample_rate);
+    frame->SetNBSamples(nb_samples);
 
     if (nb_samples) {
         if (frame->GetBuffer() < 0) {
-      //  if (av_frame_get_buffer(frame, 0) < 0) {
             fprintf(stderr, "Error allocating an audio buffer\n");
             exit(1);
         }

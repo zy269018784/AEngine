@@ -23,7 +23,7 @@ namespace GMultiMedia
         void Free();
         void SetWidth(int Width);
         void SetHeight(int Height);
-        void SetPixelFormat(AVSampleFormat PixelFormat);
+        void SetSampleFormat(AVSampleFormat PixelFormat);
         void SetSampleRate(int Rate);
         void SetNBSamples(int NBSamples);
         int GetBuffer(int Align);

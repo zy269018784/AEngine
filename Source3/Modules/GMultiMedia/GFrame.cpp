@@ -33,7 +33,7 @@ namespace GMultiMedia
         Handle->height = Height;
     }
 
-    void GFrame::SetPixelFormat(AVSampleFormat PixelFormat)
+    void GFrame::SetSampleFormat(AVSampleFormat PixelFormat)
     {
         Handle->format = PixelFormat;
     }
