@@ -468,7 +468,7 @@ static void open_video(GFormatContext *oc, const AVCodec *codec,
 }
 
 /* Prepare a dummy image. */
-static void fill_yuv_image(AVFrame *pict, int frame_index,
+static void fill_yuv_image(GFrame *pict, int frame_index,
                            int width, int height)
 {
     int x, y, i;
@@ -478,13 +478,13 @@ static void fill_yuv_image(AVFrame *pict, int frame_index,
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
-            pict->data[0][y * pict->linesize[0] + x] = x + y + i * 3;
+            pict->GetHandle()->data[0][y * pict->GetHandle()->linesize[0] + x] = x + y + i * 3;
 
     /* Cb and Cr */
     for (y = 0; y < height / 2; y++) {
         for (x = 0; x < width / 2; x++) {
-            pict->data[1][y * pict->linesize[1] + x] = 128 + y + i * 2;
-            pict->data[2][y * pict->linesize[2] + x] = 64 + x + i * 5;
+            pict->GetHandle()->data[1][y * pict->GetHandle()->linesize[1] + x] = 128 + y + i * 2;
+            pict->GetHandle()->data[2][y * pict->GetHandle()->linesize[2] + x] = 64 + x + i * 5;
         }
     }
 }
@@ -518,12 +518,12 @@ static AVFrame *get_video_frame(OutputStream *ost)
                 exit(1);
             }
         }
-        fill_yuv_image(ost->tmp_frame->GetHandle(), ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
         sws_scale(ost->sws_ctx, (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
                   ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
                   ost->frame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(ost->frame->GetHandle(), ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        fill_yuv_image(ost->frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
     }
 
     ost->frame->GetHandle()->pts = ost->next_pts++;
