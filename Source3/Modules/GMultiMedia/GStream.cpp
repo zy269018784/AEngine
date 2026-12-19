@@ -1,5 +1,7 @@
 #include <GMultiMedia/GStream.h>
 
+#include <GMultiMedia/GFormatContext.h>
+
 namespace GMultiMedia
 {
     GStream::GStream(GObject* Parent) : GObject(Parent)
@@ -16,5 +18,10 @@ namespace GMultiMedia
     {
         if (!Handle)
             Handle = avformat_new_stream(oc, NULL);
+    }
+
+    void GStream::NewStream(GFormatContext *oc)
+    {
+        NewStream(oc->GetHandle());
     }
 }

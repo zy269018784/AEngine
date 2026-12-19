@@ -18,6 +18,11 @@ namespace GMultiMedia
         GFormatContext(GObject* Parent = nullptr);
         ~GFormatContext();
         AVFormatContext *GetHandle() const { return Handle; }
+
+        int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
+        void Free();
+        int WriteHeader(AVDictionary **options);
+        int WriteTrailer();
     private:
         AVFormatContext *Handle;
     };

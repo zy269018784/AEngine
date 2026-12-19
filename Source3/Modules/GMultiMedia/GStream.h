@@ -12,6 +12,7 @@ extern "C" {
 using namespace GCore;
 namespace GMultiMedia
 {
+    class GFormatContext;
     class GEXPORT GStream : public GObject
     {
     public:
@@ -19,6 +20,7 @@ namespace GMultiMedia
         ~GStream();
         AVStream *GetHandle() const { return Handle; }
         void NewStream(AVFormatContext *oc);
+        void NewStream(GFormatContext *oc);
     private:
         AVStream *Handle = nullptr;
     };

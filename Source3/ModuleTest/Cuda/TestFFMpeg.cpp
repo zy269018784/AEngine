@@ -73,7 +73,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
     //       pkt->stream_index);
 }
 
-static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
+static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
                        GStream *st, AVFrame *frame, AVPacket *pkt)
 {
     int ret;
@@ -102,8 +102,8 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
         pkt->stream_index = st->GetHandle()->index;
 
         /* Write the compressed frame to the media file. */
-        log_packet(fmt_ctx, pkt);
-        ret = av_interleaved_write_frame(fmt_ctx, pkt);
+        log_packet(fmt_ctx->GetHandle(), pkt);
+        ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt);
         /* pkt is now blank (av_interleaved_write_frame() takes ownership of
          * its contents and resets pkt), so that no unreferencing is necessary.
          * This would be different if one used av_write_frame(). */
@@ -117,7 +117,7 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
 }
 
 /* Add an output stream. */
-static void add_stream(OutputStream *ost, AVFormatContext *oc,
+static void add_stream(OutputStream *ost, GFormatContext *oc,
                        const AVCodec **codec,
                        enum AVCodecID codec_id)
 {
@@ -146,7 +146,7 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
         fprintf(stderr, "Could not allocate stream\n");
         exit(1);
     }
-    ost->st->GetHandle()->id = oc->nb_streams-1;
+    ost->st->GetHandle()->id = oc->GetHandle()->nb_streams-1;
     c->Alloc(*codec);
     //c = avcodec_alloc_context3(*codec);
     if (!c) {
@@ -225,7 +225,7 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
     }
 
     /* Some formats want stream headers to be separate. */
-    if (oc->oformat->flags & AVFMT_GLOBALHEADER)
+    if (oc->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
         c->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 }
 
@@ -260,7 +260,7 @@ static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
     return frame;
 }
 
-static void open_audio(AVFormatContext *oc, const AVCodec *codec,
+static void open_audio(GFormatContext *oc, const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     GCodecContext *c;
@@ -355,7 +355,7 @@ static AVFrame *get_audio_frame(OutputStream *ost)
  * encode one audio frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
  */
-static int write_audio_frame(AVFormatContext *oc, OutputStream *ost)
+static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
 {
     GCodecContext *c;
     AVFrame *frame;
@@ -423,7 +423,7 @@ static GFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
     return frame;
 }
 
-static void open_video(AVFormatContext *oc, const AVCodec *codec,
+static void open_video(GFormatContext *oc, const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     int ret;
@@ -535,12 +535,12 @@ static AVFrame *get_video_frame(OutputStream *ost)
  * encode one video frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
  */
-static int write_video_frame(AVFormatContext *oc, OutputStream *ost)
+static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
     return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt->GetHandle());
 }
 
-static void close_stream(AVFormatContext *oc, OutputStream *ost)
+static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
     ost->enc->Free();
     ost->frame->Free();
@@ -562,7 +562,8 @@ int TestFFMpeg(int argc, char **argv)
     OutputStream video_st = { 0 }, audio_st = { 0 };
     const AVOutputFormat *fmt;
     const char *filename;
-    AVFormatContext *oc;
+    //AVFormatContext *oc;
+    GFormatContext *oc = new GFormatContext();
     const AVCodec *audio_codec, *video_codec;
     int ret;
     int have_video = 0, have_audio = 0;
@@ -589,15 +590,15 @@ int TestFFMpeg(int argc, char **argv)
     }
  
     /* allocate the output media context */
-    avformat_alloc_output_context2(&oc, NULL, NULL, filename);
+    oc->AllocOutputContext2(NULL, NULL, filename);
     if (!oc) {
         printf("Could not deduce output format from file extension: using MPEG.\n");
-        avformat_alloc_output_context2(&oc, NULL, "mpeg", filename);
+        oc->AllocOutputContext2(NULL, "mpeg", filename);
     }
     if (!oc)
         return 1;
  
-    fmt = oc->oformat;
+    fmt = oc->GetHandle()->oformat;
  
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
@@ -620,20 +621,21 @@ int TestFFMpeg(int argc, char **argv)
     if (have_audio)
         open_audio(oc, audio_codec, &audio_st, opt);
  
-    av_dump_format(oc, 0, filename, 1);
+    av_dump_format(oc->GetHandle(), 0, filename, 1);
  
     /* open the output file, if needed */
     if (!(fmt->flags & AVFMT_NOFILE)) {
-        ret = avio_open(&oc->pb, filename, AVIO_FLAG_WRITE);
+        ret = avio_open(&oc->GetHandle()->pb, filename, AVIO_FLAG_WRITE);
         if (ret < 0) {
             //fprintf(stderr, "Could not open '%s': %s\n", filename,
             //        av_err2str(ret));
             return 1;
         }
     }
- 
+
+    ret = oc->WriteHeader(&opt);
     /* Write the stream header, if any. */
-    ret = avformat_write_header(oc, &opt);
+    //ret = avformat_write_header(oc, &opt);
     if (ret < 0) {
        // fprintf(stderr, "Error occurred when opening output file: %s\n",
        //         av_err2str(ret));
@@ -650,8 +652,7 @@ int TestFFMpeg(int argc, char **argv)
             encode_audio = !write_audio_frame(oc, &audio_st);
         }
     }
- 
-    av_write_trailer(oc);
+    oc->WriteTrailer();
  
     /* Close each codec. */
     if (have_video)
@@ -661,10 +662,10 @@ int TestFFMpeg(int argc, char **argv)
  
     if (!(fmt->flags & AVFMT_NOFILE))
         /* Close the output file. */
-        avio_closep(&oc->pb);
+        avio_closep(&oc->GetHandle()->pb);
  
     /* free the stream */
-    avformat_free_context(oc);
+    oc->Free();
  
     return 0;
 }
