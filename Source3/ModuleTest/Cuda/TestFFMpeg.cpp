@@ -74,7 +74,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 }
 
 static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
-                       GStream *st, AVFrame *frame, AVPacket *pkt)
+                       GStream *st, AVFrame *frame, GPacket *pkt)
 {
     int ret;
 
@@ -98,12 +98,13 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
         }
 
         /* rescale output packet timestamp values from codec to stream timebase */
-        av_packet_rescale_ts(pkt, c->GetHandle()->time_base, st->GetHandle()->time_base);
-        pkt->stream_index = st->GetHandle()->index;
+        pkt->RescaleTs(c->GetHandle()->time_base, st->GetHandle()->time_base);
+        //av_packet_rescale_ts(pkt->GetHandle(), c->GetHandle()->time_base, st->GetHandle()->time_base);
+        pkt->GetHandle()->stream_index = st->GetHandle()->index;
 
         /* Write the compressed frame to the media file. */
-        log_packet(fmt_ctx->GetHandle(), pkt);
-        ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt);
+        log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
+        ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
         /* pkt is now blank (av_interleaved_write_frame() takes ownership of
          * its contents and resets pkt), so that no unreferencing is necessary.
          * This would be different if one used av_write_frame(). */
@@ -146,7 +147,7 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         fprintf(stderr, "Could not allocate stream\n");
         exit(1);
     }
-    ost->st->GetHandle()->id = oc->GetHandle()->nb_streams-1;
+    ost->st->SetID(oc->GetHandle()->nb_streams - 1);
     c->Alloc(*codec);
     //c = avcodec_alloc_context3(*codec);
     if (!c) {
@@ -158,7 +159,8 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         const void *codec_config;
-        c->GetHandle()->bit_rate    = 64000;
+        //c->GetHandle()->bit_rate    = 64000;
+        c->SetBitRate(64000);
         ret = avcodec_get_supported_config(c->GetHandle(), NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,
                                            0, &codec_config, NULL);
         if (ret < 0) {
@@ -393,7 +395,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt->GetHandle());
+    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt);
 }
 
 /**************************************************************/
@@ -536,7 +538,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
-    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt->GetHandle());
+    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt);
 }
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)

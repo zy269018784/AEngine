@@ -20,6 +20,7 @@ namespace GMultiMedia
         AVPacket *GetHandle() const { return Handle; }
         void Alloc();
         void Free();
+        void RescaleTs(AVRational tb_src, AVRational tb_dst);
     private:
         AVPacket *Handle;
     };

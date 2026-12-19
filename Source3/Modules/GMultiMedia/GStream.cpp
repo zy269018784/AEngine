@@ -24,4 +24,9 @@ namespace GMultiMedia
     {
         NewStream(oc->GetHandle());
     }
+
+    void GStream::SetID(int id)
+    {
+        Handle->id = id;
+    }
 }
