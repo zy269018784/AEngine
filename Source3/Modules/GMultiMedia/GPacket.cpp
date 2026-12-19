@@ -11,4 +11,14 @@ namespace GMultiMedia
     {
 
     }
+
+    void GPacket::Alloc()
+    {
+        Handle = av_packet_alloc();
+    }
+
+    void GPacket::Free()
+    {
+        av_packet_free(&Handle);
+    }
 }

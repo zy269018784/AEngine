@@ -18,6 +18,8 @@ namespace GMultiMedia
         GPacket(GObject* Parent = nullptr);
         ~GPacket();
         AVPacket *GetHandle() const { return Handle; }
+        void Alloc();
+        void Free();
     private:
         AVPacket *Handle;
     };

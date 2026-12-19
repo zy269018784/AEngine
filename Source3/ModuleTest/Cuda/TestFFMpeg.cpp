@@ -53,7 +53,7 @@ typedef struct OutputStream {
     GFrame *frame;
     GFrame *tmp_frame;
 
-    AVPacket *tmp_pkt;
+    GPacket *tmp_pkt;
 
     float t, tincr, tincr2;
 
@@ -129,8 +129,9 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
                 avcodec_get_name(codec_id));
         exit(1);
     }
-
-    ost->tmp_pkt = av_packet_alloc();
+    ost->tmp_pkt = new GPacket();
+    ost->tmp_pkt->Alloc();
+    //ost->tmp_pkt = av_packet_alloc();
     if (!ost->tmp_pkt) {
         fprintf(stderr, "Could not allocate AVPacket\n");
         exit(1);
@@ -389,7 +390,7 @@ static int write_audio_frame(AVFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt);
+    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt->GetHandle());
 }
 
 /**************************************************************/
@@ -532,7 +533,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(AVFormatContext *oc, OutputStream *ost)
 {
-    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt);
+    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt->GetHandle());
 }
 
 static void close_stream(AVFormatContext *oc, OutputStream *ost)
@@ -543,7 +544,8 @@ static void close_stream(AVFormatContext *oc, OutputStream *ost)
   //  avcodec_free_context(&ost->enc);
    // av_frame_free(&ost->frame->GetHandle());
   //  av_frame_free(&ost->tmp_frame->GetHandle());
-    av_packet_free(&ost->tmp_pkt);
+    ost->tmp_pkt->Free();
+    //av_packet_free(&ost->tmp_pkt);
     sws_freeContext(ost->sws_ctx);
     swr_free(&ost->swr_ctx);
 }
