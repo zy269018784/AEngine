@@ -236,7 +236,6 @@ static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples)
 {
-   // AVFrame *frame = av_frame_alloc();
     GFrame *frame = new GFrame();
     frame->Alloc();
     if (!frame) {
