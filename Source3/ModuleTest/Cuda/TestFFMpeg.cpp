@@ -159,7 +159,6 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         const void *codec_config;
-        //c->GetHandle()->bit_rate    = 64000;
         c->SetBitRate(64000);
         ret = avcodec_get_supported_config(c->GetHandle(), NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,
                                            0, &codec_config, NULL);
@@ -177,13 +176,17 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         }
         if (codec_config) {
             const int *supported_samplerates = (const int *)codec_config;
-            c->GetHandle()->sample_rate = supported_samplerates[0];
+
+            c->SetSampleRate(supported_samplerates[0]);
+           // c->GetHandle()->sample_rate = supported_samplerates[0];
+
             for (; *supported_samplerates; supported_samplerates++) {
                 if (*supported_samplerates == 44100)
-                    c->GetHandle()->sample_rate = 44100;
+                    c->SetSampleRate(44100);
+                    //c->GetHandle()->sample_rate = 44100;
             }
         } else {
-            c->GetHandle()->sample_rate = 44100;
+            c->SetSampleRate(44100);
         }
 
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;

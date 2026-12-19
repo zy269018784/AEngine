@@ -37,9 +37,14 @@ namespace GMultiMedia
         Handle->framerate.den = 1;
     }
 
-    void GCodecContext::SetBitRate(int BitRate)
+    void GCodecContext::SetBitRate(int Rate)
     {
-        Handle->bit_rate = BitRate;
+        Handle->bit_rate = Rate;
+    }
+
+    void GCodecContext::SetSampleRate(int Rate)
+    {
+        Handle->sample_rate = Rate;
     }
 
     void GCodecContext::SetWidth(int Width)

@@ -26,6 +26,7 @@ namespace GMultiMedia
         void SetTimeBase(int TimeBase);
         void SetFrameRate(int Rate);
         void SetBitRate(int BitRate);
+        void SetSampleRate(int Rate);
         void SetWidth(int Width);
         void SetHeight(int Height);
         void SetMaxBFrames(int Count);
