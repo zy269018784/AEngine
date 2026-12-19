@@ -100,7 +100,7 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
-        
+
         ret = fmt_ctx->InterleavedWriteFrame(pkt);
        // ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
         /* pkt is now blank (av_interleaved_write_frame() takes ownership of
@@ -193,6 +193,7 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     case AVMEDIA_TYPE_VIDEO:
         ost->st->SetTimeBase(STREAM_FRAME_RATE);
         c->GetHandle()->codec_id = codec_id;
+
         c->SetBitRate(400000);
         /* Resolution must be a multiple of two. */
         c->SetWidth(352);
