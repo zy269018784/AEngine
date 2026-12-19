@@ -1,0 +1,39 @@
+#pragma once
+#include <GCore/GExport.h>
+#include <GCore/GObject.h>
+
+extern "C" {
+    #include <libavcodec/avcodec.h>
+    #include <libavformat/avformat.h>
+    #include <libavformat/avio.h>
+    #include <libavdevice/avdevice.h>
+    #include <libavfilter/avfilter.h>
+}
+using namespace GCore;
+namespace GMultiMedia
+{
+    class GEXPORT GCodecContext : public GObject
+    {
+    public:
+        GCodecContext(GObject* Parent = nullptr);
+        ~GCodecContext();
+        AVCodecContext *GetHandle() const { return Handle; }
+
+        void Alloc(const AVCodec *codec);
+        void Free();
+        void SetTimeBase(int TimeBase);
+        void SetFrameRate(int Rate);
+        void SetBitRate(int BitRate);
+        void SetWidth(int Width);
+        void SetHeight(int Height);
+        void SetMaxBFrames(int Count);
+        void SetGopSize(int Size);
+        void SetPixelFormat(AVPixelFormat PixelFormat);
+        int CodecOpen2(const AVCodec *codec, AVDictionary **options);
+        int SendFrame(const AVFrame *Frame);
+        int ReceivePacket(AVPacket *Pkt);
+    private:
+        AVCodecContext *Handle;
+    };
+}
+

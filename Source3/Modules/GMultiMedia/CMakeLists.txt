@@ -35,7 +35,7 @@ AddMp3lame  (${PROJECT_NAME})
 AddOgg      (${PROJECT_NAME})
 AddVorbis   (${PROJECT_NAME})
 AddOpus     (${PROJECT_NAME})
-AddTwolame  (${PROJECT_NAME})
+#AddTwolame  (${PROJECT_NAME})
 AddWebp  (${PROJECT_NAME})
 
 list (APPEND ${PROJECT_NAME}_INCLUDE_PATH ${PROJECT_SOURCE_DIR}/stb/include)

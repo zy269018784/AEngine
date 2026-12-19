@@ -1,0 +1,35 @@
+#pragma once
+#include <GCore/GExport.h>
+#include <GCore/GObject.h>
+
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavformat/avio.h>
+#include <libavdevice/avdevice.h>
+#include <libavfilter/avfilter.h>
+}
+using namespace GCore;
+namespace GMultiMedia
+{
+    class GEXPORT GFrame : public GObject
+    {
+    public:
+        GFrame(GObject* Parent = nullptr);
+        ~GFrame();
+        AVFrame *GetHandle() const { return Handle; }
+
+        void Alloc();
+        void Free();
+        void SetWidth(int Width);
+        void SetHeight(int Height);
+        void SetPixelFormat(AVPixelFormat PixelFormat);
+        void MakeWritable();
+        int GetBuffer(int Align);
+        void SetYUV(int Row, int Col, std::uint8_t Y, std::uint8_t U, std::uint8_t V);
+        void SetRGB(int Row, int Col, std::uint8_t R, std::uint8_t G, std::uint8_t B);
+    private:
+        AVFrame *Handle;
+    };
+}
+

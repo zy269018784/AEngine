@@ -4,7 +4,7 @@ set (LIBRARY_PATH D:/projects/Library)
 function (AddFFmpeg TargetName)
 	list (APPEND ${TargetName}_INCLUDE_PATH   ${LIBRARY_PATH}/ffmpeg/8.0.1/include)
 	list (APPEND ${TargetName}_LINK_PATH      ${LIBRARY_PATH}/ffmpeg/8.0.1/lib)
-	list (APPEND ${TargetName}_LIBRARYS		avdevice  avfilter  avformat  avutil  swscale swresample)
+	list (APPEND ${TargetName}_LIBRARYS		avdevice  avfilter  avcodec avformat  avutil  swscale swresample)
 
 	set (${TargetName}_INCLUDE_PATH  ${${TargetName}_INCLUDE_PATH} PARENT_SCOPE)
 	set (${TargetName}_LINK_PATH  ${${TargetName}_LINK_PATH} PARENT_SCOPE)

@@ -1,0 +1,81 @@
+#include <GMultiMedia/GCodecContext.h>
+
+namespace GMultiMedia
+{
+    GCodecContext::GCodecContext(GObject* Parent) : GObject(Parent)
+    {
+
+    }
+
+    GCodecContext::~GCodecContext()
+    {
+
+    }
+
+    void GCodecContext::Alloc(const AVCodec *codec)
+    {
+        Handle = avcodec_alloc_context3(codec);
+    }
+
+    void GCodecContext::Free()
+    {
+        avcodec_free_context(&Handle);
+    }
+
+    void GCodecContext::SetTimeBase(int TimeBase)
+    {
+        Handle->time_base.num = 1;
+        Handle->time_base.den = TimeBase;
+    }
+
+    void GCodecContext::SetFrameRate(int FrameRate)
+    {
+        Handle->framerate.num = FrameRate;
+        Handle->framerate.den = 1;
+    }
+
+    void GCodecContext::SetBitRate(int BitRate)
+    {
+        Handle->bit_rate = BitRate;
+    }
+
+    void GCodecContext::SetWidth(int Width)
+    {
+        Handle->width = Width;
+    }
+
+    void GCodecContext::SetHeight(int Height)
+    {
+        Handle->height = Height;
+    }
+
+    void GCodecContext::SetMaxBFrames(int Count)
+    {
+        Handle->max_b_frames = Count;
+    }
+
+    void GCodecContext::SetGopSize(int Size)
+    {
+        Handle->gop_size = Size;
+    }
+
+    void GCodecContext::SetPixelFormat(AVPixelFormat PixelFormat)
+    {
+        Handle->pix_fmt = PixelFormat;
+    }
+
+    int GCodecContext::CodecOpen2(const AVCodec *codec, AVDictionary **options)
+    {
+        return avcodec_open2(Handle, codec, options);
+    }
+
+    int GCodecContext::SendFrame(const AVFrame *Frame)
+    {
+        return avcodec_send_frame(Handle, Frame);
+    }
+
+    int GCodecContext::ReceivePacket(AVPacket *Pkt)
+    {
+        return avcodec_receive_packet(Handle, Pkt);
+    }
+}
