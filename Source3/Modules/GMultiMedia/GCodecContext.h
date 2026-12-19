@@ -14,6 +14,7 @@ namespace GMultiMedia
 {
     class GFrame;
     class GPacket;
+    class GCodec;
     class GEXPORT GCodecContext : public GObject
     {
     public:
@@ -34,6 +35,7 @@ namespace GMultiMedia
         void SetGopSize(int Size);
         void SetPixelFormat(AVPixelFormat PixelFormat);
         int CodecOpen2(const AVCodec *codec, AVDictionary **options);
+        int CodecOpen2(const GCodec *codec, AVDictionary **options);
         int SendFrame(const AVFrame *Frame);
         int SendFrame(const GFrame *Frame);
         int ReceivePacket(AVPacket *Pkt);

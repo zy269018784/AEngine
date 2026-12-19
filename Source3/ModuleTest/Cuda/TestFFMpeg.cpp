@@ -276,7 +276,7 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
 
     /* open it */
     av_dict_copy(&opt, opt_arg, 0);
-    ret = avcodec_open2(c->GetHandle(), codec, &opt);
+    ret = c->CodecOpen2(codec, &opt);
     av_dict_free(&opt);
     if (ret < 0) {
         //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));

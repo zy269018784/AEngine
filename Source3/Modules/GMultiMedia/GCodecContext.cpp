@@ -3,6 +3,8 @@
 #include <GMultiMedia/GFrame.h>
 #include <GMultiMedia/GPacket.h>
 
+#include "GCodec.h"
+
 namespace GMultiMedia
 {
     GCodecContext::GCodecContext(GObject* Parent) : GObject(Parent)
@@ -80,6 +82,11 @@ namespace GMultiMedia
     int GCodecContext::CodecOpen2(const AVCodec *codec, AVDictionary **options)
     {
         return avcodec_open2(Handle, codec, options);
+    }
+
+    int GCodecContext::CodecOpen2(const GCodec *codec, AVDictionary **options)
+    {
+        return avcodec_open2(Handle, codec->GetHandle(), options);
     }
 
     int GCodecContext::SendFrame(const AVFrame *Frame)
