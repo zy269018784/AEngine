@@ -50,33 +50,33 @@ typedef struct OutputStream {
     int64_t next_pts;
     int samples_count;
  
-    AVFrame *frame;
-    AVFrame *tmp_frame;
- 
+    GFrame *frame;
+    GFrame *tmp_frame;
+
     AVPacket *tmp_pkt;
- 
+
     float t, tincr, tincr2;
- 
+
     struct SwsContext *sws_ctx;
     struct SwrContext *swr_ctx;
 } OutputStream;
- 
+
 static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 {
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
- 
+
     //printf("pts:%s pts_time:%s dts:%s dts_time:%s duration:%s duration_time:%s stream_index:%d\n",
     //       av_ts2str(pkt->pts), av_ts2timestr(pkt->pts, time_base),
     //       av_ts2str(pkt->dts), av_ts2timestr(pkt->dts, time_base),
     //       av_ts2str(pkt->duration), av_ts2timestr(pkt->duration, time_base),
     //       pkt->stream_index);
 }
- 
+
 static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
                        AVStream *st, AVFrame *frame, AVPacket *pkt)
 {
     int ret;
- 
+
     // send the frame to the encoder
     ret = avcodec_send_frame(c->GetHandle(), frame);
     if (ret < 0) {
@@ -84,7 +84,7 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
       //         av_err2str(ret));
         exit(1);
     }
- 
+
     while (ret >= 0) {
         ret = avcodec_receive_packet(c->GetHandle(), pkt);
         if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
@@ -93,11 +93,11 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
           //  fprintf(stderr, "Error encoding a frame: %s\n", av_err2str(ret));
             exit(1);
         }
- 
+
         /* rescale output packet timestamp values from codec to stream timebase */
         av_packet_rescale_ts(pkt, c->GetHandle()->time_base, st->time_base);
         pkt->stream_index = st->index;
- 
+
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx, pkt);
         ret = av_interleaved_write_frame(fmt_ctx, pkt);
@@ -109,10 +109,10 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
             exit(1);
         }
     }
- 
+
     return ret == AVERROR_EOF ? 1 : 0;
 }
- 
+
 /* Add an output stream. */
 static void add_stream(OutputStream *ost, AVFormatContext *oc,
                        const AVCodec **codec,
@@ -121,7 +121,7 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
     GCodecContext *c = new GCodecContext();
     AVRational ra;
     int ret;
- 
+
     /* find the encoder */
     *codec = avcodec_find_encoder(codec_id);
     if (!(*codec)) {
@@ -129,13 +129,13 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
                 avcodec_get_name(codec_id));
         exit(1);
     }
- 
+
     ost->tmp_pkt = av_packet_alloc();
     if (!ost->tmp_pkt) {
         fprintf(stderr, "Could not allocate AVPacket\n");
         exit(1);
     }
- 
+
     ost->st = avformat_new_stream(oc, NULL);
     if (!ost->st) {
         fprintf(stderr, "Could not allocate stream\n");
@@ -149,7 +149,7 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
         exit(1);
     }
     ost->enc = c;
- 
+
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         const void *codec_config;
@@ -185,10 +185,10 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
         ost->st->time_base = ra;//(AVRational){ 1, c->sample_rate };
         break;
     }
- 
+
     case AVMEDIA_TYPE_VIDEO:
         c->GetHandle()->codec_id = codec_id;
- 
+
         c->GetHandle()->bit_rate = 400000;
         /* Resolution must be a multiple of two. */
         c->GetHandle()->width    = 352;
@@ -200,7 +200,7 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
         ra = { 1, STREAM_FRAME_RATE };
         ost->st->time_base = ra;
         c->GetHandle()->time_base       = ost->st->time_base;
- 
+
         c->GetHandle()->gop_size      = 12; /* emit one intra frame every twelve frames at most */
         c->GetHandle()->pix_fmt       = STREAM_PIX_FMT;
         if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
@@ -214,44 +214,47 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
             c->GetHandle()->mb_decision = 2;
         }
         break;
- 
+
     default:
         break;
     }
- 
+
     /* Some formats want stream headers to be separate. */
     if (oc->oformat->flags & AVFMT_GLOBALHEADER)
         c->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 }
- 
+
 /**************************************************************/
 /* audio output */
- 
-static AVFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
+
+static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples)
 {
-    AVFrame *frame = av_frame_alloc();
+   // AVFrame *frame = av_frame_alloc();
+    GFrame *frame = new GFrame();
+    frame->Alloc();
     if (!frame) {
         fprintf(stderr, "Error allocating an audio frame\n");
         exit(1);
     }
- 
-    frame->format = sample_fmt;
-    av_channel_layout_copy(&frame->ch_layout, channel_layout);
-    frame->sample_rate = sample_rate;
-    frame->nb_samples = nb_samples;
- 
+
+    frame->GetHandle()->format = sample_fmt;
+    av_channel_layout_copy(&frame->GetHandle()->ch_layout, channel_layout);
+    frame->GetHandle()->sample_rate = sample_rate;
+    frame->GetHandle()->nb_samples = nb_samples;
+
     if (nb_samples) {
-        if (av_frame_get_buffer(frame, 0) < 0) {
+        if (frame->GetBuffer() < 0) {
+      //  if (av_frame_get_buffer(frame, 0) < 0) {
             fprintf(stderr, "Error allocating an audio buffer\n");
             exit(1);
         }
     }
- 
+
     return frame;
 }
- 
+
 static void open_audio(AVFormatContext *oc, const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
@@ -259,9 +262,9 @@ static void open_audio(AVFormatContext *oc, const AVCodec *codec,
     int nb_samples;
     int ret;
     AVDictionary *opt = NULL;
- 
+
     c = ost->enc;
- 
+
     /* open it */
     av_dict_copy(&opt, opt_arg, 0);
     ret = avcodec_open2(c->GetHandle(), codec, &opt);
@@ -270,37 +273,37 @@ static void open_audio(AVFormatContext *oc, const AVCodec *codec,
         //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
         exit(1);
     }
- 
+
     /* init signal generator */
     ost->t     = 0;
     ost->tincr = 2 * M_PI * 110.0 / c->GetHandle()->sample_rate;
     /* increment frequency by 110 Hz per second */
     ost->tincr2 = 2 * M_PI * 110.0 / c->GetHandle()->sample_rate / c->GetHandle()->sample_rate;
- 
+
     if (c->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
         nb_samples = 10000;
     else
         nb_samples = c->GetHandle()->frame_size;
- 
+
     ost->frame     = alloc_audio_frame(c->GetHandle()->sample_fmt, &c->GetHandle()->ch_layout,
                                        c->GetHandle()->sample_rate, nb_samples);
     ost->tmp_frame = alloc_audio_frame(AV_SAMPLE_FMT_S16, &c->GetHandle()->ch_layout,
                                        c->GetHandle()->sample_rate, nb_samples);
- 
+
     /* copy the stream parameters to the muxer */
     ret = avcodec_parameters_from_context(ost->st->codecpar, c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         exit(1);
     }
- 
+
     /* create resampler context */
     ost->swr_ctx = swr_alloc();
     if (!ost->swr_ctx) {
         fprintf(stderr, "Could not allocate resampler context\n");
         exit(1);
     }
- 
+
     /* set options */
     av_opt_set_chlayout  (ost->swr_ctx, "in_chlayout",       &c->GetHandle()->ch_layout,      0);
     av_opt_set_int       (ost->swr_ctx, "in_sample_rate",     c->GetHandle()->sample_rate,    0);
@@ -308,19 +311,19 @@ static void open_audio(AVFormatContext *oc, const AVCodec *codec,
     av_opt_set_chlayout  (ost->swr_ctx, "out_chlayout",      &c->GetHandle()->ch_layout,      0);
     av_opt_set_int       (ost->swr_ctx, "out_sample_rate",    c->GetHandle()->sample_rate,    0);
     av_opt_set_sample_fmt(ost->swr_ctx, "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
- 
+
     /* initialize the resampling context */
     if ((ret = swr_init(ost->swr_ctx)) < 0) {
         fprintf(stderr, "Failed to initialize the resampling context\n");
         exit(1);
     }
 }
- 
+
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
  * 'nb_channels' channels. */
 static AVFrame *get_audio_frame(OutputStream *ost)
 {
-    AVFrame *frame = ost->tmp_frame;
+    AVFrame *frame = ost->tmp_frame->GetHandle();
     int j, i, v;
     int16_t *q = (int16_t*)frame->data[0];
     AVRational ra = { 1, 1 };
@@ -328,7 +331,7 @@ static AVFrame *get_audio_frame(OutputStream *ost)
     if (av_compare_ts(ost->next_pts, ost->enc->GetHandle()->time_base,
                       STREAM_DURATION, ra) > 0)
         return NULL;
- 
+
     for (j = 0; j <frame->nb_samples; j++) {
         v = (int)(sin(ost->t) * 10000);
         for (i = 0; i < ost->enc->GetHandle()->ch_layout.nb_channels; i++)
@@ -336,13 +339,13 @@ static AVFrame *get_audio_frame(OutputStream *ost)
         ost->t     += ost->tincr;
         ost->tincr += ost->tincr2;
     }
- 
+
     frame->pts = ost->next_pts;
     ost->next_pts  += frame->nb_samples;
- 
+
     return frame;
 }
- 
+
 /*
  * encode one audio frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
@@ -353,77 +356,77 @@ static int write_audio_frame(AVFormatContext *oc, OutputStream *ost)
     AVFrame *frame;
     int ret;
     int dst_nb_samples;
- 
+
     c = ost->enc;
- 
+
     frame = get_audio_frame(ost);
- 
+
     if (frame) {
         /* convert samples from native format to destination codec format, using the resampler */
         /* compute destination number of samples */
         dst_nb_samples = swr_get_delay(ost->swr_ctx, c->GetHandle()->sample_rate) + frame->nb_samples;
         av_assert0(dst_nb_samples == frame->nb_samples);
- 
+
         /* when we pass a frame to the encoder, it may keep a reference to it
          * internally;
          * make sure we do not overwrite it here
          */
-        ret = av_frame_make_writable(ost->frame);
+        ret = av_frame_make_writable(ost->frame->GetHandle());
         if (ret < 0)
             exit(1);
- 
+
         /* convert to destination format */
         ret = swr_convert(ost->swr_ctx,
-                          ost->frame->data, dst_nb_samples,
+                          ost->frame->GetHandle()->data, dst_nb_samples,
                           (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
             exit(1);
         }
-        frame = ost->frame;
+        frame = ost->frame->GetHandle();
         AVRational ra = {1, c->GetHandle()->sample_rate};
         frame->pts = av_rescale_q(ost->samples_count, ra, c->GetHandle()->time_base);
         ost->samples_count += dst_nb_samples;
     }
- 
+
     return write_frame(oc, c, ost->st, frame, ost->tmp_pkt);
 }
- 
+
 /**************************************************************/
 /* video output */
- 
-static AVFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
+
+static GFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
 {
-    AVFrame *frame;
+    GFrame *frame = new GFrame();
     int ret;
- 
-    frame = av_frame_alloc();
+
+    frame->Alloc();
     if (!frame)
         return NULL;
- 
-    frame->format = pix_fmt;
-    frame->width  = width;
-    frame->height = height;
- 
+
+    frame->GetHandle()->format = pix_fmt;
+    frame->GetHandle()->width  = width;
+    frame->GetHandle()->height = height;
+
     /* allocate the buffers for the frame data */
-    ret = av_frame_get_buffer(frame, 0);
+    ret = av_frame_get_buffer(frame->GetHandle(), 0);
     if (ret < 0) {
         fprintf(stderr, "Could not allocate frame data.\n");
         exit(1);
     }
- 
+
     return frame;
 }
- 
+
 static void open_video(AVFormatContext *oc, const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     int ret;
     GCodecContext *c = ost->enc;
     AVDictionary *opt = NULL;
- 
+
     av_dict_copy(&opt, opt_arg, 0);
- 
+
     /* open the codec */
     ret = avcodec_open2(c->GetHandle(), codec, &opt);
     av_dict_free(&opt);
@@ -431,14 +434,14 @@ static void open_video(AVFormatContext *oc, const AVCodec *codec,
         //fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
         exit(1);
     }
- 
+
     /* allocate and init a reusable frame */
     ost->frame = alloc_frame(c->GetHandle()->pix_fmt, c->GetHandle()->width, c->GetHandle()->height);
     if (!ost->frame) {
         fprintf(stderr, "Could not allocate video frame\n");
         exit(1);
     }
- 
+
     /* If the output format is not YUV420P, then a temporary YUV420P
      * picture is needed too. It is then converted to the required
      * output format. */
@@ -450,7 +453,7 @@ static void open_video(AVFormatContext *oc, const AVCodec *codec,
             exit(1);
         }
     }
- 
+
     /* copy the stream parameters to the muxer */
     ret = avcodec_parameters_from_context(ost->st->codecpar, c->GetHandle());
     if (ret < 0) {
@@ -458,20 +461,20 @@ static void open_video(AVFormatContext *oc, const AVCodec *codec,
         exit(1);
     }
 }
- 
+
 /* Prepare a dummy image. */
 static void fill_yuv_image(AVFrame *pict, int frame_index,
                            int width, int height)
 {
     int x, y, i;
- 
+
     i = frame_index;
- 
+
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
             pict->data[0][y * pict->linesize[0] + x] = x + y + i * 3;
- 
+
     /* Cb and Cr */
     for (y = 0; y < height / 2; y++) {
         for (x = 0; x < width / 2; x++) {
@@ -480,7 +483,7 @@ static void fill_yuv_image(AVFrame *pict, int frame_index,
         }
     }
 }
- 
+
 static AVFrame *get_video_frame(OutputStream *ost)
 {
     GCodecContext *c = ost->enc;
@@ -489,12 +492,12 @@ static AVFrame *get_video_frame(OutputStream *ost)
     if (av_compare_ts(ost->next_pts, c->GetHandle()->time_base,
                       STREAM_DURATION, ra) > 0)
         return NULL;
- 
+
     /* when we pass a frame to the encoder, it may keep a reference to it
      * internally; make sure we do not overwrite it here */
-    if (av_frame_make_writable(ost->frame) < 0)
+    if (av_frame_make_writable(ost->frame->GetHandle()) < 0)
         exit(1);
- 
+
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
         /* as we only generate a YUV420P picture, we must convert it
          * to the codec pixel format if needed */
@@ -510,19 +513,19 @@ static AVFrame *get_video_frame(OutputStream *ost)
                 exit(1);
             }
         }
-        fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
-        sws_scale(ost->sws_ctx, (const uint8_t * const *) ost->tmp_frame->data,
-                  ost->tmp_frame->linesize, 0, c->GetHandle()->height, ost->frame->data,
-                  ost->frame->linesize);
+        fill_yuv_image(ost->tmp_frame->GetHandle(), ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        sws_scale(ost->sws_ctx, (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
+                  ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
+                  ost->frame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(ost->frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        fill_yuv_image(ost->frame->GetHandle(), ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
     }
- 
-    ost->frame->pts = ost->next_pts++;
- 
-    return ost->frame;
+
+    ost->frame->GetHandle()->pts = ost->next_pts++;
+
+    return ost->frame->GetHandle();
 }
- 
+
 /*
  * encode one video frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
@@ -531,13 +534,15 @@ static int write_video_frame(AVFormatContext *oc, OutputStream *ost)
 {
     return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt);
 }
- 
+
 static void close_stream(AVFormatContext *oc, OutputStream *ost)
 {
     ost->enc->Free();
+    ost->frame->Free();
+    ost->tmp_frame->Free();
   //  avcodec_free_context(&ost->enc);
-    av_frame_free(&ost->frame);
-    av_frame_free(&ost->tmp_frame);
+   // av_frame_free(&ost->frame->GetHandle());
+  //  av_frame_free(&ost->tmp_frame->GetHandle());
     av_packet_free(&ost->tmp_pkt);
     sws_freeContext(ost->sws_ctx);
     swr_free(&ost->swr_ctx);
