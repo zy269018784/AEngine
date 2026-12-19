@@ -499,7 +499,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
 
     /* when we pass a frame to the encoder, it may keep a reference to it
      * internally; make sure we do not overwrite it here */
-    if (av_frame_make_writable(ost->frame->GetHandle()) < 0)
+    if (ost->frame->MakeWritable() < 0)
         exit(1);
 
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
