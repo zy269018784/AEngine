@@ -178,12 +178,9 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
             const int *supported_samplerates = (const int *)codec_config;
 
             c->SetSampleRate(supported_samplerates[0]);
-           // c->GetHandle()->sample_rate = supported_samplerates[0];
-
             for (; *supported_samplerates; supported_samplerates++) {
                 if (*supported_samplerates == 44100)
                     c->SetSampleRate(44100);
-                    //c->GetHandle()->sample_rate = 44100;
             }
         } else {
             c->SetSampleRate(44100);
@@ -199,10 +196,13 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     case AVMEDIA_TYPE_VIDEO:
         c->GetHandle()->codec_id = codec_id;
 
-        c->GetHandle()->bit_rate = 400000;
+        c->SetBitRate(400000);
+      //  c->GetHandle()->bit_rate = 400000;
         /* Resolution must be a multiple of two. */
-        c->GetHandle()->width    = 352;
-        c->GetHandle()->height   = 288;
+        c->SetWidth(352);
+        c->SetHeight(288);
+        //c->GetHandle()->width    = 352;
+        //c->GetHandle()->height   = 288;
         /* timebase: This is the fundamental unit of time (in seconds) in terms
          * of which frame timestamps are represented. For fixed-fps content,
          * timebase should be 1/framerate and timestamp increments should be
@@ -211,17 +211,19 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         ost->st->GetHandle()->time_base = ra;
         c->GetHandle()->time_base       = ost->st->GetHandle()->time_base;
 
-        c->GetHandle()->gop_size      = 12; /* emit one intra frame every twelve frames at most */
-        c->GetHandle()->pix_fmt       = STREAM_PIX_FMT;
+        c->SetGopSize(12);
+        c->SetPixelFormat(STREAM_PIX_FMT);
+       // c->GetHandle()->gop_size      = 12; /* emit one intra frame every twelve frames at most */
+       // c->GetHandle()->pix_fmt       = STREAM_PIX_FMT;
         if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
-            c->GetHandle()->max_b_frames = 2;
+            c->SetMaxBFrames(2);
         }
         if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG1VIDEO) {
             /* Needed to avoid using macroblocks in which some coeffs overflow.
              * This does not happen with normal video, it just happens here as
              * the motion of the chroma plane does not match the luma plane. */
-            c->GetHandle()->mb_decision = 2;
+            c->SetMaxBDecision(2);
         }
         break;
 

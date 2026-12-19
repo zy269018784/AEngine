@@ -30,6 +30,7 @@ namespace GMultiMedia
         void SetWidth(int Width);
         void SetHeight(int Height);
         void SetMaxBFrames(int Count);
+        void SetMaxBDecision(int Count);
         void SetGopSize(int Size);
         void SetPixelFormat(AVPixelFormat PixelFormat);
         int CodecOpen2(const AVCodec *codec, AVDictionary **options);
