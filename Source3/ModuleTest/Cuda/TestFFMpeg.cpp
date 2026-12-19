@@ -20,19 +20,20 @@
 #include <GMultiMedia/GEncoder.h>
 #include <GMultiMedia/GDecoder.h>
 #include <GMultiMedia/GMuxer.h>
+#include <GMultiMedia/GStream.h>
 
 using namespace GMultiMedia;
 
- extern  "C" {
-#include <libavutil/avassert.h>
-#include <libavutil/channel_layout.h>
-#include <libavutil/opt.h>
-#include <libavutil/mathematics.h>
-#include <libavutil/timestamp.h>
-#include <libavcodec/avcodec.h>
-#include <libavformat/avformat.h>
-#include <libswscale/swscale.h>
-#include <libswresample/swresample.h>
+extern  "C" {
+    #include <libavutil/avassert.h>
+    #include <libavutil/channel_layout.h>
+    #include <libavutil/opt.h>
+    #include <libavutil/mathematics.h>
+    #include <libavutil/timestamp.h>
+    #include <libavcodec/avcodec.h>
+    #include <libavformat/avformat.h>
+    #include <libswscale/swscale.h>
+    #include <libswresample/swresample.h>
  }
  
 #define STREAM_DURATION   10.0
@@ -43,7 +44,7 @@ using namespace GMultiMedia;
  
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
-    AVStream *st;
+    GStream *st;
     GCodecContext *enc;
  
     /* pts of the next frame that will be generated */
@@ -136,13 +137,14 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
         fprintf(stderr, "Could not allocate AVPacket\n");
         exit(1);
     }
-
-    ost->st = avformat_new_stream(oc, NULL);
+    ost->st = new GStream();
+    ost->st->NewStream(oc);
+    //ost->st = avformat_new_stream(oc, NULL);
     if (!ost->st) {
         fprintf(stderr, "Could not allocate stream\n");
         exit(1);
     }
-    ost->st->id = oc->nb_streams-1;
+    ost->st->GetHandle()->id = oc->nb_streams-1;
     c->Alloc(*codec);
     //c = avcodec_alloc_context3(*codec);
     if (!c) {
@@ -183,7 +185,7 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         av_channel_layout_copy(&c->GetHandle()->ch_layout, &CL);
         ra = { 1, STREAM_FRAME_RATE };
-        ost->st->time_base = ra;//(AVRational){ 1, c->sample_rate };
+        ost->st->GetHandle()->time_base = ra;//(AVRational){ 1, c->sample_rate };
         break;
     }
 
@@ -199,8 +201,8 @@ static void add_stream(OutputStream *ost, AVFormatContext *oc,
          * timebase should be 1/framerate and timestamp increments should be
          * identical to 1. */
         ra = { 1, STREAM_FRAME_RATE };
-        ost->st->time_base = ra;
-        c->GetHandle()->time_base       = ost->st->time_base;
+        ost->st->GetHandle()->time_base = ra;
+        c->GetHandle()->time_base       = ost->st->GetHandle()->time_base;
 
         c->GetHandle()->gop_size      = 12; /* emit one intra frame every twelve frames at most */
         c->GetHandle()->pix_fmt       = STREAM_PIX_FMT;
@@ -292,7 +294,7 @@ static void open_audio(AVFormatContext *oc, const AVCodec *codec,
                                        c->GetHandle()->sample_rate, nb_samples);
 
     /* copy the stream parameters to the muxer */
-    ret = avcodec_parameters_from_context(ost->st->codecpar, c->GetHandle());
+    ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         exit(1);
@@ -390,7 +392,7 @@ static int write_audio_frame(AVFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt->GetHandle());
+    return write_frame(oc, c, ost->st->GetHandle(), frame, ost->tmp_pkt->GetHandle());
 }
 
 /**************************************************************/
@@ -456,7 +458,7 @@ static void open_video(AVFormatContext *oc, const AVCodec *codec,
     }
 
     /* copy the stream parameters to the muxer */
-    ret = avcodec_parameters_from_context(ost->st->codecpar, c->GetHandle());
+    ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         exit(1);
@@ -533,7 +535,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(AVFormatContext *oc, OutputStream *ost)
 {
-    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt->GetHandle());
+    return write_frame(oc, ost->enc, ost->st->GetHandle(), get_video_frame(ost), ost->tmp_pkt->GetHandle());
 }
 
 static void close_stream(AVFormatContext *oc, OutputStream *ost)

@@ -1,5 +1,8 @@
 #include <GMultiMedia/GCodecContext.h>
 
+#include <GMultiMedia/GFrame.h>
+#include <GMultiMedia/GPacket.h>
+
 namespace GMultiMedia
 {
     GCodecContext::GCodecContext(GObject* Parent) : GObject(Parent)
@@ -74,8 +77,18 @@ namespace GMultiMedia
         return avcodec_send_frame(Handle, Frame);
     }
 
+    int GCodecContext::SendFrame(const GFrame *Frame)
+    {
+        return avcodec_send_frame(Handle, Frame->GetHandle());
+    }
+
     int GCodecContext::ReceivePacket(AVPacket *Pkt)
     {
         return avcodec_receive_packet(Handle, Pkt);
+    }
+
+    int GCodecContext::ReceivePacket(GPacket *Pkt)
+    {
+        return avcodec_receive_packet(Handle, Pkt->GetHandle());
     }
 }

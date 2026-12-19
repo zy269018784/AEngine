@@ -1,0 +1,26 @@
+#pragma once
+#include <GCore/GExport.h>
+#include <GCore/GObject.h>
+#include <GCore/GString.h>
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavformat/avio.h>
+#include <libavdevice/avdevice.h>
+#include <libavfilter/avfilter.h>
+}
+using namespace GCore;
+namespace GMultiMedia
+{
+    class GEXPORT GStream : public GObject
+    {
+    public:
+        GStream(GObject* Parent = nullptr);
+        ~GStream();
+        AVStream *GetHandle() const { return Handle; }
+        void NewStream(AVFormatContext *oc);
+    private:
+        AVStream *Handle = nullptr;
+    };
+}
+

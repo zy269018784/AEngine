@@ -12,6 +12,8 @@ extern "C" {
 using namespace GCore;
 namespace GMultiMedia
 {
+    class GFrame;
+    class GPacket;
     class GEXPORT GCodecContext : public GObject
     {
     public:
@@ -31,7 +33,9 @@ namespace GMultiMedia
         void SetPixelFormat(AVPixelFormat PixelFormat);
         int CodecOpen2(const AVCodec *codec, AVDictionary **options);
         int SendFrame(const AVFrame *Frame);
+        int SendFrame(const GFrame *Frame);
         int ReceivePacket(AVPacket *Pkt);
+        int ReceivePacket(GPacket *Pkt);
     private:
         AVCodecContext *Handle;
     };
