@@ -459,7 +459,7 @@ static void open_video(GFormatContext *oc, const AVCodec *codec,
 }
 
 /* Prepare a dummy image. */
-static void fill_yuv_image(GFrame *pict, int frame_index,
+static void fill_yuv_image(GFrame *frame, int frame_index,
                            int width, int height)
 {
     int x, y, i;
@@ -469,13 +469,13 @@ static void fill_yuv_image(GFrame *pict, int frame_index,
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
-            pict->SetChannel(x, y, 0,  x + y + i * 3);
+            frame->SetChannel(x, y, 0,  x + y + i * 3);
 
     /* Cb and Cr */
     for (y = 0; y < height / 2; y++) {
         for (x = 0; x < width / 2; x++) {
-            pict->SetChannel(x, y, 1,  128 + y + i * 2);
-            pict->SetChannel(x, y, 2,  64 + x + i * 5);
+            frame->SetChannel(x, y, 1,  128 + y + i * 2);
+            frame->SetChannel(x, y, 2,  64 + x + i * 5);
         }
     }
 
@@ -484,9 +484,9 @@ static void fill_yuv_image(GFrame *pict, int frame_index,
     for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++) {
             if (x < width / 2)
-                pict->SetChannel(x, y, 0, 81);  // 红
+                frame->SetChannel(x, y, 0, 81);  // 红
             else
-                pict->SetChannel(x, y, 0, 145);  // 绿
+                frame->SetChannel(x, y, 0, 145);  // 绿
         }
     }
 
@@ -495,12 +495,12 @@ static void fill_yuv_image(GFrame *pict, int frame_index,
         for (x = 0; x < width / 2; x++) {
             if (x < width / 4) {
                 // 左半部分 -> 红
-                pict->SetChannel(x, y, 1, 90);  // 红
-                pict->SetChannel(x, y, 2, 240);  // 红
+                frame->SetChannel(x, y, 1, 90);  // 红
+                frame->SetChannel(x, y, 2, 240);  // 红
             } else {
                 // 右半部分 -> 绿
-                pict->SetChannel(x, y, 1, 54);  // 红
-                pict->SetChannel(x, y, 2, 34);  // 红
+                frame->SetChannel(x, y, 1, 54);  // 红
+                frame->SetChannel(x, y, 2, 34);  // 红
             }
         }
     }
