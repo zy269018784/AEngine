@@ -1,4 +1,5 @@
 #include <GMultiMedia/GFormatContext.h>
+#include <GMultiMedia/GPacket.h>
 
 namespace GMultiMedia
 {
@@ -35,5 +36,15 @@ namespace GMultiMedia
     unsigned int GFormatContext::GetNBStreams()
     {
         return Handle->nb_streams;
+    }
+
+    int GFormatContext::InterleavedWriteFrame(AVPacket *pkt)
+    {
+        return av_interleaved_write_frame(Handle, pkt);
+    }
+
+    int GFormatContext::InterleavedWriteFrame(GPacket *pkt)
+    {
+        return av_interleaved_write_frame(Handle, pkt->GetHandle());
     }
 }

@@ -12,6 +12,7 @@ extern "C" {
 using namespace GCore;
 namespace GMultiMedia
 {
+    class GPacket;
     class GEXPORT GFormatContext : public GObject
     {
     public:
@@ -24,6 +25,9 @@ namespace GMultiMedia
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();
         unsigned int GetNBStreams();
+
+        int InterleavedWriteFrame(AVPacket *pkt);
+        int InterleavedWriteFrame(GPacket *pkt);
     private:
         AVFormatContext *Handle;
     };

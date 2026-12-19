@@ -80,7 +80,6 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 
     // send the frame to the encoder
     ret = c->SendFrame(frame);
-   // ret = avcodec_send_frame(c->GetHandle(), frame);
     if (ret < 0) {
       // fprintf(stderr, "Error sending a frame to the encoder: %s\n",
       //         av_err2str(ret));
@@ -101,7 +100,8 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
-        ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
+        ret = fmt_ctx->InterleavedWriteFrame(pkt);
+       // ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
         /* pkt is now blank (av_interleaved_write_frame() takes ownership of
          * its contents and resets pkt), so that no unreferencing is necessary.
          * This would be different if one used av_write_frame(). */
@@ -649,9 +649,8 @@ int TestFFMpeg(int argc, char **argv)
         }
     }
 
-    ret = oc->WriteHeader(&opt);
     /* Write the stream header, if any. */
-    //ret = avformat_write_header(oc, &opt);
+    ret = oc->WriteHeader(&opt);
     if (ret < 0) {
        // fprintf(stderr, "Error occurred when opening output file: %s\n",
        //         av_err2str(ret));
