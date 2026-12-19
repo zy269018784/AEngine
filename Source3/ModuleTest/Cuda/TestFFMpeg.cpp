@@ -204,9 +204,10 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
          * of which frame timestamps are represented. For fixed-fps content,
          * timebase should be 1/framerate and timestamp increments should be
          * identical to 1. */
-        ra = { 1, STREAM_FRAME_RATE };
-        ost->st->GetHandle()->time_base = ra;
-        c->GetHandle()->time_base       = ost->st->GetHandle()->time_base;
+      //  ra = { 1, STREAM_FRAME_RATE };
+       // ost->st->GetHandle()->time_base = ra;
+        ost->st->SetTimeBase(STREAM_FRAME_RATE);
+        c->SetTimeBase(ost->st->GetHandle()->time_base);
 
         c->SetGopSize(12);
         c->SetPixelFormat(STREAM_PIX_FMT);

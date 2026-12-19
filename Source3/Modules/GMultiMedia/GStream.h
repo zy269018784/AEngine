@@ -22,6 +22,8 @@ namespace GMultiMedia
         void NewStream(AVFormatContext *oc);
         void NewStream(GFormatContext *oc);
         void SetID(int id);
+        void SetTimeBase(int TimeBase);
+        void SetTimeBase(AVRational TimeBase);
     private:
         AVStream *Handle = nullptr;
     };

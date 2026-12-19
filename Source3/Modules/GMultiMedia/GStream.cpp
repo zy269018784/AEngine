@@ -29,4 +29,15 @@ namespace GMultiMedia
     {
         Handle->id = id;
     }
+
+    void GStream::SetTimeBase(int TimeBase)
+    {
+        Handle->time_base.num = 1;
+        Handle->time_base.den = TimeBase;
+    }
+
+    void GStream::SetTimeBase(AVRational TimeBase)
+    {
+        Handle->time_base = TimeBase;
+    }
 }

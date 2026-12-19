@@ -25,6 +25,7 @@ namespace GMultiMedia
         void Alloc(const AVCodec *codec);
         void Free();
         void SetTimeBase(int TimeBase);
+        void SetTimeBase(AVRational TimeBase);
         void SetFrameRate(int Rate);
         void SetBitRate(int BitRate);
         void SetSampleRate(int Rate);
