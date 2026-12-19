@@ -21,6 +21,7 @@ namespace GMultiMedia
         void Alloc();
         void Free();
         void RescaleTs(AVRational tb_src, AVRational tb_dst);
+        void SetStreamIndex(int index);
     private:
         AVPacket *Handle;
     };

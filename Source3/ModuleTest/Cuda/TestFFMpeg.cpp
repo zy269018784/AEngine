@@ -89,18 +89,15 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 
     while (ret >= 0) {
         ret = c->ReceivePacket(pkt);
-        //ret = avcodec_receive_packet(c->GetHandle(), pkt);
         if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
             break;
         else if (ret < 0) {
-          //  fprintf(stderr, "Error encoding a frame: %s\n", av_err2str(ret));
             exit(1);
         }
 
         /* rescale output packet timestamp values from codec to stream timebase */
         pkt->RescaleTs(c->GetHandle()->time_base, st->GetHandle()->time_base);
-        //av_packet_rescale_ts(pkt->GetHandle(), c->GetHandle()->time_base, st->GetHandle()->time_base);
-        pkt->GetHandle()->stream_index = st->GetHandle()->index;
+        pkt->SetStreamIndex(st->GetHandle()->index);
 
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());

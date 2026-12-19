@@ -26,4 +26,9 @@ namespace GMultiMedia
     {
         av_packet_rescale_ts(Handle, tb_src, tb_dst);
     }
+
+    void GPacket::SetStreamIndex(int index)
+    {
+        Handle->stream_index = index;
+    }
 }
