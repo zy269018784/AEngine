@@ -23,11 +23,15 @@ namespace GMultiMedia
         void Free();
         void SetWidth(int Width);
         void SetHeight(int Height);
-        void SetPixelFormat(AVPixelFormat PixelFormat);
-        void MakeWritable();
+        void SetPixelFormat(AVSampleFormat PixelFormat);
+        void SetSampleRate(int Rate);
+        void SetNBSamples(int NBSamples);
         int GetBuffer(int Align);
         void SetYUV(int Row, int Col, std::uint8_t Y, std::uint8_t U, std::uint8_t V);
         void SetRGB(int Row, int Col, std::uint8_t R, std::uint8_t G, std::uint8_t B);
+        int GetBuffer();
+        int ChannelLayoutCopy(const AVChannelLayout *src);
+        int MakeWritable();
     private:
         AVFrame *Handle;
     };

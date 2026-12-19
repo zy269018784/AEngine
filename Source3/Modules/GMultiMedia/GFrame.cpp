@@ -33,15 +33,21 @@ namespace GMultiMedia
         Handle->height = Height;
     }
 
-    void GFrame::SetPixelFormat(AVPixelFormat PixelFormat)
+    void GFrame::SetPixelFormat(AVSampleFormat PixelFormat)
     {
         Handle->format = PixelFormat;
     }
 
-    void GFrame::MakeWritable()
+    void GFrame::SetSampleRate(int Rate)
     {
-        av_frame_make_writable(Handle);
+        Handle->sample_rate = Rate;
     }
+
+    void GFrame::SetNBSamples(int NBSamples)
+    {
+        Handle->nb_samples = NBSamples;
+    }
+
 
     int GFrame::GetBuffer(int Align)
     {
@@ -60,5 +66,20 @@ namespace GMultiMedia
         Handle->data[0][Row * Handle->linesize[0] + Col] = R;
         Handle->data[1][Row * Handle->linesize[1] + Col] = G;
         Handle->data[2][Row * Handle->linesize[2] + Col] = B;
+    }
+
+    int GFrame::GetBuffer()
+    {
+        return av_frame_get_buffer(Handle, 0);
+    }
+
+    int GFrame::ChannelLayoutCopy(const AVChannelLayout *src)
+    {
+        return av_channel_layout_copy(&Handle->ch_layout, src);
+    }
+
+    int GFrame::MakeWritable()
+    {
+        return av_frame_make_writable(Handle);
     }
 }
