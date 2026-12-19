@@ -38,6 +38,11 @@ namespace GMultiMedia
         Handle->format = PixelFormat;
     }
 
+    void GFrame::SetPixelFormat(AVPixelFormat PixelFormat)
+    {
+        Handle->format = PixelFormat;
+    }
+
     void GFrame::SetSampleRate(int Rate)
     {
         Handle->sample_rate = Rate;

@@ -144,7 +144,7 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         exit(1);
     }
     ost->st->SetID(oc->GetNBStreams() - 1);
-    
+
     c->Alloc(*codec);
     if (!c) {
         fprintf(stderr, "Could not alloc an encoding context\n");
@@ -273,6 +273,7 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     /* increment frequency by 110 Hz per second */
     ost->tincr2 = 2 * M_PI * 110.0 / c->GetHandle()->sample_rate / c->GetHandle()->sample_rate;
 
+    //根据编码器是否支持可变帧大小走不同分支。
     if (c->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
         nb_samples = 10000;
     else
@@ -397,12 +398,12 @@ static GFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
     if (!frame)
         return NULL;
 
-    frame->GetHandle()->format = pix_fmt;
-    frame->GetHandle()->width  = width;
-    frame->GetHandle()->height = height;
+    frame->SetPixelFormat(pix_fmt);
+    frame->SetWidth(width);
+    frame->SetHeight(height);
 
     /* allocate the buffers for the frame data */
-    ret = av_frame_get_buffer(frame->GetHandle(), 0);
+    ret = frame->GetBuffer(0);
     if (ret < 0) {
         fprintf(stderr, "Could not allocate frame data.\n");
         exit(1);
