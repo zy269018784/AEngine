@@ -82,4 +82,9 @@ namespace GMultiMedia
     {
         return av_frame_make_writable(Handle);
     }
+
+    void GFrame::SetChannel(int x, int y, int Channel, int Value)
+    {
+        Handle->data[Channel][y * Handle->linesize[Channel] + x] = Value;
+    }
 }

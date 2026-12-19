@@ -191,28 +191,15 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     }
 
     case AVMEDIA_TYPE_VIDEO:
+        ost->st->SetTimeBase(STREAM_FRAME_RATE);
         c->GetHandle()->codec_id = codec_id;
-
         c->SetBitRate(400000);
-      //  c->GetHandle()->bit_rate = 400000;
         /* Resolution must be a multiple of two. */
         c->SetWidth(352);
         c->SetHeight(288);
-        //c->GetHandle()->width    = 352;
-        //c->GetHandle()->height   = 288;
-        /* timebase: This is the fundamental unit of time (in seconds) in terms
-         * of which frame timestamps are represented. For fixed-fps content,
-         * timebase should be 1/framerate and timestamp increments should be
-         * identical to 1. */
-      //  ra = { 1, STREAM_FRAME_RATE };
-       // ost->st->GetHandle()->time_base = ra;
-        ost->st->SetTimeBase(STREAM_FRAME_RATE);
         c->SetTimeBase(ost->st->GetHandle()->time_base);
-
         c->SetGopSize(12);
         c->SetPixelFormat(STREAM_PIX_FMT);
-       // c->GetHandle()->gop_size      = 12; /* emit one intra frame every twelve frames at most */
-       // c->GetHandle()->pix_fmt       = STREAM_PIX_FMT;
         if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
             c->SetMaxBFrames(2);
@@ -480,15 +467,42 @@ static void fill_yuv_image(GFrame *pict, int frame_index,
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
-            pict->GetHandle()->data[0][y * pict->GetHandle()->linesize[0] + x] = x + y + i * 3;
+            pict->SetChannel(x, y, 0,  x + y + i * 3);
 
     /* Cb and Cr */
     for (y = 0; y < height / 2; y++) {
         for (x = 0; x < width / 2; x++) {
-            pict->GetHandle()->data[1][y * pict->GetHandle()->linesize[1] + x] = 128 + y + i * 2;
-            pict->GetHandle()->data[2][y * pict->GetHandle()->linesize[2] + x] = 64 + x + i * 5;
+            pict->SetChannel(x, y, 1,  128 + y + i * 2);
+            pict->SetChannel(x, y, 2,  64 + x + i * 5);
         }
     }
+
+#if 0
+    /* Y */
+    for (y = 0; y < height; y++) {
+        for (x = 0; x < width; x++) {
+            if (x < width / 2)
+                pict->SetChannel(x, y, 0, 81);  // 红
+            else
+                pict->SetChannel(x, y, 0, 145);  // 绿
+        }
+    }
+
+    /* Cb and Cr */
+    for (y = 0; y < height / 2; y++) {
+        for (x = 0; x < width / 2; x++) {
+            if (x < width / 4) {
+                // 左半部分 -> 红
+                pict->SetChannel(x, y, 1, 90);  // 红
+                pict->SetChannel(x, y, 2, 240);  // 红
+            } else {
+                // 右半部分 -> 绿
+                pict->SetChannel(x, y, 1, 54);  // 红
+                pict->SetChannel(x, y, 2, 34);  // 红
+            }
+        }
+    }
+#endif
 }
 
 static AVFrame *get_video_frame(OutputStream *ost)

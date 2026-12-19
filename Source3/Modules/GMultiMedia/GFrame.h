@@ -18,7 +18,6 @@ namespace GMultiMedia
         GFrame(GObject* Parent = nullptr);
         ~GFrame();
         AVFrame *GetHandle() const { return Handle; }
-
         void Alloc();
         void Free();
         void SetWidth(int Width);
@@ -32,6 +31,7 @@ namespace GMultiMedia
         int GetBuffer();
         int ChannelLayoutCopy(const AVChannelLayout *src);
         int MakeWritable();
+        void SetChannel(int x, int y, int Channel, int Value);
     private:
         AVFrame *Handle;
     };
