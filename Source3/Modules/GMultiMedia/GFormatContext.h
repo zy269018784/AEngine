@@ -23,6 +23,7 @@ namespace GMultiMedia
         void Free();
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();
+        unsigned int GetNBStreams();
     private:
         AVFormatContext *Handle;
     };

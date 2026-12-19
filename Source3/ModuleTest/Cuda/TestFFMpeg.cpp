@@ -139,14 +139,13 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     }
     ost->st = new GStream();
     ost->st->NewStream(oc);
-    //ost->st = avformat_new_stream(oc, NULL);
     if (!ost->st) {
         fprintf(stderr, "Could not allocate stream\n");
         exit(1);
     }
-    ost->st->SetID(oc->GetHandle()->nb_streams - 1);
+    ost->st->SetID(oc->GetNBStreams() - 1);
+    
     c->Alloc(*codec);
-    //c = avcodec_alloc_context3(*codec);
     if (!c) {
         fprintf(stderr, "Could not alloc an encoding context\n");
         exit(1);

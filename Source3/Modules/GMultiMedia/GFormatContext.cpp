@@ -31,4 +31,9 @@ namespace GMultiMedia
     {
         return av_write_trailer(Handle);
     }
+
+    unsigned int GFormatContext::GetNBStreams()
+    {
+        return Handle->nb_streams;
+    }
 }
