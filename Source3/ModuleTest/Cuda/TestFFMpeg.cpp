@@ -74,12 +74,13 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 }
 
 static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
-                       AVStream *st, AVFrame *frame, AVPacket *pkt)
+                       GStream *st, AVFrame *frame, AVPacket *pkt)
 {
     int ret;
 
     // send the frame to the encoder
-    ret = avcodec_send_frame(c->GetHandle(), frame);
+    ret = c->SendFrame(frame);
+   // ret = avcodec_send_frame(c->GetHandle(), frame);
     if (ret < 0) {
       // fprintf(stderr, "Error sending a frame to the encoder: %s\n",
       //         av_err2str(ret));
@@ -87,7 +88,8 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
     }
 
     while (ret >= 0) {
-        ret = avcodec_receive_packet(c->GetHandle(), pkt);
+        ret = c->ReceivePacket(pkt);
+        //ret = avcodec_receive_packet(c->GetHandle(), pkt);
         if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
             break;
         else if (ret < 0) {
@@ -96,8 +98,8 @@ static int write_frame(AVFormatContext *fmt_ctx, GCodecContext *c,
         }
 
         /* rescale output packet timestamp values from codec to stream timebase */
-        av_packet_rescale_ts(pkt, c->GetHandle()->time_base, st->time_base);
-        pkt->stream_index = st->index;
+        av_packet_rescale_ts(pkt, c->GetHandle()->time_base, st->GetHandle()->time_base);
+        pkt->stream_index = st->GetHandle()->index;
 
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx, pkt);
@@ -392,7 +394,7 @@ static int write_audio_frame(AVFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return write_frame(oc, c, ost->st->GetHandle(), frame, ost->tmp_pkt->GetHandle());
+    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt->GetHandle());
 }
 
 /**************************************************************/
@@ -535,7 +537,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(AVFormatContext *oc, OutputStream *ost)
 {
-    return write_frame(oc, ost->enc, ost->st->GetHandle(), get_video_frame(ost), ost->tmp_pkt->GetHandle());
+    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt->GetHandle());
 }
 
 static void close_stream(AVFormatContext *oc, OutputStream *ost)
