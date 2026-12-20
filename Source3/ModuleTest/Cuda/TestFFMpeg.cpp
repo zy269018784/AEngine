@@ -702,8 +702,8 @@ int TestFFMpeg(int argc, char **argv)
  
     if (!(fmt->flags & AVFMT_NOFILE))
         /* Close the output file. */
-        avio_closep(&oc->GetHandle()->pb);
- 
+        oc->AvioClosep();
+
     /* free the stream */
     oc->Free();
  

@@ -28,6 +28,8 @@ namespace GMultiMedia
 
         int InterleavedWriteFrame(AVPacket *pkt);
         int InterleavedWriteFrame(GPacket *pkt);
+
+        int AvioClosep();
     private:
         AVFormatContext *Handle;
     };

@@ -47,4 +47,9 @@ namespace GMultiMedia
     {
         return av_interleaved_write_frame(Handle, pkt->GetHandle());
     }
+
+    int GFormatContext::AvioClosep()
+    {
+        return avio_closep(&Handle->pb);
+    }
 }
