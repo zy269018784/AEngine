@@ -18,6 +18,7 @@ namespace GMultiMedia
         int Init();
         void Alloc();
         void Free();
+        int SwrConvert(uint8_t * const *out, int out_count, const uint8_t * const *in , int in_count);
     private:
         struct SwrContext* Handle;
     };

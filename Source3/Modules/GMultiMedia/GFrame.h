@@ -1,7 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
-
+#include <GMath/Types/GTypeDeclaration.h>
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -10,6 +10,7 @@ extern "C" {
 #include <libavfilter/avfilter.h>
 }
 using namespace GCore;
+using namespace GMath;
 namespace GMultiMedia
 {
     class GEXPORT GFrame : public GObject
@@ -33,6 +34,7 @@ namespace GMultiMedia
         int ChannelLayoutCopy(const AVChannelLayout *src);
         int MakeWritable();
         void SetChannel(int x, int y, int Channel, int Value);
+        void SetPTS(GInt64 pts);
     private:
         AVFrame *Handle;
     };

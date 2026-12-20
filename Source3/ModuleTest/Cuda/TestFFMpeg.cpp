@@ -384,9 +384,12 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
             exit(1);
 
         /* convert to destination format */
-        ret = swr_convert(ost->swr_ctx->GetHandle(),
-                          ost->frame->GetHandle()->data, dst_nb_samples,
-                          (const uint8_t **)frame->data, frame->nb_samples);
+        //ret = swr_convert(ost->swr_ctx->GetHandle(),
+        //                  ost->frame->GetHandle()->data, dst_nb_samples,
+        //                  (const uint8_t **)frame->data, frame->nb_samples);
+        ret = ost->swr_ctx->SwrConvert(
+                         ost->frame->GetHandle()->data, dst_nb_samples,
+                         (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
             exit(1);
@@ -550,14 +553,20 @@ static AVFrame *get_video_frame(OutputStream *ost)
             }
         }
         fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
-        sws_scale(ost->sws_ctx->GetHandle(), (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
-                  ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
-                  ost->frame->GetHandle()->linesize);
+       // sws_scale(ost->sws_ctx->GetHandle(), (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
+       //           ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
+       //           ost->frame->GetHandle()->linesize);
+
+        ost->sws_ctx->SwsScale((const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
+              ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
+              ost->frame->GetHandle()->linesize);
     } else {
         fill_yuv_image(ost->frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
     }
 
-    ost->frame->GetHandle()->pts = ost->next_pts++;
+    //ost->frame->GetHandle()->pts = ost->next_pts++;
+
+    ost->frame->SetPTS(ost->next_pts++);
 
     return ost->frame->GetHandle();
 }

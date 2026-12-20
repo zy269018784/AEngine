@@ -92,4 +92,9 @@ namespace GMultiMedia
     {
         Handle->data[Channel][y * Handle->linesize[Channel] + x] = Value;
     }
+
+    void GFrame::SetPTS(GInt64 pts)
+    {
+        Handle->pts = pts;
+    }
 }
