@@ -47,6 +47,7 @@ namespace GMultiMedia
                                  unsigned flags, const void **out_configs,
                                  int *out_num_configs);
         int ChannelLayoutCopy(const AVChannelLayout *src);
+        AVChannelLayout GetChannelLayout();
     private:
         AVCodecContext *Handle;
     };
