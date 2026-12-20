@@ -192,10 +192,9 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         c->ChannelLayoutCopy(&CL);
-        //av_channel_layout_copy(&c->GetHandle()->ch_layout, &CL);
+
         ra = { 1, STREAM_FRAME_RATE };
         ost->st->SetTimeBase(ra);
-       // ost->st->GetHandle()->time_base = ra;//(AVRational){ 1, c->sample_rate };
         break;
     }
 
