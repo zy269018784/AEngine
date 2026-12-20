@@ -14,9 +14,18 @@ namespace GMultiMedia
     public:
         GSwsContext(GObject* Parent = nullptr);
         ~GSwsContext();
-        const SwsContext *GetHandle() const { return Handle; }
+        struct SwsContext *GetHandle() const { return Handle; }
+        int Init();
+        int SwsScale(const uint8_t *const srcSlice[],
+              const int srcStride[], int srcSliceY, int srcSliceH,
+              uint8_t *const dst[], const int dstStride[]);
+        void SwsGetContext(int srcW, int srcH, enum AVPixelFormat srcFormat,
+                           int dstW, int dstH, enum AVPixelFormat dstFormat,
+                           int flags, SwsFilter *srcFilter,
+                           SwsFilter *dstFilter, const double *param);
+        void Free();
     private:
-        const SwsContext *Handle;
+        struct SwsContext *Handle;
     };
 }
 
