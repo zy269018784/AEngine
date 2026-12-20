@@ -125,4 +125,9 @@ namespace GMultiMedia
     {
         return avcodec_get_supported_config(Handle, codec, config, flags, out_configs, out_num_configs);
     }
+
+    int GCodecContext::ChannelLayoutCopy(const AVChannelLayout *src)
+    {
+        return av_channel_layout_copy(&Handle->ch_layout, src);
+    }
 }

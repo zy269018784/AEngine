@@ -46,6 +46,7 @@ namespace GMultiMedia
         int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
                                  unsigned flags, const void **out_configs,
                                  int *out_num_configs);
+        int ChannelLayoutCopy(const AVChannelLayout *src);
     private:
         AVCodecContext *Handle;
     };
