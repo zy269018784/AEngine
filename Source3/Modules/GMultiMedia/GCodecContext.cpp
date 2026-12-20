@@ -79,9 +79,14 @@ namespace GMultiMedia
         Handle->gop_size = Size;
     }
 
-    void GCodecContext::SetPixelFormat(AVPixelFormat PixelFormat)
+    void GCodecContext::SetPixelFormat(AVPixelFormat Format)
     {
-        Handle->pix_fmt = PixelFormat;
+        Handle->pix_fmt = Format;
+    }
+
+    void GCodecContext::SetSampleFormat(AVSampleFormat Format)
+    {
+        Handle->sample_fmt = Format;
     }
 
     int GCodecContext::CodecOpen2(const AVCodec *codec, AVDictionary **options)

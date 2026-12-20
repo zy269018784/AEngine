@@ -158,14 +158,12 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     case AVMEDIA_TYPE_AUDIO: {
         const void *codec_config;
         c->SetBitRate(64000);
-        ret = avcodec_get_supported_config(c->GetHandle(), NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,
-                                           0, &codec_config, NULL);
+        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, NULL);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample formats\n");
             exit(1);
         }
-        c->GetHandle()->sample_fmt  = codec_config ? *(const enum AVSampleFormat*)codec_config
-                                      : AV_SAMPLE_FMT_FLTP;
+        c->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
         ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, NULL);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample rates\n");
