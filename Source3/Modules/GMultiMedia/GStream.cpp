@@ -2,6 +2,8 @@
 
 #include <GMultiMedia/GFormatContext.h>
 
+#include "GCodecContext.h"
+
 namespace GMultiMedia
 {
     GStream::GStream(GObject* Parent) : GObject(Parent)
@@ -44,6 +46,11 @@ namespace GMultiMedia
     int GStream::CodecParametersFromContext(const AVCodecContext *codec)
     {
         return avcodec_parameters_from_context(Handle->codecpar, codec);
+    }
+
+    int GStream::CodecParametersFromContext(const GCodecContext *codec)
+    {
+        return avcodec_parameters_from_context(Handle->codecpar, codec->GetHandle());
     }
 
     int GStream::GetIndex()

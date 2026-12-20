@@ -13,6 +13,7 @@ using namespace GCore;
 namespace GMultiMedia
 {
     class GFormatContext;
+    class GCodecContext;
     class GEXPORT GStream : public GObject
     {
     public:
@@ -25,6 +26,7 @@ namespace GMultiMedia
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);
         int CodecParametersFromContext(const AVCodecContext *codec);
+        int CodecParametersFromContext(const GCodecContext *codec);
         int GetIndex();
         AVRational GetTimeBase();
     private:

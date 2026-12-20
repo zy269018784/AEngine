@@ -470,7 +470,8 @@ static int open_video(GFormatContext *oc, const AVCodec *codec,
     }
 
     /* copy the stream parameters to the muxer */
-    ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
+   // ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
+    ret = ost->st->CodecParametersFromContext(c);
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         return -1;
