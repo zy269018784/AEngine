@@ -22,6 +22,7 @@
 #include <GMultiMedia/GMuxer.h>
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GSwsContext.h>
+#include <GMultiMedia/GSwrContext.h>
 
 using namespace GMultiMedia;
 
@@ -60,7 +61,7 @@ typedef struct OutputStream {
     float t, tincr, tincr2;
 
     GSwsContext *sws_ctx;
-    struct SwrContext *swr_ctx;
+    GSwrContext *swr_ctx;
 } OutputStream;
 
 static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
@@ -302,22 +303,23 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     }
 
     /* create resampler context */
-    ost->swr_ctx = swr_alloc();
+    ost->swr_ctx = new GSwrContext();
+    ost->swr_ctx->Alloc();
     if (!ost->swr_ctx) {
         fprintf(stderr, "Could not allocate resampler context\n");
         exit(1);
     }
 
     /* set options */
-    av_opt_set_chlayout  (ost->swr_ctx, "in_chlayout",       &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (ost->swr_ctx, "in_sample_rate",     c->GetHandle()->sample_rate,    0);
-    av_opt_set_sample_fmt(ost->swr_ctx, "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
-    av_opt_set_chlayout  (ost->swr_ctx, "out_chlayout",      &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (ost->swr_ctx, "out_sample_rate",    c->GetHandle()->sample_rate,    0);
-    av_opt_set_sample_fmt(ost->swr_ctx, "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
+    av_opt_set_chlayout  (ost->swr_ctx->GetHandle(), "in_chlayout",       &c->GetHandle()->ch_layout,      0);
+    av_opt_set_int       (ost->swr_ctx->GetHandle(), "in_sample_rate",     c->GetHandle()->sample_rate,    0);
+    av_opt_set_sample_fmt(ost->swr_ctx->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
+    av_opt_set_chlayout  (ost->swr_ctx->GetHandle(), "out_chlayout",      &c->GetHandle()->ch_layout,      0);
+    av_opt_set_int       (ost->swr_ctx->GetHandle(), "out_sample_rate",    c->GetHandle()->sample_rate,    0);
+    av_opt_set_sample_fmt(ost->swr_ctx->GetHandle(), "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
 
     /* initialize the resampling context */
-    if ((ret = swr_init(ost->swr_ctx)) < 0) {
+    if ((ret = swr_init(ost->swr_ctx->GetHandle())) < 0) {
         fprintf(stderr, "Failed to initialize the resampling context\n");
         exit(1);
     }
@@ -368,7 +370,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
     if (frame) {
         /* convert samples from native format to destination codec format, using the resampler */
         /* compute destination number of samples */
-        dst_nb_samples = swr_get_delay(ost->swr_ctx, c->GetHandle()->sample_rate) + frame->nb_samples;
+        dst_nb_samples = swr_get_delay(ost->swr_ctx->GetHandle(), c->GetHandle()->sample_rate) + frame->nb_samples;
         av_assert0(dst_nb_samples == frame->nb_samples);
 
         /* when we pass a frame to the encoder, it may keep a reference to it
@@ -381,7 +383,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
             exit(1);
 
         /* convert to destination format */
-        ret = swr_convert(ost->swr_ctx,
+        ret = swr_convert(ost->swr_ctx->GetHandle(),
                           ost->frame->GetHandle()->data, dst_nb_samples,
                           (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
@@ -579,7 +581,7 @@ static void close_stream(GFormatContext *oc, OutputStream *ost)
     ost->tmp_pkt->Free();
     //av_packet_free(&ost->tmp_pkt);
     sws_freeContext(ost->sws_ctx->GetHandle());
-    swr_free(&ost->swr_ctx);
+ //   swr_free(&ost->swr_ctx);
 }
  
 /**************************************************************/
