@@ -38,6 +38,11 @@ namespace GMultiMedia
         Handle->time_base = TimeBase;
     }
 
+    AVRational GCodecContext::GetTimeBase()
+    {
+        return Handle->time_base;
+    }
+
     void GCodecContext::SetFrameRate(int FrameRate)
     {
         Handle->framerate.num = FrameRate;

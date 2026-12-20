@@ -27,6 +27,7 @@ namespace GMultiMedia
         void SetCodecID( enum AVCodecID codec_id);
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);
+        AVRational GetTimeBase();
         void SetFrameRate(int Rate);
         void SetBitRate(int BitRate);
         void SetSampleRate(int Rate);
@@ -39,8 +40,14 @@ namespace GMultiMedia
         void SetSampleFormat(AVSampleFormat Format);
         int CodecOpen2(const AVCodec *codec, AVDictionary **options);
         int CodecOpen2(const GCodec *codec, AVDictionary **options);
+        /*
+         * Supply a raw video or audio frame to the encoder.
+         */
         int SendFrame(const AVFrame *Frame);
         int SendFrame(const GFrame *Frame);
+        /*
+         * Read encoded data from the encoder.
+         */
         int ReceivePacket(AVPacket *Pkt);
         int ReceivePacket(GPacket *Pkt);
         int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
