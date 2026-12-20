@@ -158,13 +158,20 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     case AVMEDIA_TYPE_AUDIO: {
         const void *codec_config;
         c->SetBitRate(64000);
-        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, NULL);
+       int out_num_configs = 0;
+        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample formats\n");
             exit(1);
         }
+
+        const int *supported_sampleformats = (const int *)codec_config;
+        for (int i = 0; i < out_num_configs; i++) {
+            printf("supported_sampleformats %d\n", supported_sampleformats[i]);
+        }
+
         c->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
-        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, NULL);
+        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample rates\n");
             exit(1);
@@ -173,8 +180,9 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
             const int *supported_samplerates = (const int *)codec_config;
 
             c->SetSampleRate(supported_samplerates[0]);
-            for (; *supported_samplerates; supported_samplerates++) {
-                if (*supported_samplerates == 44100)
+           for (int i = 0; i < out_num_configs; i++) {
+                printf("supported_samplerates %d\n", supported_samplerates[i]);
+                if (supported_samplerates[i] == 44100)
                     c->SetSampleRate(44100);
             }
         } else {
