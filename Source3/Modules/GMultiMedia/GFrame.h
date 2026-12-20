@@ -35,6 +35,8 @@ namespace GMultiMedia
         int MakeWritable();
         void SetChannel(int x, int y, int Channel, int Value);
         void SetPTS(GInt64 pts);
+
+        GUInt8 *GetData();
     private:
         AVFrame *Handle;
     };

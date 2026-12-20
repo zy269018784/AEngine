@@ -443,7 +443,8 @@ static int open_video(GFormatContext *oc, const AVCodec *codec,
     av_dict_copy(&opt, opt_arg, 0);
 
     /* open the codec */
-    ret = avcodec_open2(c->GetHandle(), codec, &opt);
+    //ret = avcodec_open2(c->GetHandle(), codec, &opt);
+    ret = c->CodecOpen2(codec, &opt);
     av_dict_free(&opt);
     if (ret < 0) {
         //fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
