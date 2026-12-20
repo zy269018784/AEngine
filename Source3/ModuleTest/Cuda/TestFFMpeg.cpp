@@ -166,8 +166,7 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         }
         c->GetHandle()->sample_fmt  = codec_config ? *(const enum AVSampleFormat*)codec_config
                                       : AV_SAMPLE_FMT_FLTP;
-        ret = avcodec_get_supported_config(c->GetHandle(), NULL, AV_CODEC_CONFIG_SAMPLE_RATE,
-                                           0, &codec_config, NULL);
+        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, NULL);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample rates\n");
             exit(1);

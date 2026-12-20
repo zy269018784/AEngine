@@ -42,6 +42,9 @@ namespace GMultiMedia
         int SendFrame(const GFrame *Frame);
         int ReceivePacket(AVPacket *Pkt);
         int ReceivePacket(GPacket *Pkt);
+        int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
+                                 unsigned flags, const void **out_configs,
+                                 int *out_num_configs);
     private:
         AVCodecContext *Handle;
     };

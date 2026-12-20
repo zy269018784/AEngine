@@ -113,4 +113,11 @@ namespace GMultiMedia
     {
         return avcodec_receive_packet(Handle, Pkt->GetHandle());
     }
+
+    int GCodecContext::GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
+                                 unsigned flags, const void **out_configs,
+                                 int *out_num_configs)
+    {
+        return avcodec_get_supported_config(Handle, codec, config, flags, out_configs, out_num_configs);
+    }
 }
