@@ -319,7 +319,8 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     av_opt_set_sample_fmt(ost->swr_ctx->GetHandle(), "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
 
     /* initialize the resampling context */
-    if ((ret = swr_init(ost->swr_ctx->GetHandle())) < 0) {
+    if ((ret = ost->swr_ctx->Init()) < 0) {
+   // if ((ret = swr_init(ost->swr_ctx->GetHandle())) < 0) {
         fprintf(stderr, "Failed to initialize the resampling context\n");
         exit(1);
     }
