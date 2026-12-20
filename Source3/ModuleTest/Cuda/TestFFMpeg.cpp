@@ -207,7 +207,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         /* Resolution must be a multiple of two. */
         c->SetWidth(352);
         c->SetHeight(288);
-        c->SetTimeBase(ost->st->GetHandle()->time_base);
+        c->SetTimeBase(ost->st->GetTimeBase());
         c->SetGopSize(12);
         c->SetPixelFormat(STREAM_PIX_FMT);
         if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {

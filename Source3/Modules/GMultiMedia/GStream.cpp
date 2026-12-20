@@ -50,4 +50,9 @@ namespace GMultiMedia
     {
         return Handle->index;
     }
+
+    AVRational GStream::GetTimeBase()
+    {
+        return Handle->time_base;
+    }
 }
