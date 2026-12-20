@@ -32,6 +32,8 @@ namespace GMultiMedia
         Handle = sws_getContext(srcW, srcH, srcFormat, dstW, dstH, dstFormat, flags, srcFilter, dstFilter, param);
     }
 
+
+
     void GSwsContext::Free()
     {
         sws_freeContext(Handle);

@@ -296,7 +296,8 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
                                        c->GetHandle()->sample_rate, nb_samples);
 
     /* copy the stream parameters to the muxer */
-    ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
+    //ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
+    ret = ost->st->CodecParametersFromContext(c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         exit(1);
@@ -371,7 +372,8 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
     if (frame) {
         /* convert samples from native format to destination codec format, using the resampler */
         /* compute destination number of samples */
-        dst_nb_samples = swr_get_delay(ost->swr_ctx->GetHandle(), c->GetHandle()->sample_rate) + frame->nb_samples;
+        //dst_nb_samples = swr_get_delay(ost->swr_ctx->GetHandle(), c->GetHandle()->sample_rate) + frame->nb_samples;
+        dst_nb_samples = ost->swr_ctx->SwrGetDelay(c->GetHandle()->sample_rate) + frame->nb_samples;
         av_assert0(dst_nb_samples == frame->nb_samples);
 
         /* when we pass a frame to the encoder, it may keep a reference to it
@@ -387,8 +389,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         //ret = swr_convert(ost->swr_ctx->GetHandle(),
         //                  ost->frame->GetHandle()->data, dst_nb_samples,
         //                  (const uint8_t **)frame->data, frame->nb_samples);
-        ret = ost->swr_ctx->SwrConvert(
-                         ost->frame->GetHandle()->data, dst_nb_samples,
+        ret = ost->swr_ctx->SwrConvert(ost->frame->GetHandle()->data, dst_nb_samples,
                          (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");

@@ -2,11 +2,13 @@
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
 #include <GCore/GString.h>
+#include <GMath/Types/GTypeDeclaration.h>
 extern "C" {
     #include <libswscale/swscale.h>
     #include <libswresample/swresample.h>
 }
 using namespace GCore;
+using namespace GMath;
 namespace GMultiMedia
 {
     class GEXPORT GSwsContext : public GObject
@@ -23,6 +25,7 @@ namespace GMultiMedia
                            int dstW, int dstH, enum AVPixelFormat dstFormat,
                            int flags, SwsFilter *srcFilter,
                            SwsFilter *dstFilter, const double *param);
+
         void Free();
     private:
         struct SwsContext *Handle;

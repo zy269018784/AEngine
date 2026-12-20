@@ -40,4 +40,9 @@ namespace GMultiMedia
     {
         Handle->time_base = TimeBase;
     }
+
+    int GStream::CodecParametersFromContext(const AVCodecContext *codec)
+    {
+        return avcodec_parameters_from_context(Handle->codecpar, codec);
+    }
 }
