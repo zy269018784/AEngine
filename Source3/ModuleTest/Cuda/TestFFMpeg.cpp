@@ -59,7 +59,7 @@ typedef struct OutputStream {
 
     float t, tincr, tincr2;
 
-    struct SwsContext *sws_ctx;
+    GSwsContext *sws_ctx;
     struct SwrContext *swr_ctx;
 } OutputStream;
 
@@ -534,7 +534,8 @@ static AVFrame *get_video_frame(OutputStream *ost)
         /* as we only generate a YUV420P picture, we must convert it
          * to the codec pixel format if needed */
         if (!ost->sws_ctx) {
-            ost->sws_ctx = sws_getContext(c->GetHandle()->width, c->GetHandle()->height,
+            ost->sws_ctx = new GSwsContext();
+            ost->sws_ctx->SwsGetContext(c->GetHandle()->width, c->GetHandle()->height,
                                           AV_PIX_FMT_YUV420P,
                                           c->GetHandle()->width, c->GetHandle()->height,
                                           c->GetHandle()->pix_fmt,
@@ -546,7 +547,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
             }
         }
         fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
-        sws_scale(ost->sws_ctx, (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
+        sws_scale(ost->sws_ctx->GetHandle(), (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
                   ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
                   ost->frame->GetHandle()->linesize);
     } else {
@@ -577,7 +578,7 @@ static void close_stream(GFormatContext *oc, OutputStream *ost)
   //  av_frame_free(&ost->tmp_frame->GetHandle());
     ost->tmp_pkt->Free();
     //av_packet_free(&ost->tmp_pkt);
-    sws_freeContext(ost->sws_ctx);
+    sws_freeContext(ost->sws_ctx->GetHandle());
     swr_free(&ost->swr_ctx);
 }
  
