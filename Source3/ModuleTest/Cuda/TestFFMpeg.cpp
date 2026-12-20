@@ -21,6 +21,7 @@
 #include <GMultiMedia/GDecoder.h>
 #include <GMultiMedia/GMuxer.h>
 #include <GMultiMedia/GStream.h>
+#include <GMultiMedia/GSwsContext.h>
 
 using namespace GMultiMedia;
 
@@ -367,7 +368,8 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
          * internally;
          * make sure we do not overwrite it here
          */
-        ret = av_frame_make_writable(ost->frame->GetHandle());
+        //ret = av_frame_make_writable(ost->frame->GetHandle());
+        ret = ost->frame->MakeWritable();
         if (ret < 0)
             exit(1);
 
