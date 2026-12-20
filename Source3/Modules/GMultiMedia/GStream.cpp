@@ -45,4 +45,9 @@ namespace GMultiMedia
     {
         return avcodec_parameters_from_context(Handle->codecpar, codec);
     }
+
+    int GStream::GetIndex()
+    {
+        return Handle->index;
+    }
 }

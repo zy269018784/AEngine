@@ -83,9 +83,9 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
     // send the frame to the encoder
     ret = c->SendFrame(frame);
     if (ret < 0) {
+        return -1;
       // fprintf(stderr, "Error sending a frame to the encoder: %s\n",
       //         av_err2str(ret));
-        exit(1);
     }
 
     while (ret >= 0) {
@@ -93,12 +93,12 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
         if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
             break;
         else if (ret < 0) {
-            exit(1);
+            return -1;
         }
 
         /* rescale output packet timestamp values from codec to stream timebase */
         pkt->RescaleTs(c->GetHandle()->time_base, st->GetHandle()->time_base);
-        pkt->SetStreamIndex(st->GetHandle()->index);
+        pkt->SetStreamIndex(st->GetIndex());
 
         /* Write the compressed frame to the media file. */
         log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
@@ -110,7 +110,7 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
          * This would be different if one used av_write_frame(). */
         if (ret < 0) {
            // fprintf(stderr, "Error while writing output packet: %s\n", av_err2str(ret));
-            exit(1);
+            return -1;
         }
     }
 
@@ -118,7 +118,7 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 }
 
 /* Add an output stream. */
-static void add_stream(OutputStream *ost, GFormatContext *oc,
+static int add_stream(OutputStream *ost, GFormatContext *oc,
                        const AVCodec **codec,
                        enum AVCodecID codec_id)
 {
@@ -131,27 +131,27 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     if (!(*codec)) {
         fprintf(stderr, "Could not find encoder for '%s'\n",
                 avcodec_get_name(codec_id));
-        exit(1);
+        return -1;
     }
     ost->tmp_pkt = new GPacket();
     ost->tmp_pkt->Alloc();
     //ost->tmp_pkt = av_packet_alloc();
     if (!ost->tmp_pkt) {
         fprintf(stderr, "Could not allocate AVPacket\n");
-        exit(1);
+        return -1;
     }
     ost->st = new GStream();
     ost->st->NewStream(oc);
     if (!ost->st) {
         fprintf(stderr, "Could not allocate stream\n");
-        exit(1);
+        return -1;
     }
     ost->st->SetID(oc->GetNBStreams() - 1);
 
     c->Alloc(*codec);
     if (!c) {
         fprintf(stderr, "Could not alloc an encoding context\n");
-        exit(1);
+        return -1;
     }
     ost->enc = c;
 
@@ -163,7 +163,7 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample formats\n");
-            exit(1);
+            return -1;
         }
 
         const int *supported_sampleformats = (const int *)codec_config;
@@ -175,7 +175,7 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
         ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample rates\n");
-            exit(1);
+            return -1;
         }
         if (codec_config) {
             const int *supported_samplerates = (const int *)codec_config;
@@ -229,6 +229,8 @@ static void add_stream(OutputStream *ost, GFormatContext *oc,
     /* Some formats want stream headers to be separate. */
     if (oc->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
         c->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+
+    return 0;
 }
 
 /**************************************************************/
@@ -242,7 +244,7 @@ static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
     frame->Alloc();
     if (!frame) {
         fprintf(stderr, "Error allocating an audio frame\n");
-        exit(1);
+        return nullptr;
     }
     frame->SetSampleFormat(sample_fmt);
     frame->ChannelLayoutCopy(channel_layout);
@@ -252,14 +254,14 @@ static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
     if (nb_samples) {
         if (frame->GetBuffer() < 0) {
             fprintf(stderr, "Error allocating an audio buffer\n");
-            exit(1);
+            return nullptr;
         }
     }
 
     return frame;
 }
 
-static void open_audio(GFormatContext *oc, const AVCodec *codec,
+static int open_audio(GFormatContext *oc, const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     GCodecContext *c;
@@ -275,7 +277,7 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     av_dict_free(&opt);
     if (ret < 0) {
         //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
-        exit(1);
+        return -1;
     }
 
     /* init signal generator */
@@ -300,7 +302,7 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     ret = ost->st->CodecParametersFromContext(c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
-        exit(1);
+        return -1;
     }
 
     /* create resampler context */
@@ -308,7 +310,7 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     ost->swr_ctx->Alloc();
     if (!ost->swr_ctx) {
         fprintf(stderr, "Could not allocate resampler context\n");
-        exit(1);
+        return -1;
     }
 
     /* set options */
@@ -323,8 +325,10 @@ static void open_audio(GFormatContext *oc, const AVCodec *codec,
     if ((ret = ost->swr_ctx->Init()) < 0) {
    // if ((ret = swr_init(ost->swr_ctx->GetHandle())) < 0) {
         fprintf(stderr, "Failed to initialize the resampling context\n");
-        exit(1);
+        return -1;
     }
+
+    return 0;
 }
 
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
@@ -383,7 +387,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         //ret = av_frame_make_writable(ost->frame->GetHandle());
         ret = ost->frame->MakeWritable();
         if (ret < 0)
-            exit(1);
+            return -1;
 
         /* convert to destination format */
         //ret = swr_convert(ost->swr_ctx->GetHandle(),
@@ -393,7 +397,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
                          (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
-            exit(1);
+            return -1;
         }
         frame = ost->frame->GetHandle();
         AVRational ra = {1, c->GetHandle()->sample_rate};
@@ -424,13 +428,13 @@ static GFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
     ret = frame->GetBuffer(0);
     if (ret < 0) {
         fprintf(stderr, "Could not allocate frame data.\n");
-        exit(1);
+        return nullptr;
     }
 
     return frame;
 }
 
-static void open_video(GFormatContext *oc, const AVCodec *codec,
+static int open_video(GFormatContext *oc, const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     int ret;
@@ -444,14 +448,14 @@ static void open_video(GFormatContext *oc, const AVCodec *codec,
     av_dict_free(&opt);
     if (ret < 0) {
         //fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
-        exit(1);
+        return -1;
     }
 
     /* allocate and init a reusable frame */
     ost->frame = alloc_frame(c->GetHandle()->pix_fmt, c->GetHandle()->width, c->GetHandle()->height);
     if (!ost->frame) {
         fprintf(stderr, "Could not allocate video frame\n");
-        exit(1);
+        return -1;
     }
 
     /* If the output format is not YUV420P, then a temporary YUV420P
@@ -462,7 +466,7 @@ static void open_video(GFormatContext *oc, const AVCodec *codec,
         ost->tmp_frame = alloc_frame(AV_PIX_FMT_YUV420P, c->GetHandle()->width, c->GetHandle()->height);
         if (!ost->tmp_frame) {
             fprintf(stderr, "Could not allocate temporary video frame\n");
-            exit(1);
+            return -1;
         }
     }
 
@@ -470,8 +474,10 @@ static void open_video(GFormatContext *oc, const AVCodec *codec,
     ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
-        exit(1);
+        return -1;
     }
+
+    return 0;
 }
 
 /* Prepare a dummy image. */
@@ -535,7 +541,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
     /* when we pass a frame to the encoder, it may keep a reference to it
      * internally; make sure we do not overwrite it here */
     if (ost->frame->MakeWritable() < 0)
-        exit(1);
+        return nullptr;
 
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
         /* as we only generate a YUV420P picture, we must convert it
@@ -550,7 +556,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
             if (!ost->sws_ctx) {
                 fprintf(stderr,
                         "Could not initialize the conversion context\n");
-                exit(1);
+                return nullptr;
             }
         }
         fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
@@ -586,13 +592,8 @@ static void close_stream(GFormatContext *oc, OutputStream *ost)
     ost->enc->Free();
     ost->frame->Free();
     ost->tmp_frame->Free();
-  //  avcodec_free_context(&ost->enc);
-   // av_frame_free(&ost->frame->GetHandle());
-  //  av_frame_free(&ost->tmp_frame->GetHandle());
     ost->tmp_pkt->Free();
-    //av_packet_free(&ost->tmp_pkt);
-    sws_freeContext(ost->sws_ctx->GetHandle());
- //   swr_free(&ost->swr_ctx);
+    ost->sws_ctx->Free();
 }
  
 /**************************************************************/
