@@ -153,51 +153,16 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
-        if (Muxer->AddAudioCodecContext(*codec, 64000, 44100))
+        AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
+        if (Muxer->AddAudioCodecContext(*codec, 64000, 44100, &CL))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
         c = Muxer->GetLastCodecContext();
 
-        const void *codec_config;
-        //c->SetBitRate(64000);
-        int out_num_configs = 0;
-#if 0
-        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
-        if (ret < 0) {
-            fprintf(stderr, "Failed to get supported sample formats\n");
-            return -1;
-        }
 
-        const int *supported_sampleformats = (const int *)codec_config;
-        for (int i = 0; i < out_num_configs; i++) {
-            printf("supported_sampleformats %d\n", supported_sampleformats[i]);
-        }
-
-        c->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
-#endif
-#if 0
-        ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
-        if (ret < 0) {
-            fprintf(stderr, "Failed to get supported sample rates\n");
-            return -1;
-        }
-        if (codec_config) {
-            const int *supported_samplerates = (const int *)codec_config;
-
-            c->SetSampleRate(supported_samplerates[0]);
-           for (int i = 0; i < out_num_configs; i++) {
-                printf("supported_samplerates %d\n", supported_samplerates[i]);
-                if (supported_samplerates[i] == 44100)
-                    c->SetSampleRate(44100);
-            }
-        } else {
-            c->SetSampleRate(44100);
-        }
-#endif
-        AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        c->ChannelLayoutCopy(&CL);
+        //c->ChannelLayoutCopy(&CL);
 
         ra = { 1, STREAM_FRAME_RATE };
         ost->st->SetTimeBase(ra);

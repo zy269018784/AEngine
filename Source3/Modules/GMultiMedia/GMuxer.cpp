@@ -47,7 +47,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate)
+    int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
         GCodecContext *Obj = new GCodecContext();
@@ -98,6 +98,10 @@ namespace GMultiMedia
             Obj->SetSampleRate(SampleRate);
         }
 
+        /*
+         * Encoder requires channel layout to be set
+         */
+        Obj->ChannelLayoutCopy(Layout);
         return 0;
     }
 
