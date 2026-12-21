@@ -52,7 +52,7 @@ namespace GMultiMedia
         return Streams.Last();
     }
 
-    GCodecContext* GMuxer::GetCodecContext()
+    GCodecContext* GMuxer::GetLastCodecContext()
     {
         return CodecContexts.Last();
     }

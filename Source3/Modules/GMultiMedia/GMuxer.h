@@ -25,7 +25,7 @@ namespace GMultiMedia
         void AddCodecContext(GCodecContext* Obj);
         int AddCodecContext(const AVCodec *Codec);
         GStream* GetLastStream();
-        GCodecContext* GetCodecContext();
+        GCodecContext* GetLastCodecContext();
     private:
         //AVCodec *Handle;
         GVector<GStream *> Streams;
