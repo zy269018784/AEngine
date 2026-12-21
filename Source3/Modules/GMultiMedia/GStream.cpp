@@ -19,12 +19,16 @@ namespace GMultiMedia
     void GStream::NewStream(AVFormatContext *oc)
     {
         if (!Handle)
+        {
             Handle = avformat_new_stream(oc, NULL);
+            SetID(oc->nb_streams - 1);
+        }
     }
 
     void GStream::NewStream(GFormatContext *oc)
     {
         NewStream(oc->GetHandle());
+        SetID(oc->GetNBStreams() - 1);
     }
 
     void GStream::SetID(int id)

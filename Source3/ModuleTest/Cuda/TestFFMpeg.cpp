@@ -151,7 +151,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         fprintf(stderr, "Could not allocate stream\n");
         return -1;
     }
-    ost->st->SetID(oc->GetNBStreams() - 1);
+   // ost->st->SetID(oc->GetNBStreams() - 1);
 
     c->Alloc(*codec);
     if (!c) {
