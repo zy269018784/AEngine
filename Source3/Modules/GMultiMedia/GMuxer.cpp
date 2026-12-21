@@ -49,6 +49,7 @@ namespace GMultiMedia
 
     int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate)
     {
+        int ret = 0;
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
             return -1;
@@ -61,6 +62,23 @@ namespace GMultiMedia
         CodecContexts.Append(Obj);
 
         Obj->SetBitRate(BitRate);
+
+        const void *codec_config;
+        //c->SetBitRate(64000);
+        int out_num_configs = 0;
+        ret = Obj->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
+        if (ret < 0)
+        {
+            fprintf(stderr, "Failed to get supported sample formats\n");
+            return -1;
+        }
+
+        const int *supported_sampleformats = (const int *)codec_config;
+        for (int i = 0; i < out_num_configs; i++) {
+            printf("supported_sampleformats %d\n", supported_sampleformats[i]);
+        }
+
+        Obj->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
 
         return 0;
     }
