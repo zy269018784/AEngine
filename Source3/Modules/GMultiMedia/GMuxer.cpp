@@ -32,8 +32,28 @@ namespace GMultiMedia
         CodecContexts.Append(Obj);
     }
 
+    int GMuxer::AddCodecContext(const AVCodec *Codec)
+    {
+        GCodecContext *Obj = new GCodecContext();
+        if (!Obj)
+            return -1;
+
+        Obj->Alloc(Codec);
+
+        if (!Obj->GetHandle())
+            return -1;
+
+        CodecContexts.Append(Obj);
+        return 0;
+    }
+
     GStream* GMuxer::GetLastStream()
     {
         return Streams.Last();
+    }
+
+    GCodecContext* GMuxer::GetCodecContext()
+    {
+        return CodecContexts.Last();
     }
 }

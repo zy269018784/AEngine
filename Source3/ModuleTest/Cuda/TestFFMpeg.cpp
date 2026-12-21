@@ -125,8 +125,8 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
                        const AVCodec **codec,
                        enum AVCodecID codec_id)
 {
-    GCodecContext *c = new GCodecContext();
-    Muxer->AddCodecContext(c);
+    //GCodecContext *c;// = new GCodecContext();
+    //Muxer->AddCodecContext(c);
     AVRational ra;
     int ret;
 
@@ -137,6 +137,17 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
                 avcodec_get_name(codec_id));
         return -1;
     }
+
+    if (Muxer->AddCodecContext(*codec))
+    {
+        fprintf(stderr, "Could not alloc an encoding context\n");
+        return -1;
+    }
+    GCodecContext *c = Muxer->GetCodecContext();
+   //if (!c->GetHandle()) {
+   //    fprintf(stderr, "Could not alloc an encoding context\n");
+   //    return -1;
+   //}
     ost->tmp_pkt = new GPacket();
     ost->tmp_pkt->Alloc();
     //ost->tmp_pkt = av_packet_alloc();
@@ -162,11 +173,8 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
     //}
    // ost->st->SetID(oc->GetNBStreams() - 1);
 
-    c->Alloc(*codec);
-    if (!c->GetHandle()) {
-        fprintf(stderr, "Could not alloc an encoding context\n");
-        return -1;
-    }
+    //c->Alloc(*codec);
+
     ost->enc = c;
 
     switch ((*codec)->type) {
