@@ -11,4 +11,9 @@ namespace GMultiMedia
     {
 
     }
+
+    void GMuxer::AddStream(GStream* Stream)
+    {
+        Streams.Append(Stream);
+    }
 }

@@ -23,6 +23,7 @@
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GSwsContext.h>
 #include <GMultiMedia/GSwrContext.h>
+#include <GMultiMedia/GMuxer.h>
 
 using namespace GMultiMedia;
 
@@ -63,6 +64,8 @@ typedef struct OutputStream {
     GSwsContext *sws_ctx;
     GSwrContext *swr_ctx;
 } OutputStream;
+
+static GMuxer *Muxer = NULL;
 
 static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 {
@@ -140,7 +143,9 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         fprintf(stderr, "Could not allocate AVPacket\n");
         return -1;
     }
+
     ost->st = new GStream();
+    Muxer->AddStream( ost->st );
     ost->st->NewStream(oc);
     if (!ost->st) {
         fprintf(stderr, "Could not allocate stream\n");
@@ -606,6 +611,7 @@ int TestFFMpeg(int argc, char **argv)
     const AVOutputFormat *fmt;
     const char *filename;
     //AVFormatContext *oc;
+    Muxer = new GMuxer();
     GFormatContext *oc = new GFormatContext();
     const AVCodec *audio_codec, *video_codec;
     int ret;

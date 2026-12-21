@@ -19,6 +19,7 @@ namespace GMultiMedia
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
         //AVCodec *GetHandle() const { return Handle; }
+        void AddStream(GStream* Stream);
     private:
         //AVCodec *Handle;
         GList<GStream *> Streams;
