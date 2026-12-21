@@ -1,7 +1,8 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
-
+#include <GCore/Container/GList.h>
+#include <GMultiMedia/GStream.h>
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -20,6 +21,7 @@ namespace GMultiMedia
         //AVCodec *GetHandle() const { return Handle; }
     private:
         //AVCodec *Handle;
+        GList<GStream *> Streams;
     };
 }
 
