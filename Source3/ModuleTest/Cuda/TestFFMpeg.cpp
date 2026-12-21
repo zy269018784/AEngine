@@ -136,12 +136,6 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         return -1;
     }
     GCodecContext *c = nullptr;
-   //if (Muxer->AddCodecContext(*codec))
-   //{
-   //    fprintf(stderr, "Could not alloc an encoding context\n");
-   //    return -1;
-   //}
-   //c = Muxer->GetLastCodecContext();
 
     ost->tmp_pkt = new GPacket();
     ost->tmp_pkt->Alloc();
@@ -159,7 +153,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
-        if (Muxer->AddCodecContext(*codec))
+        if (Muxer->AddAudioCodecContext(*codec))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -219,31 +213,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
             return -1;
         }
 
-
         c = Muxer->GetLastCodecContext();
-
-#if 0
-
-        c->GetHandle()->codec_id = codec_id;
-
-        c->SetBitRate(400000);
-        /* Resolution must be a multiple of two. */
-        c->SetWidth(352);
-        c->SetHeight(288);
-        c->SetTimeBase(ost->st->GetTimeBase());
-        c->SetGopSize(12);
-        c->SetPixelFormat(STREAM_PIX_FMT);
-        if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
-            /* just for testing, we also add B-frames */
-            c->SetMaxBFrames(2);
-        }
-        if (c->GetHandle()->codec_id == AV_CODEC_ID_MPEG1VIDEO) {
-            /* Needed to avoid using macroblocks in which some coeffs overflow.
-             * This does not happen with normal video, it just happens here as
-             * the motion of the chroma plane does not match the luma plane. */
-            c->SetMaxBDecision(2);
-        }
-#endif
 
         break;
 

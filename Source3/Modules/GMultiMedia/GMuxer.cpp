@@ -47,6 +47,24 @@ namespace GMultiMedia
         return 0;
     }
 
+    int GMuxer::AddAudioCodecContext(const AVCodec *Codec)
+    {
+        GCodecContext *Obj = new GCodecContext();
+        if (!Obj)
+            return -1;
+
+        Obj->Alloc(Codec);
+
+        if (!Obj->GetHandle())
+            return -1;
+
+
+        CodecContexts.Append(Obj);
+
+
+        return 0;
+    }
+
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
            AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
