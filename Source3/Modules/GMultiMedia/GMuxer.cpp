@@ -198,4 +198,19 @@ namespace GMultiMedia
 
         return ret == AVERROR_EOF ? 1 : 0;
     }
+
+    int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
+    {
+        if (!FormatContext)
+        {
+            FormatContext = new GFormatContext();
+            return FormatContext->AllocOutputContext2(oformat, format_name, filename);
+        }
+        return -1;
+    }
+
+    GFormatContext *GMuxer::GetGFormatContext()
+    {
+        return FormatContext;
+    }
 }

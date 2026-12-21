@@ -543,14 +543,17 @@ int TestFFMpeg(int argc, char **argv)
     }
  
     /* allocate the output media context */
-    oc->AllocOutputContext2(NULL, NULL, filename);
-    if (!oc) {
+    Muxer->AllocOutputContext2(NULL, NULL, filename);
+    //oc->AllocOutputContext2(NULL, NULL, filename);
+    if (!Muxer->GetGFormatContext()) {
         printf("Could not deduce output format from file extension: using MPEG.\n");
-        oc->AllocOutputContext2(NULL, "mpeg", filename);
+        Muxer->AllocOutputContext2(NULL, "mpeg", filename);
     }
-    if (!oc)
+    if (!Muxer->GetGFormatContext())
         return 1;
- 
+
+    oc = Muxer->GetGFormatContext();
+
     fmt = oc->GetHandle()->oformat;
  
     /* Add the audio and video streams using the default format codecs

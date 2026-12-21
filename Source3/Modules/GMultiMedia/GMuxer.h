@@ -30,10 +30,13 @@ namespace GMultiMedia
         GStream* GetLastStream();
         GCodecContext* GetLastCodecContext();
         int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt);
+        int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
+        GFormatContext *GetGFormatContext();
     private:
         //AVCodec *Handle;
         GVector<GStream *> Streams;
         GVector<GCodecContext *> CodecContexts;
+        GFormatContext *FormatContext = nullptr;
     };
 }
 
