@@ -157,7 +157,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
     }
     ost->st = Muxer->GetLastStream();
 
-    ost->enc = c;
+
 
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
@@ -228,6 +228,8 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
     default:
         break;
     }
+
+    ost->enc = c;
 
     /* Some formats want stream headers to be separate. */
     if (oc->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
