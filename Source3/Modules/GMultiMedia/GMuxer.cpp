@@ -213,4 +213,14 @@ namespace GMultiMedia
     {
         return FormatContext;
     }
+
+    int GMuxer::WriteHeader(AVDictionary **options)
+    {
+        return FormatContext->WriteHeader(options);
+    }
+
+    int GMuxer::WriteTrailer()
+    {
+        return FormatContext->WriteTrailer();
+    }
 }

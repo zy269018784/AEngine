@@ -516,7 +516,7 @@ int TestFFMpeg(int argc, char **argv)
     const char *filename;
     //AVFormatContext *oc;
     Muxer = new GMuxer();
-    GFormatContext *oc = new GFormatContext();
+    //GFormatContext *oc = new GFormatContext();
     const AVCodec *audio_codec, *video_codec;
     int ret;
     int have_video = 0, have_audio = 0;
@@ -544,7 +544,6 @@ int TestFFMpeg(int argc, char **argv)
  
     /* allocate the output media context */
     Muxer->AllocOutputContext2(NULL, NULL, filename);
-    //oc->AllocOutputContext2(NULL, NULL, filename);
     if (!Muxer->GetGFormatContext()) {
         printf("Could not deduce output format from file extension: using MPEG.\n");
         Muxer->AllocOutputContext2(NULL, "mpeg", filename);
@@ -552,7 +551,7 @@ int TestFFMpeg(int argc, char **argv)
     if (!Muxer->GetGFormatContext())
         return 1;
 
-    oc = Muxer->GetGFormatContext();
+     auto oc = Muxer->GetGFormatContext();
 
     fmt = oc->GetHandle()->oformat;
  
@@ -590,7 +589,8 @@ int TestFFMpeg(int argc, char **argv)
     }
 
     /* Write the stream header, if any. */
-    ret = oc->WriteHeader(&opt);
+   // ret = oc->WriteHeader(&opt);
+    ret = Muxer->WriteHeader(&opt);
     if (ret < 0) {
        // fprintf(stderr, "Error occurred when opening output file: %s\n",
        //         av_err2str(ret));
@@ -607,7 +607,7 @@ int TestFFMpeg(int argc, char **argv)
             encode_audio = !write_audio_frame(oc, &audio_st);
         }
     }
-    oc->WriteTrailer();
+    Muxer->WriteTrailer();
  
     /* Close each codec. */
     if (have_video)
