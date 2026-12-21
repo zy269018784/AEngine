@@ -75,7 +75,7 @@ namespace GMultiMedia
         CodecContexts.Append(Obj);
     }
 
-    int GMuxer::AddCodecContext(const AVCodec *Codec)
+    int GMuxer::AddCodecContext(GCodec *Codec)
     {
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
@@ -92,9 +92,62 @@ namespace GMultiMedia
 
     int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
-        return AddAudioCodecContext(AudioCodec->GetHandle(), BitRate, SampleRate, Layout);
-    }
+        int ret = 0;
+        GCodecContext *Obj = new GCodecContext();
+        if (!Obj)
+            return -1;
 
+        Obj->Alloc(AudioCodec);
+
+        if (!Obj->GetHandle())
+            return -1;
+
+        CodecContexts.Append(Obj);
+
+        Obj->SetBitRate(BitRate);
+
+        const void *codec_config;
+        //c->SetBitRate(64000);
+        int out_num_configs = 0;
+        ret = Obj->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
+        if (ret < 0)
+        {
+            fprintf(stderr, "Failed to get supported sample formats\n");
+            return -1;
+        }
+
+        const int *supported_sampleformats = (const int *)codec_config;
+        for (int i = 0; i < out_num_configs; i++) {
+            printf("supported_sampleformats %d\n", supported_sampleformats[i]);
+        }
+
+        Obj->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
+
+        ret = Obj->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
+        if (ret < 0) {
+            fprintf(stderr, "Failed to get supported sample rates\n");
+            return -1;
+        }
+        if (codec_config) {
+            const int *supported_samplerates = (const int *)codec_config;
+
+            Obj->SetSampleRate(supported_samplerates[0]);
+            for (int i = 0; i < out_num_configs; i++) {
+                printf("supported_samplerates %d\n", supported_samplerates[i]);
+                if (supported_samplerates[i] == SampleRate)
+                    Obj->SetSampleRate(SampleRate);
+            }
+        } else {
+            Obj->SetSampleRate(SampleRate);
+        }
+
+        /*
+         * Encoder requires channel layout to be set
+         */
+        Obj->ChannelLayoutCopy(Layout);
+        return 0;
+    }
+#if 1
     int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
@@ -152,13 +205,46 @@ namespace GMultiMedia
         Obj->ChannelLayoutCopy(Layout);
         return 0;
     }
-
+#endif
     int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
-        return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
-    }
+        GCodecContext *Obj = new GCodecContext();
+        if (!Obj)
+            return -1;
 
+        Obj->Alloc(VideoCodec);
+
+        if (!Obj->GetHandle())
+            return -1;
+
+        Obj->GetHandle()->codec_id = VideoCodecID;
+
+        //Obj->SetBitRate(BitRate);
+        /* Resolution must be a multiple of two. */
+        Obj->SetWidth(Width);
+        Obj->SetHeight(Height);
+        Obj->SetTimeBase(TimeBase);
+        Obj->SetGopSize(GopSize);
+        // 不设置会报错: Invalid video pixel format: -1
+        Obj->SetPixelFormat(PixelFormat);
+
+        if (Obj->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
+            /* just for testing, we also add B-frames */
+            Obj->SetMaxBFrames(MaxBFrames);
+        }
+
+        if (Obj->GetHandle()->codec_id == AV_CODEC_ID_MPEG1VIDEO) {
+            /* Needed to avoid using macroblocks in which some coeffs overflow.
+             * This does not happen with normal video, it just happens here as
+             * the motion of the chroma plane does not match the luma plane. */
+            Obj->SetMaxBDecision(MaxBDecision);
+        }
+
+        CodecContexts.Append(Obj);
+       // return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
+    }
+#if 1
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
            AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
@@ -198,7 +284,7 @@ namespace GMultiMedia
 
         return 0;
     }
-
+#endif
     GStream* GMuxer::GetLastStream()
     {
         return nullptr;

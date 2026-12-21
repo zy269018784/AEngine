@@ -17,6 +17,11 @@ namespace GMultiMedia
 
     }
 
+    void GCodecContext::Alloc(GCodec *codec)
+    {
+        Handle = avcodec_alloc_context3(codec->GetHandle());
+    }
+
     void GCodecContext::Alloc(const AVCodec *codec)
     {
         Handle = avcodec_alloc_context3(codec);

@@ -29,7 +29,7 @@ namespace GMultiMedia
         GCodec *GetVideoCodec();
         GCodec *GetAudioCodec();
         void AddCodecContext(GCodecContext* Obj);
-        int AddCodecContext(const AVCodec *Codec);
+        int AddCodecContext(GCodec *Codec);
 
         int AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);

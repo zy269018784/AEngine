@@ -22,6 +22,7 @@ namespace GMultiMedia
         ~GCodecContext();
         AVCodecContext *GetHandle() const { return Handle; }
 
+        void Alloc(GCodec *codec);
         void Alloc(const AVCodec *codec);
         void Free();
         void SetCodecID( enum AVCodecID codec_id);
