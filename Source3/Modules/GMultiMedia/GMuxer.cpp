@@ -47,7 +47,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::AddAudioCodecContext(const AVCodec *Codec)
+    int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate)
     {
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
@@ -58,9 +58,9 @@ namespace GMultiMedia
         if (!Obj->GetHandle())
             return -1;
 
-
         CodecContexts.Append(Obj);
 
+        Obj->SetBitRate(BitRate);
 
         return 0;
     }

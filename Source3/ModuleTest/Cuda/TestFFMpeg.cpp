@@ -153,7 +153,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
-        if (Muxer->AddAudioCodecContext(*codec))
+        if (Muxer->AddAudioCodecContext(*codec, 64000))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -161,7 +161,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         c = Muxer->GetLastCodecContext();
 
         const void *codec_config;
-        c->SetBitRate(64000);
+        //c->SetBitRate(64000);
        int out_num_configs = 0;
         ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
