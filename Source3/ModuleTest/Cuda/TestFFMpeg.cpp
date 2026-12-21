@@ -79,7 +79,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 }
 
 /* Add an output stream. */
-static int add_stream(OutputStream *ost, GFormatContext *oc,
+static int add_stream(OutputStream *ost, //GFormatContext *oc,
                        const AVCodec **codec,
                        enum AVCodecID codec_id)
 {
@@ -132,9 +132,9 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         break;
     }
     ost->enc = Muxer->GetLastCodecContext();
-
+    
     /* Some formats want stream headers to be separate. */
-    if (oc->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
+    if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
         ost->enc->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     return 0;
@@ -557,12 +557,12 @@ int TestFFMpeg(int argc, char **argv)
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (fmt->video_codec != AV_CODEC_ID_NONE) {
-        add_stream(&video_st, oc, &video_codec, fmt->video_codec);
+        add_stream(&video_st,  &video_codec, fmt->video_codec);
         have_video = 1;
         encode_video = 1;
     }
     if (fmt->audio_codec != AV_CODEC_ID_NONE) {
-        add_stream(&audio_st, oc, &audio_codec, fmt->audio_codec);
+        add_stream(&audio_st,  &audio_codec, fmt->audio_codec);
         have_audio = 1;
         encode_audio = 1;
     }
