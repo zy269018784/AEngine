@@ -15,12 +15,13 @@ namespace GMultiMedia
 
     }
 
-    int GMuxer::AddStream()
+    int GMuxer::AddStream(int TimeBase)
     {
         GStream* Stream = new GStream;
         Stream->NewStream(FormatContext);
         if (!Stream->GetHandle())
             return -1;
+        Stream->SetTimeBase(TimeBase);
         Streams.Append(Stream);
         return 0;
     }
