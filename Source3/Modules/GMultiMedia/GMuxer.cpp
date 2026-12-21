@@ -3,6 +3,8 @@
 #include <GMultiMedia/GPacket.h>
 #include <GMultiMedia/GFormatContext.h>
 
+#include "GCodec.h"
+
 namespace GMultiMedia
 {
     GMuxer::GMuxer(GObject* Parent) : GObject(Parent)
@@ -15,19 +17,6 @@ namespace GMultiMedia
 
     }
 
-    int GMuxer::AddStream(int TimeBase)
-    {
-        GStream* Stream = new GStream;
-        Stream->NewStream(FormatContext);
-        if (!Stream->GetHandle())
-            return -1;
-        /*
-         * 不设置报错: The encoder timebase is not set.
-         */
-        Stream->SetTimeBase(TimeBase);
-        //Streams.Append(Stream);
-        return 0;
-    }
 
     int GMuxer::AddVideoStream(int TimeBase)
     {
@@ -71,9 +60,14 @@ namespace GMultiMedia
         return AudioStream;
     }
 
-    void GMuxer::AddStream(GStream* Stream)
+    GCodec *GMuxer::GetVideoCodec()
     {
-        //Streams.Append(Stream);
+        return VideoCodec;
+    }
+
+    GCodec *GMuxer::GetAudioCodec()
+    {
+        return AudioCodec;
     }
 
     void GMuxer::AddCodecContext(GCodecContext* Obj)
@@ -94,6 +88,11 @@ namespace GMultiMedia
 
         CodecContexts.Append(Obj);
         return 0;
+    }
+
+    int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
+    {
+        return AddAudioCodecContext(AudioCodec->GetHandle(), BitRate, SampleRate, Layout);
     }
 
     int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout)
@@ -152,6 +151,12 @@ namespace GMultiMedia
          */
         Obj->ChannelLayoutCopy(Layout);
         return 0;
+    }
+
+    int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
+                   AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    {
+        return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
     }
 
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
@@ -248,12 +253,26 @@ namespace GMultiMedia
 
     int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
     {
+        int ret = -1;
         if (!FormatContext)
         {
             FormatContext = new GFormatContext();
-            return FormatContext->AllocOutputContext2(oformat, format_name, filename);
+            ret = FormatContext->AllocOutputContext2(oformat, format_name, filename);
+            if (!VideoCodec)
+            {
+                VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
+                VideoCodec = new GCodec();
+                VideoCodec->FindEncoder(VideoCodecID);
+            }
+            if (!AudioCodec)
+            {
+                AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
+                AudioCodec = new GCodec();
+                AudioCodec->FindEncoder(AudioCodecID);
+            }
+            return ret;
         }
-        return -1;
+        return ret;
     }
 
     GFormatContext *GMuxer::GetGFormatContext()

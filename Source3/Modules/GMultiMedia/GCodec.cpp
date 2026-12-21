@@ -16,4 +16,12 @@ namespace GMultiMedia
     {
         Handle = avcodec_find_encoder_by_name(Name.ConstStr());
     }
+
+    int GCodec::FindEncoder(enum AVCodecID id)
+    {
+        Handle = avcodec_find_encoder(id);
+        if (!Handle)
+            return -1;
+        return 0;
+    }
 }

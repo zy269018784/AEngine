@@ -20,16 +20,23 @@ namespace GMultiMedia
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
         //AVCodec *GetHandle() const { return Handle; }
-        void AddStream(GStream* Stream);
-        int AddStream(int TimeBase);
+        //void AddStream(GStream* Stream);
+        //int AddStream(int TimeBase);
         int AddVideoStream(int TimeBase);
         int AddAudioStream(int TimeBase);
         GStream *GetVideoStream();
         GStream *GetAudioStream();
+        GCodec *GetVideoCodec();
+        GCodec *GetAudioCodec();
         void AddCodecContext(GCodecContext* Obj);
         int AddCodecContext(const AVCodec *Codec);
+
+        int AddVideoCodecContext(int BitRate, int Width, int Height,
+                   AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
         int AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
             AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
+
+        int AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout);
         int AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout);
         GStream* GetLastStream();
         GCodecContext* GetLastCodecContext();
@@ -48,6 +55,10 @@ namespace GMultiMedia
         GStream *AudioStream = nullptr;
         GCodecContext *VideoCodecContext = nullptr;
         GFormatContext *AudioFormatContext = nullptr;
+        GCodec* VideoCodec = nullptr;
+        GCodec* AudioCodec = nullptr;
+        enum AVCodecID AudioCodecID;
+        enum AVCodecID VideoCodecID;
     };
 }
 
