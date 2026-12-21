@@ -15,10 +15,10 @@ namespace GMultiMedia
 
     }
 
-    int GMuxer::AddStream(GFormatContext *Obj)
+    int GMuxer::AddStream()
     {
         GStream* Stream = new GStream;
-        Stream->NewStream(Obj);
+        Stream->NewStream(FormatContext);
         if (!Stream->GetHandle())
             return -1;
         Streams.Append(Stream);

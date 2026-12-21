@@ -21,7 +21,7 @@ namespace GMultiMedia
         ~GMuxer();
         //AVCodec *GetHandle() const { return Handle; }
         void AddStream(GStream* Stream);
-        int AddStream(GFormatContext *Obj);
+        int AddStream();
         void AddCodecContext(GCodecContext* Obj);
         int AddCodecContext(const AVCodec *Codec);
         int AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,

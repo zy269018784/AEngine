@@ -101,7 +101,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         return -1;
     }
 
-    if (Muxer->AddStream(oc))
+    if (Muxer->AddStream())
     {
         fprintf(stderr, "Could not allocate stream\n");
         return -1;
@@ -553,7 +553,7 @@ int TestFFMpeg(int argc, char **argv)
 
      auto oc = Muxer->GetGFormatContext();
 
-    fmt = oc->GetHandle()->oformat;
+    fmt = Muxer->GetGFormatContext()->GetHandle()->oformat;
  
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
