@@ -21,6 +21,9 @@ namespace GMultiMedia
         Stream->NewStream(FormatContext);
         if (!Stream->GetHandle())
             return -1;
+        /*
+         * 不设置报错: The encoder timebase is not set.
+         */
         Stream->SetTimeBase(TimeBase);
         Streams.Append(Stream);
         return 0;
