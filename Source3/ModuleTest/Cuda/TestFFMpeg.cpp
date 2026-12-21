@@ -57,7 +57,7 @@ typedef struct OutputStream {
     GFrame *frame;
     GFrame *tmp_frame;
 
-    GPacket *tmp_pkt;
+    GPacket *pkt;
 
     float t, tincr, tincr2;
 
@@ -77,49 +77,6 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
     //       av_ts2str(pkt->duration), av_ts2timestr(pkt->duration, time_base),
     //       pkt->stream_index);
 }
-#if 0
-static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
-                       GStream *st, AVFrame *frame, GPacket *pkt)
-{
-    int ret;
-
-    // send the frame to the encoder
-    ret = c->SendFrame(frame);
-    if (ret < 0) {
-        return -1;
-      // fprintf(stderr, "Error sending a frame to the encoder: %s\n",
-      //         av_err2str(ret));
-    }
-
-    while (ret >= 0) {
-        ret = c->ReceivePacket(pkt);
-        if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
-            break;
-        else if (ret < 0) {
-            return -1;
-        }
-
-        /* rescale output packet timestamp values from codec to stream timebase */
-        pkt->RescaleTs(c->GetTimeBase(), st->GetTimeBase());
-        pkt->SetStreamIndex(st->GetIndex());
-
-        /* Write the compressed frame to the media file. */
-        log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
-
-        ret = fmt_ctx->InterleavedWriteFrame(pkt);
-       // ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
-        /* pkt is now blank (av_interleaved_write_frame() takes ownership of
-         * its contents and resets pkt), so that no unreferencing is necessary.
-         * This would be different if one used av_write_frame(). */
-        if (ret < 0) {
-           // fprintf(stderr, "Error while writing output packet: %s\n", av_err2str(ret));
-            return -1;
-        }
-    }
-
-    return ret == AVERROR_EOF ? 1 : 0;
-}
-#endif
 
 /* Add an output stream. */
 static int add_stream(OutputStream *ost, GFormatContext *oc,
@@ -137,9 +94,9 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         return -1;
     }
 
-    ost->tmp_pkt = new GPacket();
-    ost->tmp_pkt->Alloc();
-    if (!ost->tmp_pkt) {
+    ost->pkt = new GPacket();
+    ost->pkt->Alloc();
+    if (!ost->pkt) {
         fprintf(stderr, "Could not allocate AVPacket\n");
         return -1;
     }
@@ -355,7 +312,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return Muxer->WriteFrame(oc, c, ost->st, frame, ost->tmp_pkt);
+    return Muxer->WriteFrame(oc, c, ost->st, frame, ost->pkt);
 }
 
 /**************************************************************/
@@ -536,7 +493,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
-    return Muxer->WriteFrame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt);
+    return Muxer->WriteFrame(oc, ost->enc, ost->st, get_video_frame(ost), ost->pkt);
 }
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
@@ -544,7 +501,7 @@ static void close_stream(GFormatContext *oc, OutputStream *ost)
     ost->enc->Free();
     ost->frame->Free();
     ost->tmp_frame->Free();
-    ost->tmp_pkt->Free();
+    ost->pkt->Free();
     ost->sws_ctx->Free();
 }
  
