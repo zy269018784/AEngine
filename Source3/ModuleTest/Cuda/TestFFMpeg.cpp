@@ -150,7 +150,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         return -1;
     }
     ost->st = Muxer->GetLastStream();
-
+    ost->st->SetTimeBase(STREAM_FRAME_RATE);
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
@@ -164,14 +164,14 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
         //c->ChannelLayoutCopy(&CL);
 
-        ra = { 1, STREAM_FRAME_RATE };
-        ost->st->SetTimeBase(ra);
+       // ra = { 1, STREAM_FRAME_RATE };
+       // ost->st->SetTimeBase(STREAM_FRAME_RATE);
         break;
     }
 
     case AVMEDIA_TYPE_VIDEO:
 
-        ost->st->SetTimeBase(STREAM_FRAME_RATE);
+       // ost->st->SetTimeBase(STREAM_FRAME_RATE);
 
         //if (Muxer->AddCodecContext(*codec))
         if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288,

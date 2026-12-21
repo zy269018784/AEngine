@@ -119,12 +119,13 @@ namespace GMultiMedia
 
         Obj->GetHandle()->codec_id = codec_id;
 
-        Obj->SetBitRate(BitRate);
+        //Obj->SetBitRate(BitRate);
         /* Resolution must be a multiple of two. */
         Obj->SetWidth(Width);
         Obj->SetHeight(Height);
         Obj->SetTimeBase(TimeBase);
         Obj->SetGopSize(GopSize);
+        // 不设置会报错: Invalid video pixel format: -1
         Obj->SetPixelFormat(PixelFormat);
 
         if (Obj->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
