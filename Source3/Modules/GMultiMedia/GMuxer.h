@@ -29,6 +29,7 @@ namespace GMultiMedia
         int AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout);
         GStream* GetLastStream();
         GCodecContext* GetLastCodecContext();
+        int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt);
     private:
         //AVCodec *Handle;
         GVector<GStream *> Streams;

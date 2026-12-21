@@ -1,5 +1,8 @@
 #include <GMultiMedia/GMuxer.h>
 
+#include <GMultiMedia/GPacket.h>
+#include <GMultiMedia/GFormatContext.h>
+
 namespace GMultiMedia
 {
     GMuxer::GMuxer(GObject* Parent) : GObject(Parent)
@@ -153,5 +156,46 @@ namespace GMultiMedia
     GCodecContext* GMuxer::GetLastCodecContext()
     {
         return CodecContexts.Last();
+    }
+
+    int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
+    {
+        int ret;
+
+        // send the frame to the encoder
+        ret = c->SendFrame(frame);
+        if (ret < 0) {
+            return -1;
+            // fprintf(stderr, "Error sending a frame to the encoder: %s\n",
+            //         av_err2str(ret));
+        }
+
+        while (ret >= 0) {
+            ret = c->ReceivePacket(pkt);
+            if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
+                break;
+            else if (ret < 0) {
+                return -1;
+            }
+
+            /* rescale output packet timestamp values from codec to stream timebase */
+            pkt->RescaleTs(c->GetTimeBase(), st->GetTimeBase());
+            pkt->SetStreamIndex(st->GetIndex());
+
+            /* Write the compressed frame to the media file. */
+            //log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
+
+            ret = fmt_ctx->InterleavedWriteFrame(pkt);
+            // ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
+            /* pkt is now blank (av_interleaved_write_frame() takes ownership of
+             * its contents and resets pkt), so that no unreferencing is necessary.
+             * This would be different if one used av_write_frame(). */
+            if (ret < 0) {
+                // fprintf(stderr, "Error while writing output packet: %s\n", av_err2str(ret));
+                return -1;
+            }
+        }
+
+        return ret == AVERROR_EOF ? 1 : 0;
     }
 }

@@ -135,7 +135,6 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
                 avcodec_get_name(codec_id));
         return -1;
     }
-    GCodecContext *c = nullptr;
 
     ost->tmp_pkt = new GPacket();
     ost->tmp_pkt->Alloc();
@@ -159,41 +158,26 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-        c = Muxer->GetLastCodecContext();
-
-
-        //c->ChannelLayoutCopy(&CL);
-
-       // ra = { 1, STREAM_FRAME_RATE };
-       // ost->st->SetTimeBase(STREAM_FRAME_RATE);
         break;
     }
 
     case AVMEDIA_TYPE_VIDEO:
-
-       // ost->st->SetTimeBase(STREAM_FRAME_RATE);
-
-        //if (Muxer->AddCodecContext(*codec))
         if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288,
             ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-
-        c = Muxer->GetLastCodecContext();
-
         break;
 
     default:
         break;
     }
-
-    ost->enc = c;
+    ost->enc = Muxer->GetLastCodecContext();
 
     /* Some formats want stream headers to be separate. */
     if (oc->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
-        c->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        ost->enc->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     return 0;
 }
@@ -370,7 +354,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return write_frame(oc, c, ost->st, frame, ost->tmp_pkt);
+    return Muxer->WriteFrame(oc, c, ost->st, frame, ost->tmp_pkt);
 }
 
 /**************************************************************/
