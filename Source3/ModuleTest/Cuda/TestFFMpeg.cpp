@@ -117,7 +117,8 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
         }
         ost->st = Muxer->GetAudioStream();
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        if (Muxer->AddAudioCodecContext(*codec, 64000, 44100, &CL))
+        //if (Muxer->AddAudioCodecContext(*codec, 64000, 44100, &CL))
+        if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -132,8 +133,8 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
             return -1;
         }
         ost->st = Muxer->GetVideoStream();
-        if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288,
-            ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
+       // if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288, ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
+        if (Muxer->AddVideoCodecContext(400000, 352, 288, ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;

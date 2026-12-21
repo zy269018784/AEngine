@@ -209,11 +209,13 @@ namespace GMultiMedia
     int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
+       // return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
+
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
             return -1;
 
-        Obj->Alloc(VideoCodec);
+        Obj->Alloc(VideoCodec->GetHandle());
 
         if (!Obj->GetHandle())
             return -1;
@@ -242,7 +244,8 @@ namespace GMultiMedia
         }
 
         CodecContexts.Append(Obj);
-       // return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
+
+        return 0;
     }
 #if 1
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
