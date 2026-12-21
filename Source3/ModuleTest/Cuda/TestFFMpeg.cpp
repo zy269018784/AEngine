@@ -101,15 +101,21 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
         return -1;
     }
 
-    if (Muxer->AddStream(STREAM_FRAME_RATE))
-    {
-        fprintf(stderr, "Could not allocate stream\n");
-        return -1;
-    }
-    ost->st = Muxer->GetLastStream();
+    //if (Muxer->AddStream(STREAM_FRAME_RATE))
+    //{
+    //    fprintf(stderr, "Could not allocate stream\n");
+    //    return -1;
+    //}
+    //ost->st = Muxer->GetLastStream();
 
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
+        if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
+        {
+            fprintf(stderr, "Could not allocate stream\n");
+            return -1;
+        }
+        ost->st = Muxer->GetAudioStream();
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         if (Muxer->AddAudioCodecContext(*codec, 64000, 44100, &CL))
         {
@@ -120,6 +126,12 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
     }
 
     case AVMEDIA_TYPE_VIDEO:
+        if (Muxer->AddVideoStream(STREAM_FRAME_RATE))
+        {
+            fprintf(stderr, "Could not allocate stream\n");
+            return -1;
+        }
+        ost->st = Muxer->GetVideoStream();
         if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288,
             ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
@@ -132,7 +144,7 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
         break;
     }
     ost->enc = Muxer->GetLastCodecContext();
-    
+
     /* Some formats want stream headers to be separate. */
     if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
         ost->enc->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;

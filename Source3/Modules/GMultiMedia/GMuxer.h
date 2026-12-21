@@ -22,6 +22,10 @@ namespace GMultiMedia
         //AVCodec *GetHandle() const { return Handle; }
         void AddStream(GStream* Stream);
         int AddStream(int TimeBase);
+        int AddVideoStream(int TimeBase);
+        int AddAudioStream(int TimeBase);
+        GStream *GetVideoStream();
+        GStream *GetAudioStream();
         void AddCodecContext(GCodecContext* Obj);
         int AddCodecContext(const AVCodec *Codec);
         int AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
@@ -39,6 +43,11 @@ namespace GMultiMedia
         GVector<GStream *> Streams;
         GVector<GCodecContext *> CodecContexts;
         GFormatContext *FormatContext = nullptr;
+
+        GStream *VideoStream = nullptr;
+        GStream *AudioStream = nullptr;
+        GCodecContext *VideoCodecContext = nullptr;
+        GFormatContext *AudioFormatContext = nullptr;
     };
 }
 

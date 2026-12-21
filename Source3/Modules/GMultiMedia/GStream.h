@@ -22,6 +22,7 @@ namespace GMultiMedia
         AVStream *GetHandle() const { return Handle; }
         void NewStream(AVFormatContext *oc);
         void NewStream(GFormatContext *oc);
+
         void SetID(int id);
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);

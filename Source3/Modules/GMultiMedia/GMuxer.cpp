@@ -29,6 +29,48 @@ namespace GMultiMedia
         return 0;
     }
 
+    int GMuxer::AddVideoStream(int TimeBase)
+    {
+        GStream** Stream = &VideoStream;
+        if (!Stream[0])
+        {
+            Stream[0] = new GStream;
+            Stream[0]->NewStream(FormatContext);
+
+            if (!Stream[0]->GetHandle())
+                return -1;
+
+            Stream[0]->SetTimeBase(TimeBase);
+        }
+        return 0;
+    }
+
+    int GMuxer::AddAudioStream(int TimeBase)
+    {
+        GStream** Stream = &AudioStream;
+        if (!Stream[0])
+        {
+            Stream[0] = new GStream;
+            Stream[0]->NewStream(FormatContext);
+
+            if (!Stream[0]->GetHandle())
+                return -1;
+
+            Stream[0]->SetTimeBase(TimeBase);
+        }
+        return 0;
+    }
+
+    GStream *GMuxer::GetVideoStream()
+    {
+        return VideoStream;
+    }
+
+    GStream *GMuxer::GetAudioStream()
+    {
+        return AudioStream;
+    }
+
     void GMuxer::AddStream(GStream* Stream)
     {
         Streams.Append(Stream);
