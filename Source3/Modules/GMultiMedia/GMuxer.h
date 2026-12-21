@@ -28,8 +28,10 @@ namespace GMultiMedia
         GStream *GetAudioStream();
         GCodec *GetVideoCodec();
         GCodec *GetAudioCodec();
-        void AddCodecContext(GCodecContext* Obj);
-        int AddCodecContext(GCodec *Codec);
+        GCodecContext *GetVideoCodecContext();
+        GCodecContext *GetAudioCodecContext();
+       // void AddCodecContext(GCodecContext* Obj);
+      //  int AddCodecContext(GCodec *Codec);
 
         int AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
@@ -38,8 +40,8 @@ namespace GMultiMedia
 
         int AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout);
         int AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout);
-        GStream* GetLastStream();
-        GCodecContext* GetLastCodecContext();
+
+
         int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt);
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetGFormatContext();
@@ -48,13 +50,13 @@ namespace GMultiMedia
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
-        GVector<GCodecContext *> CodecContexts;
+        //GVector<GCodecContext *> CodecContexts;
         GFormatContext *FormatContext = nullptr;
 
         GStream *VideoStream = nullptr;
         GStream *AudioStream = nullptr;
         GCodecContext *VideoCodecContext = nullptr;
-        GFormatContext *AudioFormatContext = nullptr;
+        GCodecContext *AudioCodecContext = nullptr;
         GCodec* VideoCodec = nullptr;
         GCodec* AudioCodec = nullptr;
         enum AVCodecID AudioCodecID;

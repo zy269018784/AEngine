@@ -70,25 +70,16 @@ namespace GMultiMedia
         return AudioCodec;
     }
 
-    void GMuxer::AddCodecContext(GCodecContext* Obj)
+    GCodecContext *GMuxer::GetVideoCodecContext()
     {
-        CodecContexts.Append(Obj);
+        return VideoCodecContext;
     }
 
-    int GMuxer::AddCodecContext(GCodec *Codec)
+    GCodecContext *GMuxer::GetAudioCodecContext()
     {
-        GCodecContext *Obj = new GCodecContext();
-        if (!Obj)
-            return -1;
-
-        Obj->Alloc(Codec);
-
-        if (!Obj->GetHandle())
-            return -1;
-
-        CodecContexts.Append(Obj);
-        return 0;
+        return AudioCodecContext;
     }
+
 
     int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
@@ -97,12 +88,12 @@ namespace GMultiMedia
         if (!Obj)
             return -1;
 
+        AudioCodecContext = Obj;
+
         Obj->Alloc(AudioCodec);
 
         if (!Obj->GetHandle())
             return -1;
-
-        CodecContexts.Append(Obj);
 
         Obj->SetBitRate(BitRate);
 
@@ -154,13 +145,12 @@ namespace GMultiMedia
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
             return -1;
+        AudioCodecContext = Obj;
 
         Obj->Alloc(Codec);
 
         if (!Obj->GetHandle())
             return -1;
-
-        CodecContexts.Append(Obj);
 
         Obj->SetBitRate(BitRate);
 
@@ -215,6 +205,8 @@ namespace GMultiMedia
         if (!Obj)
             return -1;
 
+        VideoCodecContext = Obj;
+
         Obj->Alloc(VideoCodec->GetHandle());
 
         if (!Obj->GetHandle())
@@ -243,7 +235,7 @@ namespace GMultiMedia
             Obj->SetMaxBDecision(MaxBDecision);
         }
 
-        CodecContexts.Append(Obj);
+        //CodecContexts.Append(Obj);
 
         return 0;
     }
@@ -254,6 +246,8 @@ namespace GMultiMedia
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
             return -1;
+
+        VideoCodecContext = Obj;
 
         Obj->Alloc(Codec);
 
@@ -283,21 +277,15 @@ namespace GMultiMedia
             Obj->SetMaxBDecision(MaxBDecision);
         }
 
-        CodecContexts.Append(Obj);
-
         return 0;
     }
 #endif
-    GStream* GMuxer::GetLastStream()
-    {
-        return nullptr;
-        //return Streams.Last();
-    }
+   // GStream* GMuxer::GetLastStream()
+   // {
+   //     return nullptr;
+   //     //return Streams.Last();
+   // }
 
-    GCodecContext* GMuxer::GetLastCodecContext()
-    {
-        return CodecContexts.Last();
-    }
 
     int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
     {

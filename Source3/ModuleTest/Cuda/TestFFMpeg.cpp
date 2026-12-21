@@ -79,7 +79,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 }
 
 /* Add an output stream. */
-static int add_stream(OutputStream *ost, //GFormatContext *oc,
+static int add_stream(OutputStream *ost,
                        const AVCodec **codec,
                        enum AVCodecID codec_id)
 {
@@ -101,13 +101,6 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
         return -1;
     }
 
-    //if (Muxer->AddStream(STREAM_FRAME_RATE))
-    //{
-    //    fprintf(stderr, "Could not allocate stream\n");
-    //    return -1;
-    //}
-    //ost->st = Muxer->GetLastStream();
-
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
@@ -123,6 +116,7 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
+            ost->enc = Muxer->GetAudioCodecContext();
         break;
     }
 
@@ -139,12 +133,14 @@ static int add_stream(OutputStream *ost, //GFormatContext *oc,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
+        ost->enc = Muxer->GetVideoCodecContext();
+
         break;
 
     default:
         break;
     }
-    ost->enc = Muxer->GetLastCodecContext();
+   // ost->enc = Muxer->GetLastCodecContext();
 
     /* Some formats want stream headers to be separate. */
     if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
