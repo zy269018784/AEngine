@@ -126,6 +126,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
                        enum AVCodecID codec_id)
 {
     GCodecContext *c = new GCodecContext();
+    Muxer->AddCodecContext(c);
     AVRational ra;
     int ret;
 
@@ -154,7 +155,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
    // ost->st->SetID(oc->GetNBStreams() - 1);
 
     c->Alloc(*codec);
-    if (!c) {
+    if (!c->GetHandle()) {
         fprintf(stderr, "Could not alloc an encoding context\n");
         return -1;
     }
@@ -294,7 +295,7 @@ static int open_audio(GFormatContext *oc, const AVCodec *codec,
     if (c->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
         nb_samples = 10000;
     else
-        nb_samples = c->GetHandle()->frame_size;
+        nb_samples = c->GetFrameSize();
 
     ost->frame     = alloc_audio_frame(c->GetHandle()->sample_fmt, &c->GetHandle()->ch_layout,
                                        c->GetHandle()->sample_rate, nb_samples);

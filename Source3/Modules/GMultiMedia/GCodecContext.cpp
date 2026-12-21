@@ -140,4 +140,9 @@ namespace GMultiMedia
     {
         return Handle->ch_layout;
     }
+
+    int GCodecContext::GetFrameSize()
+    {
+        return Handle->frame_size;
+    }
 }

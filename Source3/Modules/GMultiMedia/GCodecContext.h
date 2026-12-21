@@ -55,6 +55,8 @@ namespace GMultiMedia
                                  int *out_num_configs);
         int ChannelLayoutCopy(const AVChannelLayout *src);
         AVChannelLayout GetChannelLayout();
+
+        int GetFrameSize();
     private:
         AVCodecContext *Handle;
     };

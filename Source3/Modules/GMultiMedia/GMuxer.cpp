@@ -16,4 +16,9 @@ namespace GMultiMedia
     {
         Streams.Append(Stream);
     }
+
+    void GMuxer::AddCodecContext(GCodecContext* Obj)
+    {
+        CodecContexts.Append(Obj);
+    }
 }
