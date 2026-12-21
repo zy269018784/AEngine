@@ -21,7 +21,9 @@ namespace GMultiMedia
         ~GMuxer();
         //AVCodec *GetHandle() const { return Handle; }
         void AddStream(GStream* Stream);
+        int AddStream(GFormatContext *Obj);
         void AddCodecContext(GCodecContext* Obj);
+        GStream* GetLastStream();
     private:
         //AVCodec *Handle;
         GVector<GStream *> Streams;

@@ -145,13 +145,21 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         return -1;
     }
 
-    ost->st = new GStream();
+
     Muxer->AddStream( ost->st );
-    ost->st->NewStream(oc);
-    if (!ost->st) {
+    if (Muxer->AddStream(oc))
+    {
         fprintf(stderr, "Could not allocate stream\n");
         return -1;
     }
+    ost->st = Muxer->GetLastStream();
+
+    //ost->st = new GStream();
+    //ost->st->NewStream(oc);
+    //if (!ost->st) {
+    //    fprintf(stderr, "Could not allocate stream\n");
+    //    return -1;
+    //}
    // ost->st->SetID(oc->GetNBStreams() - 1);
 
     c->Alloc(*codec);
