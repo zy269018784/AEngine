@@ -47,6 +47,12 @@ namespace GMultiMedia
         return 0;
     }
 
+    int GMuxer::AddVideoCodecContext(const AVCodec *Codec, int BitRate, int Width, int Height,
+           AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    {
+        return 0;
+    }
+
     GStream* GMuxer::GetLastStream()
     {
         return Streams.Last();

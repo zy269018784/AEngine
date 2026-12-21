@@ -135,13 +135,13 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
                 avcodec_get_name(codec_id));
         return -1;
     }
-
-    if (Muxer->AddCodecContext(*codec))
-    {
-        fprintf(stderr, "Could not alloc an encoding context\n");
-        return -1;
-    }
-    GCodecContext *c = Muxer->GetLastCodecContext();
+    GCodecContext *c = nullptr;
+   //if (Muxer->AddCodecContext(*codec))
+   //{
+   //    fprintf(stderr, "Could not alloc an encoding context\n");
+   //    return -1;
+   //}
+   //c = Muxer->GetLastCodecContext();
 
     ost->tmp_pkt = new GPacket();
     ost->tmp_pkt->Alloc();
@@ -157,10 +157,15 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
     }
     ost->st = Muxer->GetLastStream();
 
-
-
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
+        if (Muxer->AddCodecContext(*codec))
+        {
+            fprintf(stderr, "Could not alloc an encoding context\n");
+            return -1;
+        }
+        c = Muxer->GetLastCodecContext();
+
         const void *codec_config;
         c->SetBitRate(64000);
        int out_num_configs = 0;
@@ -203,6 +208,13 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
     }
 
     case AVMEDIA_TYPE_VIDEO:
+        if (Muxer->AddCodecContext(*codec))
+        {
+            fprintf(stderr, "Could not alloc an encoding context\n");
+            return -1;
+        }
+        c = Muxer->GetLastCodecContext();
+
         ost->st->SetTimeBase(STREAM_FRAME_RATE);
         c->GetHandle()->codec_id = codec_id;
 
