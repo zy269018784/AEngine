@@ -47,7 +47,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate)
+    int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate)
     {
         int ret = 0;
         GCodecContext *Obj = new GCodecContext();
@@ -79,6 +79,24 @@ namespace GMultiMedia
         }
 
         Obj->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
+
+        ret = Obj->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
+        if (ret < 0) {
+            fprintf(stderr, "Failed to get supported sample rates\n");
+            return -1;
+        }
+        if (codec_config) {
+            const int *supported_samplerates = (const int *)codec_config;
+
+            Obj->SetSampleRate(supported_samplerates[0]);
+            for (int i = 0; i < out_num_configs; i++) {
+                printf("supported_samplerates %d\n", supported_samplerates[i]);
+                if (supported_samplerates[i] == SampleRate)
+                    Obj->SetSampleRate(SampleRate);
+            }
+        } else {
+            Obj->SetSampleRate(SampleRate);
+        }
 
         return 0;
     }

@@ -153,7 +153,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
-        if (Muxer->AddAudioCodecContext(*codec, 64000))
+        if (Muxer->AddAudioCodecContext(*codec, 64000, 44100))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -177,6 +177,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
 
         c->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
 #endif
+#if 0
         ret = c->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample rates\n");
@@ -194,7 +195,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         } else {
             c->SetSampleRate(44100);
         }
-
+#endif
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         c->ChannelLayoutCopy(&CL);
 
