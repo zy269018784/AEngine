@@ -29,8 +29,10 @@ namespace GMultiMedia
         int CodecParametersFromContext(const GCodecContext *codec);
         int GetIndex();
         AVRational GetTimeBase();
+        int GetTimeBase2();
     private:
         AVStream *Handle = nullptr;
+        int TimeBase = 0;
     };
 }
 

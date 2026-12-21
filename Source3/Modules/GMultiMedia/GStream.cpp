@@ -66,4 +66,9 @@ namespace GMultiMedia
     {
         return Handle->time_base;
     }
+
+    int GStream::GetTimeBase2()
+    {
+        return TimeBase;
+    }
 }

@@ -107,8 +107,7 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
         return -1;
     }
     ost->st = Muxer->GetLastStream();
-    // 不设置会报错: The encoder timebase is not set.
-    //ost->st->SetTimeBase(STREAM_FRAME_RATE);
+
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
