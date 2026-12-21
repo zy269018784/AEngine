@@ -25,7 +25,7 @@ namespace GMultiMedia
          * 不设置报错: The encoder timebase is not set.
          */
         Stream->SetTimeBase(TimeBase);
-        Streams.Append(Stream);
+        //Streams.Append(Stream);
         return 0;
     }
 
@@ -73,7 +73,7 @@ namespace GMultiMedia
 
     void GMuxer::AddStream(GStream* Stream)
     {
-        Streams.Append(Stream);
+        //Streams.Append(Stream);
     }
 
     void GMuxer::AddCodecContext(GCodecContext* Obj)
@@ -196,7 +196,8 @@ namespace GMultiMedia
 
     GStream* GMuxer::GetLastStream()
     {
-        return Streams.Last();
+        return nullptr;
+        //return Streams.Last();
     }
 
     GCodecContext* GMuxer::GetLastCodecContext()

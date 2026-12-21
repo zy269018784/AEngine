@@ -40,7 +40,7 @@ namespace GMultiMedia
         int WriteTrailer();
     private:
         //AVCodec *Handle;
-        GVector<GStream *> Streams;
+        //GVector<GStream *> Streams;
         GVector<GCodecContext *> CodecContexts;
         GFormatContext *FormatContext = nullptr;
 

@@ -180,7 +180,7 @@ static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
     return frame;
 }
 
-static int open_audio(GFormatContext *oc, const AVCodec *codec,
+static int open_audio(const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     GCodecContext *c;
@@ -353,7 +353,7 @@ static GFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
     return frame;
 }
 
-static int open_video(GFormatContext *oc, const AVCodec *codec,
+static int open_video(const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
     int ret;
@@ -582,10 +582,10 @@ int TestFFMpeg(int argc, char **argv)
     /* Now that all the parameters are set, we can open the audio and
      * video codecs and allocate the necessary encode buffers. */
     if (have_video)
-        open_video(oc, video_codec, &video_st, opt);
+        open_video(video_codec, &video_st, opt);
  
     if (have_audio)
-        open_audio(oc, audio_codec, &audio_st, opt);
+        open_audio(audio_codec, &audio_st, opt);
  
     av_dump_format(oc->GetHandle(), 0, filename, 1);
  
