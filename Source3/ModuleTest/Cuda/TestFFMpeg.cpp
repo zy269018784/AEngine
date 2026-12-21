@@ -208,14 +208,22 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
     }
 
     case AVMEDIA_TYPE_VIDEO:
-        if (Muxer->AddCodecContext(*codec))
+
+        ost->st->SetTimeBase(STREAM_FRAME_RATE);
+
+        //if (Muxer->AddCodecContext(*codec))
+        if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288,
+            ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
+
+
         c = Muxer->GetLastCodecContext();
 
-        ost->st->SetTimeBase(STREAM_FRAME_RATE);
+#if 0
+
         c->GetHandle()->codec_id = codec_id;
 
         c->SetBitRate(400000);
@@ -235,6 +243,8 @@ static int add_stream(OutputStream *ost, GFormatContext *oc,
              * the motion of the chroma plane does not match the luma plane. */
             c->SetMaxBDecision(2);
         }
+#endif
+
         break;
 
     default:

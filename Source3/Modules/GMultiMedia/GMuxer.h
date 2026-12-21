@@ -24,7 +24,7 @@ namespace GMultiMedia
         int AddStream(GFormatContext *Obj);
         void AddCodecContext(GCodecContext* Obj);
         int AddCodecContext(const AVCodec *Codec);
-        int AddVideoCodecContext(const AVCodec *Codec, int BitRate, int Width, int Height,
+        int AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
             AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
         GStream* GetLastStream();
         GCodecContext* GetLastCodecContext();
