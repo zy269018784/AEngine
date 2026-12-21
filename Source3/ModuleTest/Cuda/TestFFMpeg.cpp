@@ -100,7 +100,7 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
         }
 
         /* rescale output packet timestamp values from codec to stream timebase */
-        pkt->RescaleTs(c->GetHandle()->time_base, st->GetHandle()->time_base);
+        pkt->RescaleTs(c->GetTimeBase(), st->GetTimeBase());
         pkt->SetStreamIndex(st->GetIndex());
 
         /* Write the compressed frame to the media file. */
