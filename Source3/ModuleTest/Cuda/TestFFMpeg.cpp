@@ -77,7 +77,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
     //       av_ts2str(pkt->duration), av_ts2timestr(pkt->duration, time_base),
     //       pkt->stream_index);
 }
-
+#if 0
 static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
                        GStream *st, AVFrame *frame, GPacket *pkt)
 {
@@ -119,6 +119,7 @@ static int write_frame(GFormatContext *fmt_ctx, GCodecContext *c,
 
     return ret == AVERROR_EOF ? 1 : 0;
 }
+#endif
 
 /* Add an output stream. */
 static int add_stream(OutputStream *ost, GFormatContext *oc,
@@ -535,7 +536,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
-    return write_frame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt);
+    return Muxer->WriteFrame(oc, ost->enc, ost->st, get_video_frame(ost), ost->tmp_pkt);
 }
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
