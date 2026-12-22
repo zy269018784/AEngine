@@ -53,7 +53,7 @@ typedef struct OutputStream {
     int64_t next_pts;
     int samples_count;
  
-    GFrame *frame;
+    //GFrame *frame;
     GFrame *tmp_frame;
 
     GPacket *pkt;
@@ -181,7 +181,7 @@ static int open_audio(const AVCodec *codec,
 
     Muxer->AllocAudioFrame(nb_samples);
     Muxer->AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
-    ost->frame  = Muxer->GetAudioFrame();
+    //ost->frame  = Muxer->GetAudioFrame();
     ost->tmp_frame = Muxer->GetAudioTmpFrame();
 
     /* copy the stream parameters to the muxer */
@@ -272,7 +272,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
          * make sure we do not overwrite it here
          */
         //ret = av_frame_make_writable(ost->frame->GetHandle());
-        ret = ost->frame->MakeWritable();
+        ret = Muxer->GetAudioFrame()->MakeWritable();
         if (ret < 0)
             return -1;
 
@@ -280,13 +280,13 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         //ret = swr_convert(ost->swr_ctx->GetHandle(),
         //                  ost->frame->GetHandle()->data, dst_nb_samples,
         //                  (const uint8_t **)frame->data, frame->nb_samples);
-        ret = ost->swr_ctx->SwrConvert(ost->frame->GetHandle()->data, dst_nb_samples,
+        ret = ost->swr_ctx->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
                          (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
             return -1;
         }
-        frame = ost->frame->GetHandle();
+        frame = Muxer->GetAudioFrame()->GetHandle();
         AVRational ra = {1, c->GetHandle()->sample_rate};
         frame->pts = av_rescale_q(ost->samples_count, ra, c->GetHandle()->time_base);
         ost->samples_count += dst_nb_samples;
@@ -311,9 +311,9 @@ static int open_video(OutputStream *ost, AVDictionary *opt_arg)
     }
 
     Muxer->AllocVideoFrame();
-    ost->frame = Muxer->GetVideoFrame();
+    //ost->frame = Muxer->GetVideoFrame();
     /* allocate and init a reusable frame */
-    if (!ost->frame) {
+    if (!Muxer->GetVideoFrame()) {
         fprintf(stderr, "Could not allocate video frame\n");
         return -1;
     }
@@ -447,7 +447,7 @@ static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
-    ost->frame->Free();
+   // ost->frame->Free();
     ost->tmp_frame->Free();
     ost->pkt->Free();
     ost->sws_ctx->Free();
@@ -562,11 +562,13 @@ int TestFFMpeg(int argc, char **argv)
     if (have_video)
     {
         Muxer->GetVideoCodecContext()->Free();
+        Muxer->GetVideoFrame()->Free();
         close_stream(oc, &video_st);
     }
     if (have_audio)
     {
         Muxer->GetAudioCodecContext()->Free();
+        Muxer->GetAudioFrame()->Free();
         close_stream(oc, &audio_st);
     }
  
