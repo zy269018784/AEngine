@@ -54,7 +54,7 @@ namespace GMultiMedia
         int WriteTrailer();
 
         int AllocVideoFrame();
-        int AllocAudioFrame();
+        int AllocAudioFrame(int nb_samples);
         GFrame* GetVideoFrame();
         GFrame* GetAudioFrame();
 
