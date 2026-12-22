@@ -291,6 +291,15 @@ namespace GMultiMedia
     //     //return Streams.Last();
     // }
 
+    int GMuxer::WriteVideoFrame(AVFrame *frame, GPacket *pkt)
+    {
+        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, pkt);
+    }
+
+    int GMuxer::WriteAudioFrame(AVFrame *frame, GPacket *pkt)
+    {
+        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, pkt);
+    }
 
     int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
     {
