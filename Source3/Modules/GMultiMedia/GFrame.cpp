@@ -23,6 +23,16 @@ namespace GMultiMedia
         av_frame_free(&Handle);
     }
 
+    std::array<int, AV_NUM_DATA_POINTERS> GFrame::GetLineSize()
+    {
+        std::array<int, AV_NUM_DATA_POINTERS> ls{};
+        if (Handle) {                       // frame_ 是 GFrame 持有的 AVFrame*
+            for (int i = 0; i < AV_NUM_DATA_POINTERS; ++i)
+                ls[i] = Handle->linesize[i];
+        }
+        return ls;
+    }
+
     void GFrame::SetWidth(int Width)
     {
         Handle->width = Width;

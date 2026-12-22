@@ -393,11 +393,11 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
 
 static AVFrame *get_video_frame(OutputStream *ost)
 {
-    GCodecContext *c = Muxer->GetVideoCodecContext();
+    GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
     GFrame *VideoFrame = Muxer->GetVideoFrame();
     AVRational ra = {1, 1};
     /* check if we want to generate more frames */
-    if (av_compare_ts(ost->next_pts, c->GetHandle()->time_base,
+    if (av_compare_ts(ost->next_pts, VideoCodecContext->GetHandle()->time_base,
                       STREAM_DURATION, ra) > 0)
         return NULL;
 
@@ -406,15 +406,15 @@ static AVFrame *get_video_frame(OutputStream *ost)
     if (VideoFrame->MakeWritable() < 0)
         return nullptr;
 
-    if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
+    if (VideoCodecContext->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
         /* as we only generate a YUV420P picture, we must convert it
          * to the codec pixel format if needed */
         if (!ost->sws_ctx) {
             ost->sws_ctx = new GSwsContext();
-            ost->sws_ctx->SwsGetContext(c->GetHandle()->width, c->GetHandle()->height,
+            ost->sws_ctx->SwsGetContext(VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height,
                                           AV_PIX_FMT_YUV420P,
-                                          c->GetHandle()->width, c->GetHandle()->height,
-                                          c->GetHandle()->pix_fmt,
+                                          VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height,
+                                          VideoCodecContext->GetHandle()->pix_fmt,
                                           SCALE_FLAGS, NULL, NULL, NULL);
             if (!ost->sws_ctx) {
                 fprintf(stderr,
@@ -422,13 +422,13 @@ static AVFrame *get_video_frame(OutputStream *ost)
                 return nullptr;
             }
         }
-        fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        fill_yuv_image(ost->tmp_frame, ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
 
         ost->sws_ctx->SwsScale((const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
-              ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, VideoFrame->GetHandle()->data,
+              ost->tmp_frame->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(VideoFrame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        fill_yuv_image(VideoFrame, ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
     }
 
     VideoFrame->SetPTS(ost->next_pts++);

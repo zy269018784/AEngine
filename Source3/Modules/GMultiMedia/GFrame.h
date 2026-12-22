@@ -3,12 +3,13 @@
 #include <GCore/GObject.h>
 #include <GMath/Types/GTypeDeclaration.h>
 extern "C" {
-#include <libavcodec/avcodec.h>
-#include <libavformat/avformat.h>
-#include <libavformat/avio.h>
-#include <libavdevice/avdevice.h>
-#include <libavfilter/avfilter.h>
+    #include <libavcodec/avcodec.h>
+    #include <libavformat/avformat.h>
+    #include <libavformat/avio.h>
+    #include <libavdevice/avdevice.h>
+    #include <libavfilter/avfilter.h>
 }
+#include <array>
 using namespace GCore;
 using namespace GMath;
 namespace GMultiMedia
@@ -19,6 +20,7 @@ namespace GMultiMedia
         GFrame(GObject* Parent = nullptr);
         ~GFrame();
         AVFrame *GetHandle() const { return Handle; }
+        std::array<int, AV_NUM_DATA_POINTERS> GetLineSize();
         void Alloc();
         void Free();
         void SetWidth(int Width);
