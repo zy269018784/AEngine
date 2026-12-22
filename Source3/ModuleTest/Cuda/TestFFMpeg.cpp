@@ -74,14 +74,12 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not allocate AVPacket\n");
             return -1;
         }
-       // ost->pkt = Muxer->GetAudioPacket();
 
         if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
-      //  ost->st = Muxer->GetAudioStream();
 
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
@@ -99,14 +97,12 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not allocate AVPacket\n");
             return -1;
         }
-        //ost->pkt = Muxer->GetVideoPacket();
 
         if (Muxer->AddVideoStream(STREAM_FRAME_RATE))
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
-       // ost->st = Muxer->GetVideoStream();
 
         if (Muxer->AddVideoCodecContext(400000, 352, 288, Muxer->GetVideoStream()->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
@@ -120,10 +116,6 @@ static int add_stream(OutputStream *ost,
         printf("CodecContext is nullptr\n");
         break;
     }
-
-    /* Some formats want stream headers to be separate. */
-    //if (Muxer->GetFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
-    //    CodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     return 0;
 }
