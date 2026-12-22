@@ -619,4 +619,22 @@ namespace GMultiMedia
     {
         AudioNextPts += pts;
     }
+
+    GBool GMuxer::HasMoreVideoFrames(GInt64 ts_b)
+    {
+        AVRational ra = { 1, 1 };
+        if (av_compare_ts(GetVideoNextPts(), GetVideoCodecContext()->GetHandle()->time_base,
+                          ts_b, ra) > 0)
+            return false;
+        return true;
+    }
+
+    GBool GMuxer::HasMoreAudioFrames(GInt64 ts_b)
+    {
+        AVRational ra = { 1, 1 };
+        if (av_compare_ts(GetAudioNextPts(), GetAudioCodecContext()->GetHandle()->time_base,
+                  ts_b, ra) > 0)
+            return false;
+        return true;
+    }
 }

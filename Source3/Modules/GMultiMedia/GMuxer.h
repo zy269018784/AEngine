@@ -96,6 +96,9 @@ namespace GMultiMedia
         void SetAudioNextPts(GInt64 pts);
         void AddVideoNextPts(GInt64 pts);
         void AddAudioNextPts(GInt64 pts);
+
+        GBool HasMoreVideoFrames(GInt64 ts_b);
+        GBool HasMoreAudioFrames(GInt64 ts_b);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;

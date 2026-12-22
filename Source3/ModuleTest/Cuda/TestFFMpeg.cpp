@@ -213,8 +213,11 @@ static GFrame *get_audio_frame(OutputStream *ost)
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
     AVRational ra = { 1, 1 };
     /* check if we want to generate more frames */
-    if (av_compare_ts(Muxer->GetAudioNextPts(), Muxer->GetAudioCodecContext()->GetHandle()->time_base,
-                      STREAM_DURATION, ra) > 0)
+    //if (av_compare_ts(Muxer->GetAudioNextPts(), Muxer->GetAudioCodecContext()->GetHandle()->time_base,
+    //                  STREAM_DURATION, ra) > 0)
+    //    return NULL;
+
+    if (!Muxer->HasMoreAudioFrames(STREAM_DURATION))
         return NULL;
 
     for (j = 0; j <frame1->GetHandle()->nb_samples; j++) {
