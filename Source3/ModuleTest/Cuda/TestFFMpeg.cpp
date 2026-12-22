@@ -159,13 +159,9 @@ static int open_audio(const AVCodec *codec,
     int ret;
     AVDictionary *opt = NULL;
 
-    c = ost->enc;
+    c = Muxer->GetAudioCodecContext();
 
     /* open it */
-   // av_dict_copy(&opt, opt_arg, 0);
-   // ret = c->CodecOpen2(codec, &opt);
-   // av_dict_free(&opt);
-
     ret = Muxer->OpenAudioCodec();
     if (ret < 0) {
         //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
