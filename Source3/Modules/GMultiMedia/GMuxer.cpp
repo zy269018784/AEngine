@@ -643,4 +643,10 @@ namespace GMultiMedia
             return true;
         return false;
     }
+
+    int GMuxer::SwrConvertAudio(int out_count)
+    {
+        return SwrContext->SwrConvert(AudioFrame->GetHandle()->data, out_count,
+                         (const uint8_t **)AudioTmpFrame->GetHandle()->data, AudioTmpFrame->GetHandle()->nb_samples);
+    }
 }

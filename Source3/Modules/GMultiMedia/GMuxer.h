@@ -101,6 +101,8 @@ namespace GMultiMedia
         GBool HasMoreAudioFrames(GInt64 ts_b);
 
         GBool IsVideoNext();
+
+        int SwrConvertAudio(int out_count);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;

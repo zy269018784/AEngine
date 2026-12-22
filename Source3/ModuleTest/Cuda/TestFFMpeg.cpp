@@ -262,8 +262,9 @@ static int write_audio_frame(OutputStream *ost)
             return -1;
 
         /* convert to destination format */
-        ret = Muxer->GetSwrContext()->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
-                         (const uint8_t **)frame->GetHandle()->data, frame->GetHandle()->nb_samples);
+        //ret = Muxer->GetSwrContext()->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
+        //                 (const uint8_t **)frame->GetHandle()->data, frame->GetHandle()->nb_samples);
+        ret = Muxer->SwrConvertAudio(dst_nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
             return -1;
