@@ -226,15 +226,16 @@ static int open_audio(const AVCodec *codec,
 static AVFrame *get_audio_frame(OutputStream *ost)
 {
     AVFrame *frame = ost->tmp_frame->GetHandle();
+    GFrame *frame1 = ost->tmp_frame;
     int j, i, v;
-    int16_t *q = (int16_t*)frame->data[0];
+    int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
     AVRational ra = { 1, 1 };
     /* check if we want to generate more frames */
     if (av_compare_ts(ost->next_pts, ost->enc->GetHandle()->time_base,
                       STREAM_DURATION, ra) > 0)
         return NULL;
 
-    for (j = 0; j <frame->nb_samples; j++) {
+    for (j = 0; j <frame1->GetHandle()->nb_samples; j++) {
         v = (int)(sin(ost->t) * 10000);
         for (i = 0; i < ost->enc->GetHandle()->ch_layout.nb_channels; i++)
             *q++ = v;
@@ -242,10 +243,10 @@ static AVFrame *get_audio_frame(OutputStream *ost)
         ost->tincr += ost->tincr2;
     }
 
-    frame->pts = ost->next_pts;
-    ost->next_pts  += frame->nb_samples;
+    frame1->GetHandle()->pts = ost->next_pts;
+    ost->next_pts  += frame1->GetHandle()->nb_samples;
 
-    return frame;
+    return frame1->GetHandle();
 }
 
 /*
