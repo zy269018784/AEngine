@@ -151,32 +151,6 @@ static int add_stream(OutputStream *ost,
 
 /**************************************************************/
 /* audio output */
-
-static GFrame *alloc_audio_frame(enum AVSampleFormat sample_fmt,
-                                  const AVChannelLayout *channel_layout,
-                                  int sample_rate, int nb_samples)
-{
-    GFrame *frame = new GFrame();
-    frame->Alloc();
-    if (!frame) {
-        fprintf(stderr, "Error allocating an audio frame\n");
-        return nullptr;
-    }
-    frame->SetSampleFormat(sample_fmt);
-    frame->ChannelLayoutCopy(channel_layout);
-    frame->SetSampleRate(sample_rate);
-    frame->SetNBSamples(nb_samples);
-
-    if (nb_samples) {
-        if (frame->GetBuffer() < 0) {
-            fprintf(stderr, "Error allocating an audio buffer\n");
-            return nullptr;
-        }
-    }
-
-    return frame;
-}
-
 static int open_audio(const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
