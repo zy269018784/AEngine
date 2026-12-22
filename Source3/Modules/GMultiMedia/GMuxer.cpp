@@ -565,4 +565,28 @@ namespace GMultiMedia
         }
         return ret;
     }
+
+    GSwrContext *GMuxer::GetSwrContext()
+    {
+        return SwrContext;
+    }
+
+    GSwsContext *GMuxer::GetSwsContext()
+    {
+        return SwsContext;
+    }
+
+    int GMuxer::AllocSwsContext()
+    {
+        SwsContext = new GSwsContext();
+        //SwsContext->Alloc();
+        return 0;
+    }
+
+    int GMuxer::AllocSwrContext()
+    {
+        SwrContext = new GSwrContext();
+        SwrContext->Alloc();
+        return 0;
+    }
 }

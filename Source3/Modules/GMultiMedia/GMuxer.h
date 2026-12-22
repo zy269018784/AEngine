@@ -4,6 +4,10 @@
 #include <GCore/Container/GVector.h>
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GCodecContext.h>
+
+#include <GMultiMedia/GSwrContext.h>
+#include <GMultiMedia/GSwsContext.h>
+
 extern "C" {
     #include <libavcodec/avcodec.h>
     #include <libavformat/avformat.h>
@@ -72,10 +76,17 @@ namespace GMultiMedia
         int OpenVideoCodec();
         int OpenAudioCodec();
 
+        GSwrContext *GetSwrContext();
+        GSwsContext *GetSwsContext();
+
+        int AllocSwrContext();
+        int AllocSwsContext();
+
         static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
         static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
+
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
@@ -97,6 +108,9 @@ namespace GMultiMedia
 
         GPacket *AudioPacket = nullptr;
         GPacket *VideoPacket = nullptr;
+
+        GSwrContext *SwrContext = nullptr;
+        GSwsContext *SwsContext = nullptr;
     };
 }
 

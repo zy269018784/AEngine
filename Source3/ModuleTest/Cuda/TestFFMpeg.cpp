@@ -183,8 +183,10 @@ static int open_audio(const AVCodec *codec,
     }
 
     /* create resampler context */
-    ost->swr_ctx = new GSwrContext();
-    ost->swr_ctx->Alloc();
+    Muxer->AllocSwrContext();
+    ost->swr_ctx = Muxer->GetSwrContext();
+    //ost->swr_ctx = new GSwrContext();
+    //ost->swr_ctx->Alloc();
     if (!ost->swr_ctx) {
         fprintf(stderr, "Could not allocate resampler context\n");
         return -1;
