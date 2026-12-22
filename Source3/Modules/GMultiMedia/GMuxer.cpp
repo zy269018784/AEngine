@@ -468,6 +468,15 @@ namespace GMultiMedia
 
     int GMuxer::OpenAudioCodec()
     {
-        return 0;
+        int ret = 0;
+        AVDictionary *opt_arg = nullptr;
+        AVDictionary *opt = nullptr;
+        av_dict_copy(&opt, opt_arg, 0);
+        ret = AudioCodecContext->CodecOpen2(AudioCodec, &opt);
+        av_dict_free(&opt);
+        if (ret < 0) {
+            //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
+        }
+        return ret;
     }
 }
