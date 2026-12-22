@@ -29,6 +29,7 @@ namespace GMultiMedia
         int InterleavedWriteFrame(AVPacket *pkt);
         int InterleavedWriteFrame(GPacket *pkt);
 
+        int AvioOpen(const char *url, int flags);
         int AvioClosep();
 
         /**

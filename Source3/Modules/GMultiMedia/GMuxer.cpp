@@ -901,4 +901,24 @@ namespace GMultiMedia
         AudioTmpFrame->Free();
         SwrContext->Free();
     }
+
+    int GMuxer::AvioOpen(const char *filename, int flags)
+    {
+        int ret = 0;
+        auto fmt = FormatContext->GetHandle()->oformat;
+
+        if (!(fmt->flags & AVFMT_NOFILE)) {
+            ret = FormatContext->AvioOpen(filename, AVIO_FLAG_WRITE);
+        }
+        return ret;
+    }
+
+    int GMuxer::AvioClosep()
+    {
+        int ret = 0;
+        auto fmt = FormatContext->GetHandle()->oformat;
+        if (!(fmt->flags & AVFMT_NOFILE))
+            ret = FormatContext->AvioClosep();
+        return ret;
+    }
 }

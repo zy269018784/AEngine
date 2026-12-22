@@ -136,6 +136,9 @@ namespace GMultiMedia
         int InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
 
         void Free();
+
+        int AvioOpen(const char *url, int flags);
+        int AvioClosep();
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
