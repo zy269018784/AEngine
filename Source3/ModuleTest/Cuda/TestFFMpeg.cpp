@@ -140,13 +140,11 @@ static int add_stream(OutputStream *ost,
 
 /**************************************************************/
 /* audio output */
-static int open_audio(const AVCodec *codec,
-                       OutputStream *ost, AVDictionary *opt_arg)
+static int open_audio(const AVCodec *codec, OutputStream *ost)
 {
     GCodecContext *c;
     int nb_samples;
     int ret;
-    AVDictionary *opt = NULL;
 
     c = Muxer->GetAudioCodecContext();
 
@@ -280,11 +278,10 @@ static int write_audio_frame(OutputStream *ost)
 
 /**************************************************************/
 /* video output */
-static int open_video(OutputStream *ost, AVDictionary *opt_arg)
+static int open_video(OutputStream *ost)
 {
     int ret;
     GCodecContext *c = Muxer->GetVideoCodecContext();
-    AVDictionary *opt = NULL;
 
     ret = Muxer->OpenVideoCodec();
     if (ret < 0) {
@@ -494,10 +491,10 @@ int TestFFMpeg(int argc, char **argv)
     /* Now that all the parameters are set, we can open the audio and
      * video codecs and allocate the necessary encode buffers. */
     if (have_video)
-        open_video(&video_st, opt);
+        open_video(&video_st);
  
     if (have_audio)
-        open_audio(audio_codec, &audio_st, opt);
+        open_audio(audio_codec, &audio_st);
  
     oc->DumpFormat(0, filename, 1);
  
