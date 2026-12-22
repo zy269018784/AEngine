@@ -486,9 +486,10 @@ int TestFFMpeg(int argc, char **argv)
     /* Close each codec. */
     Muxer->Free();
 
-    if (!(fmt->flags & AVFMT_NOFILE))
-        /* Close the output file. */
-        oc->AvioClosep();
+    Muxer->AvioClosep();
+    //if (!(fmt->flags & AVFMT_NOFILE))
+    //    /* Close the output file. */
+    //    oc->AvioClosep();
 
     /* free the stream */
     oc->Free();
