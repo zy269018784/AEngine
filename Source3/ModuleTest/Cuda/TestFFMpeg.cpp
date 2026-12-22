@@ -449,9 +449,9 @@ int TestFFMpeg(int argc, char **argv)
  
     /* Now that all the parameters are set, we can open the audio and
      * video codecs and allocate the necessary encode buffers. */
-    if (have_video)
-        open_video(&video_st);
- 
+    //if (have_video)
+    //    open_video(&video_st);
+
     if (have_audio)
         open_audio(&audio_st);
  
