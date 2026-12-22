@@ -306,7 +306,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
 static int open_video(OutputStream *ost, AVDictionary *opt_arg)
 {
     int ret;
-    GCodecContext *c = ost->enc;
+    GCodecContext *c = Muxer->GetVideoCodecContext();
     AVDictionary *opt = NULL;
 
     ret = Muxer->OpenVideoCodec();
