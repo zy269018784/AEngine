@@ -449,7 +449,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
-    return Muxer->WriteFrame(oc, ost->enc, ost->st, get_video_frame(ost), ost->pkt);
+    return Muxer->WriteFrame(oc, Muxer->GetVideoCodecContext(), Muxer->GetVideoStream(), get_video_frame(ost), ost->pkt);
 }
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
