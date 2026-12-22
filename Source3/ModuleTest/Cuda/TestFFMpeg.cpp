@@ -47,16 +47,9 @@ extern  "C" {
  
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
-   // GStream *st;
- 
     /* pts of the next frame that will be generated */
     int64_t next_pts;
     int samples_count;
- 
-    //GFrame *frame;
-    //GFrame *tmp_frame;
-
-   // GPacket *pkt;
 
     float t, tincr, tincr2;
 
@@ -181,8 +174,6 @@ static int open_audio(const AVCodec *codec,
 
     Muxer->AllocAudioFrame(nb_samples);
     Muxer->AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
-    //ost->frame  = Muxer->GetAudioFrame();
-   // ost->tmp_frame = Muxer->GetAudioTmpFrame();
 
     /* copy the stream parameters to the muxer */
     ret = Muxer->GetAudioStream()->CodecParametersFromContext(c->GetHandle());
@@ -209,7 +200,6 @@ static int open_audio(const AVCodec *codec,
 
     /* initialize the resampling context */
     if ((ret = ost->swr_ctx->Init()) < 0) {
-   // if ((ret = swr_init(ost->swr_ctx->GetHandle())) < 0) {
         fprintf(stderr, "Failed to initialize the resampling context\n");
         return -1;
     }
@@ -271,15 +261,11 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
          * internally;
          * make sure we do not overwrite it here
          */
-        //ret = av_frame_make_writable(ost->frame->GetHandle());
         ret = Muxer->GetAudioFrame()->MakeWritable();
         if (ret < 0)
             return -1;
 
         /* convert to destination format */
-        //ret = swr_convert(ost->swr_ctx->GetHandle(),
-        //                  ost->frame->GetHandle()->data, dst_nb_samples,
-        //                  (const uint8_t **)frame->data, frame->nb_samples);
         ret = ost->swr_ctx->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
                          (const uint8_t **)frame->data, frame->nb_samples);
         if (ret < 0) {
@@ -293,7 +279,6 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
     }
 
     return Muxer->WriteAudioFrame(frame, Muxer->GetAudioPacket());
-  //  return Muxer->WriteFrame(oc, c, ost->st, frame, ost->pkt);
 }
 
 /**************************************************************/
@@ -311,7 +296,6 @@ static int open_video(OutputStream *ost, AVDictionary *opt_arg)
     }
 
     Muxer->AllocVideoFrame();
-    //ost->frame = Muxer->GetVideoFrame();
     /* allocate and init a reusable frame */
     if (!Muxer->GetVideoFrame()) {
         fprintf(stderr, "Could not allocate video frame\n");
@@ -321,9 +305,7 @@ static int open_video(OutputStream *ost, AVDictionary *opt_arg)
     /* If the output format is not YUV420P, then a temporary YUV420P
      * picture is needed too. It is then converted to the required
      * output format. */
-   // ost->tmp_frame = NULL;
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
-       // ost->tmp_frame = GMuxer::AllocFrame(AV_PIX_FMT_YUV420P, c->GetHandle()->width, c->GetHandle()->height);
         Muxer->AllocVideoTmpFrame(AV_PIX_FMT_YUV420P);
         if (!Muxer->GetVideoTmpFrame()) {
             fprintf(stderr, "Could not allocate temporary video frame\n");
@@ -332,7 +314,6 @@ static int open_video(OutputStream *ost, AVDictionary *opt_arg)
     }
 
     /* copy the stream parameters to the muxer */
-   // ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
     ret = Muxer->GetVideoStream()->CodecParametersFromContext(c);
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
@@ -443,14 +424,10 @@ static AVFrame *get_video_frame(OutputStream *ost)
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
     return Muxer->WriteVideoFrame(get_video_frame(ost), Muxer->GetVideoPacket());
-  //  return Muxer->WriteFrame(oc, Muxer->GetVideoCodecContext(), Muxer->GetVideoStream(), get_video_frame(ost), ost->pkt);
 }
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
-   // ost->frame->Free();
-   // ost->tmp_frame->Free();
-    //ost->pkt->Free();
     ost->sws_ctx->Free();
 }
  
@@ -462,9 +439,7 @@ int TestFFMpeg(int argc, char **argv)
     OutputStream video_st = { 0 }, audio_st = { 0 };
     const AVOutputFormat *fmt;
     const char *filename;
-    //AVFormatContext *oc;
     Muxer = new GMuxer();
-    //GFormatContext *oc = new GFormatContext();
     const AVCodec *audio_codec, *video_codec;
     int ret;
     int have_video = 0, have_audio = 0;
@@ -537,7 +512,6 @@ int TestFFMpeg(int argc, char **argv)
     }
 
     /* Write the stream header, if any. */
-   // ret = oc->WriteHeader(&opt);
     ret = Muxer->WriteHeader(&opt);
     if (ret < 0) {
        // fprintf(stderr, "Error occurred when opening output file: %s\n",
@@ -556,8 +530,6 @@ int TestFFMpeg(int argc, char **argv)
         }
     }
     Muxer->WriteTrailer();
-
-
 
     /* Close each codec. */
     if (have_video)
