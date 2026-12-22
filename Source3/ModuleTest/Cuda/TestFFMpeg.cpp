@@ -56,7 +56,7 @@ typedef struct OutputStream {
     //GFrame *frame;
     GFrame *tmp_frame;
 
-    GPacket *pkt;
+   // GPacket *pkt;
 
     float t, tincr, tincr2;
 
@@ -94,7 +94,7 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not allocate AVPacket\n");
             return -1;
         }
-        ost->pkt = Muxer->GetAudioPacket();
+       // ost->pkt = Muxer->GetAudioPacket();
 
         if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
         {
@@ -119,7 +119,7 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not allocate AVPacket\n");
             return -1;
         }
-        ost->pkt = Muxer->GetVideoPacket();
+        //ost->pkt = Muxer->GetVideoPacket();
 
         if (Muxer->AddVideoStream(STREAM_FRAME_RATE))
         {
@@ -292,7 +292,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return Muxer->WriteAudioFrame(frame, ost->pkt);
+    return Muxer->WriteAudioFrame(frame, Muxer->GetAudioPacket());
   //  return Muxer->WriteFrame(oc, c, ost->st, frame, ost->pkt);
 }
 
@@ -441,7 +441,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
-    return Muxer->WriteVideoFrame(get_video_frame(ost), ost->pkt);
+    return Muxer->WriteVideoFrame(get_video_frame(ost), Muxer->GetVideoPacket());
   //  return Muxer->WriteFrame(oc, Muxer->GetVideoCodecContext(), Muxer->GetVideoStream(), get_video_frame(ost), ost->pkt);
 }
 
@@ -449,7 +449,7 @@ static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
    // ost->frame->Free();
     ost->tmp_frame->Free();
-    ost->pkt->Free();
+    //ost->pkt->Free();
     ost->sws_ctx->Free();
 }
  
@@ -563,12 +563,14 @@ int TestFFMpeg(int argc, char **argv)
     {
         Muxer->GetVideoCodecContext()->Free();
         Muxer->GetVideoFrame()->Free();
+        Muxer->GetVideoPacket()->Free();
         close_stream(oc, &video_st);
     }
     if (have_audio)
     {
         Muxer->GetAudioCodecContext()->Free();
         Muxer->GetAudioFrame()->Free();
+        Muxer->GetAudioPacket()->Free();
         close_stream(oc, &audio_st);
     }
  
