@@ -238,7 +238,7 @@ static AVFrame *get_audio_frame(OutputStream *ost)
 
     for (j = 0; j <frame1->GetHandle()->nb_samples; j++) {
         v = (int)(sin(ost->t) * 10000);
-        for (i = 0; i < ost->enc->GetHandle()->ch_layout.nb_channels; i++)
+        for (i = 0; i < Muxer->GetAudioCodecContext()->GetHandle()->ch_layout.nb_channels; i++)
             *q++ = v;
         ost->t     += ost->tincr;
         ost->tincr += ost->tincr2;
