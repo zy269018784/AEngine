@@ -261,7 +261,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
     int ret;
     int dst_nb_samples;
 
-    c = ost->enc;
+    c = Muxer->GetAudioCodecContext();
 
     frame = get_audio_frame(ost);
 
