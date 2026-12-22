@@ -50,8 +50,117 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 {
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
 }
+
+/* Add an output stream. */
+static int AddVideoStream(int BitRate, int Width, int Height,
+                   int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+{
+    Muxer->AllocVideoPacket();
+    if (!Muxer->GetVideoPacket()) {
+        fprintf(stderr, "Could not allocate AVPacket\n");
+        return -1;
+    }
+
+
+    if (Muxer->AddVideoStream(TimeBase))
+    {
+        fprintf(stderr, "Could not allocate stream\n");
+        return -1;
+    }
+
+    if (Muxer->AddVideoCodecContext(BitRate, Width, Height, Muxer->GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
+    {
+        fprintf(stderr, "Could not alloc an encoding context\n");
+        return -1;
+    }
+    return 0;
+}
+
+static int AddAudioStream(int BitRate, int SampleRate, AVChannelLayout *Layout)
+{
+    Muxer->AllocAudioPacket();
+    if (!Muxer->GetAudioPacket()) {
+        fprintf(stderr, "Could not allocate AVPacket\n");
+        return -1;
+    }
+
+    if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
+    {
+        fprintf(stderr, "Could not allocate stream\n");
+        return -1;
+    }
+
+    AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
+    if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
+    {
+        fprintf(stderr, "Could not alloc an encoding context\n");
+        return -1;
+    }
+    return 0;
+}
 /**************************************************************/
 /* audio output */
+static int open_audio(OutputStream *ost)
+{
+    GCodecContext *c;
+    int nb_samples;
+    int ret;
+
+    c = Muxer->GetAudioCodecContext();
+
+    /* open it */
+    ret = Muxer->OpenAudioCodec();
+    if (ret < 0) {
+        //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
+        return -1;
+    }
+
+    /* init signal generator */
+    ost->t     = 0;
+    ost->tincr = 2 * M_PI * 110.0 / c->GetSampleRate();
+    /* increment frequency by 110 Hz per second */
+    ost->tincr2 = 2 * M_PI * 110.0 / c->GetSampleRate() / c->GetSampleRate();
+
+    //根据编码器是否支持可变帧大小走不同分支。
+    if (c->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
+        nb_samples = 10000;
+    else
+        nb_samples = c->GetFrameSize();
+
+    Muxer->AllocAudioFrame(nb_samples);
+    Muxer->AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
+
+    /* copy the stream parameters to the muxer */
+    ret = Muxer->GetAudioStream()->CodecParametersFromContext(c->GetHandle());
+    if (ret < 0) {
+        fprintf(stderr, "Could not copy the stream parameters\n");
+        return -1;
+    }
+
+    /* create resampler context */
+    Muxer->AllocSwrContext();
+    if (!Muxer->GetSwrContext()->GetHandle()) {
+        fprintf(stderr, "Could not allocate resampler context\n");
+        return -1;
+    }
+
+    /* set options */
+    av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "in_chlayout",       &c->GetHandle()->ch_layout,      0);
+    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "in_sample_rate",     c->GetSampleRate(),    0);
+    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
+    av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "out_chlayout",      &c->GetHandle()->ch_layout,      0);
+    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "out_sample_rate",    c->GetSampleRate(),    0);
+    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "out_sample_fmt",     c->GetSampleFormat(),     0);
+
+    /* initialize the resampling context */
+    if ((ret = Muxer->GetSwrContext()->Init()) < 0) {
+        fprintf(stderr, "Failed to initialize the resampling context\n");
+        return -1;
+    }
+
+    return 0;
+}
+
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
  * 'nb_channels' channels. */
 static GFrame *get_audio_frame(OutputStream *ost)
@@ -125,6 +234,45 @@ static int write_audio_frame(OutputStream *ost)
 
 /**************************************************************/
 /* video output */
+static int open_video(OutputStream *ost)
+{
+    int ret;
+    GCodecContext *c = Muxer->GetVideoCodecContext();
+
+    ret = Muxer->OpenVideoCodec();
+    if (ret < 0) {
+       // fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
+        return -1;
+    }
+
+    Muxer->AllocVideoFrame();
+    /* allocate and init a reusable frame */
+    if (!Muxer->GetVideoFrame()) {
+        fprintf(stderr, "Could not allocate video frame\n");
+        return -1;
+    }
+
+    /* If the output format is not YUV420P, then a temporary YUV420P
+     * picture is needed too. It is then converted to the required
+     * output format. */
+    if (c->GetHandle()->pix_fmt != STREAM_PIX_FMT) {
+        Muxer->AllocVideoTmpFrame(STREAM_PIX_FMT);
+        if (!Muxer->GetVideoTmpFrame()) {
+            fprintf(stderr, "Could not allocate temporary video frame\n");
+            return -1;
+        }
+    }
+
+    /* copy the stream parameters to the muxer */
+    ret = Muxer->GetVideoStream()->CodecParametersFromContext(c);
+    if (ret < 0) {
+        fprintf(stderr, "Could not copy the stream parameters\n");
+        return -1;
+    }
+
+    return 0;
+}
+
 /* Prepare a dummy image. */
 static void fill_yuv_image(GFrame *frame, int frame_index,
                            int width, int height)
@@ -270,38 +418,59 @@ int TestFFMpeg(int argc, char **argv)
     }
  
     /* allocate the output media context */
-    Muxer->AllocOutputContext2(NULL, NULL, "mpeg", filename);
+    Muxer->AllocOutputContext2(NULL, NULL, filename);
+    if (!Muxer->GetFormatContext()) {
+        printf("Could not deduce output format from file extension: using MPEG.\n");
+        Muxer->AllocOutputContext2(NULL, "mpeg", filename);
+    }
     if (!Muxer->GetFormatContext())
-        return -1;
+        return 1;
 
+    auto oc = Muxer->GetFormatContext();
 
+    fmt = Muxer->GetFormatContext()->GetHandle()->oformat;
+ 
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
-        Muxer->InitVideo(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
+        AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         have_video = 1;
         encode_video = 1;
-
     }
     if (Muxer->HasAudioCodec()) {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        Muxer->InitAudio(64000, 44100, &CL, STREAM_FRAME_RATE);
+        AddAudioStream(64000, 44100, &CL);
         have_audio = 1;
         encode_audio = 1;
     }
 
-    Muxer->GetFormatContext()->DumpFormat(0, filename, 1);
-
-    ret = Muxer->AvioOpen(filename, AVIO_FLAG_WRITE);
-    if (ret < 0) {
-        fprintf(stderr, "Could not open '%s': %d\n", filename,  ret);
-        return 1;
+    Muxer->AddGlobalHeader();
+ 
+    /* Now that all the parameters are set, we can open the audio and
+     * video codecs and allocate the necessary encode buffers. */
+    if (have_video)
+        open_video(&video_st);
+ 
+    if (have_audio)
+        open_audio(&audio_st);
+ 
+    oc->DumpFormat(0, filename, 1);
+ 
+    /* open the output file, if needed */
+    if (!(fmt->flags & AVFMT_NOFILE)) {
+        ret = avio_open(&oc->GetHandle()->pb, filename, AVIO_FLAG_WRITE);
+        if (ret < 0) {
+            //fprintf(stderr, "Could not open '%s': %s\n", filename,
+            //        av_err2str(ret));
+            return 1;
+        }
     }
 
     /* Write the stream header, if any. */
     ret = Muxer->WriteHeader(&opt);
     if (ret < 0) {
-       fprintf(stderr, "Error occurred when opening output file: %d\n",  ret);
+       // fprintf(stderr, "Error occurred when opening output file: %s\n",
+       //         av_err2str(ret));
         return 1;
     }
  
@@ -317,12 +486,29 @@ int TestFFMpeg(int argc, char **argv)
     Muxer->WriteTrailer();
 
     /* Close each codec. */
-    Muxer->Free();
-
-    Muxer->AvioClosep();
+    if (have_video)
+    {
+        Muxer->GetVideoCodecContext()->Free();
+        Muxer->GetVideoFrame()->Free();
+        Muxer->GetVideoPacket()->Free();
+        Muxer->GetVideoTmpFrame()->Free();
+        Muxer->GetSwsContext();
+    }
+    if (have_audio)
+    {
+        Muxer->GetAudioCodecContext()->Free();
+        Muxer->GetAudioFrame()->Free();
+        Muxer->GetAudioPacket()->Free();
+        Muxer->GetAudioTmpFrame()->Free();
+        Muxer->GetSwrContext();
+    }
+ 
+    if (!(fmt->flags & AVFMT_NOFILE))
+        /* Close the output file. */
+        oc->AvioClosep();
 
     /* free the stream */
-    Muxer->GetFormatContext()->Free();
-
+    oc->Free();
+ 
     return 0;
 }

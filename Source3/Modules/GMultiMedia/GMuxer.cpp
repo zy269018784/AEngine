@@ -364,21 +364,6 @@ namespace GMultiMedia
         return ret == AVERROR_EOF ? 1 : 0;
     }
 
-    int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *format_name2, const char *filename)
-    {
-        /* allocate the output media context */
-        AllocOutputContext2(NULL, NULL, filename);
-        if (!GetFormatContext()) {
-            printf("Could not deduce output format from file extension: using MPEG.\n");
-            AllocOutputContext2(NULL, format_name2, filename);
-        }
-
-        if (!GetFormatContext())
-            return -1;
-
-        return 0;
-    }
-
     int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
     {
         int ret = -1;
@@ -562,7 +547,7 @@ namespace GMultiMedia
         ret = VideoCodecContext->CodecOpen2(VideoCodec, &opt);
         av_dict_free(&opt);
         if (ret < 0) {
-            //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
+          //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
         }
         return ret;
     }
@@ -680,31 +665,6 @@ namespace GMultiMedia
             printf("do not need global header\n");
     }
 
-    void GMuxer::AudioAddGlobalHeader()
-    {
-        /* Some formats want stream headers to be separate. */
-        if (NeedGlobalHeader())
-        {
-            if (AudioCodecContext)
-                AudioCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
-        }
-        else
-            printf("do not need global header\n");
-    }
-
-    void GMuxer::VideoAddGlobalHeader()
-    {
-        /* Some formats want stream headers to be separate. */
-        if (NeedGlobalHeader())
-        {
-            printf("need global header\n");
-            if (VideoCodecContext)
-                VideoCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
-        }
-        else
-            printf("do not need global header\n");
-    }
-
     GBool GMuxer::NeedGlobalHeader()
     {
         if (FormatContext->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
@@ -714,8 +674,8 @@ namespace GMultiMedia
 
     GBool GMuxer::HasVideoCodec()
     {
-        if (FormatContext->GetHandle()->oformat->video_codec != AV_CODEC_ID_NONE)
-            return true;
+       if (FormatContext->GetHandle()->oformat->video_codec != AV_CODEC_ID_NONE)
+           return true;
         return false;
     }
 
@@ -724,216 +684,5 @@ namespace GMultiMedia
         if (FormatContext->GetHandle()->oformat->audio_codec != AV_CODEC_ID_NONE)
             return true;
         return false;
-    }
-
-    int GMuxer::InitVideo(int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
-    {
-        int ret = 0;
-        /*
-         * 1. 分配Packet
-         */
-        AllocVideoPacket();
-        if (!GetVideoPacket()) {
-            fprintf(stderr, "Could not allocate AVPacket\n");
-            return -1;
-        }
-
-        /*
-         * 2. 分配Stream
-         */
-        if (AddVideoStream(FrameRate))
-        {
-            fprintf(stderr, "Could not allocate stream\n");
-            return -1;
-        }
-
-        /*
-         * 3. 分配CodecContext
-         */
-        if (AddVideoCodecContext(BitRate, Width, Height, GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
-        {
-            fprintf(stderr, "Could not alloc an encoding context\n");
-            return -1;
-        }
-
-        /*
-         * 4. global header
-         */
-        VideoAddGlobalHeader();
-
-        /*
-         * 5. 打开codec
-         */
-        ret = OpenVideoCodec();
-        if (ret < 0) {
-            // fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
-            return -1;
-        }
-
-        /*
-        * 5. 分配Frame
-        */
-        AllocVideoFrame();
-        /* allocate and init a reusable frame */
-        if (!GetVideoFrame()) {
-            fprintf(stderr, "Could not allocate video frame\n");
-            return -1;
-        }
-
-        /*
-         * 6. 分配Tmp Frame
-         */
-        /* If the output format is not YUV420P, then a temporary YUV420P
-         * picture is needed too. It is then converted to the required
-         * output format. */
-        if (GetVideoCodecContext()->GetHandle()->pix_fmt != PixelFormat) {
-            AllocVideoTmpFrame(PixelFormat);
-            if (!GetVideoTmpFrame()) {
-                fprintf(stderr, "Could not allocate temporary video frame\n");
-                return -1;
-            }
-        }
-
-        /*
-         * 7. 拷贝流参数到muxer
-         */
-        ret = GetVideoStream()->CodecParametersFromContext(GetVideoCodecContext());
-        if (ret < 0) {
-            fprintf(stderr, "Could not copy the stream parameters\n");
-            return -1;
-        }
-        return 0;
-    }
-
-    int GMuxer::InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate)
-    {
-        int ret = 0;
-        int nb_samples = 0;
-
-        /*
-         * 1. 分配Packet
-         */
-        AllocAudioPacket();
-        if (!GetAudioPacket()) {
-            fprintf(stderr, "Could not allocate AVPacket\n");
-            return -1;
-        }
-
-        /*
-         * 2. 分配Stream
-         */
-        if (AddAudioStream(FrameRate))
-        {
-            fprintf(stderr, "Could not allocate stream\n");
-            return -1;
-        }
-
-        /*
-         * 3. 分配CodecContext
-         */
-        AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        if (AddAudioCodecContext(64000, 44100, &CL))
-        {
-            fprintf(stderr, "Could not alloc an encoding context\n");
-            return -1;
-        }
-
-        /*
-         * 4. global header
-         */
-        AudioAddGlobalHeader();
-
-        /*
-         * 5. 打开codec
-         */
-        ret = OpenAudioCodec();
-        if (ret < 0) {
-            //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
-            return -1;
-        }
-
-        //根据编码器是否支持可变帧大小走不同分支。
-        if (GetAudioCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
-            nb_samples = 10000;
-        else
-            nb_samples = GetAudioCodecContext()->GetFrameSize();
-
-        /*
-        * 5. 分配Frame
-        */
-        AllocAudioFrame(nb_samples);
-        /*
-         * 6. 分配Tmp Frame
-         */
-        AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
-
-        /*
-         * 7. 拷贝流参数到muxer
-         */
-        ret = GetAudioStream()->CodecParametersFromContext(GetAudioCodecContext()->GetHandle());
-        if (ret < 0) {
-            fprintf(stderr, "Could not copy the stream parameters\n");
-            return -1;
-        }
-
-
-        /*
-        * 8. 分配SwrContext
-        */
-        AllocSwrContext();
-        if (!GetSwrContext()->GetHandle()) {
-            fprintf(stderr, "Could not allocate resampler context\n");
-            return -1;
-        }
-
-        /* set options */
-        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "in_chlayout",       &GetAudioCodecContext()->GetHandle()->ch_layout,      0);
-        av_opt_set_int       (GetSwrContext()->GetHandle(), "in_sample_rate",     GetAudioCodecContext()->GetSampleRate(),    0);
-        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
-        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "out_chlayout",       &GetAudioCodecContext()->GetHandle()->ch_layout,      0);
-        av_opt_set_int       (GetSwrContext()->GetHandle(), "out_sample_rate",    GetAudioCodecContext()->GetSampleRate(),    0);
-        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "out_sample_fmt",     GetAudioCodecContext()->GetSampleFormat(),     0);
-
-        /* initialize the resampling context */
-        if ((ret = GetSwrContext()->Init()) < 0) {
-            fprintf(stderr, "Failed to initialize the resampling context\n");
-            return -1;
-        }
-        return 0;
-    }
-
-    void GMuxer::Free()
-    {
-        VideoCodecContext->Free();
-        VideoFrame->Free();
-        VideoPacket->Free();
-        VideoTmpFrame->Free();
-        SwsContext->Free();
-
-        AudioCodecContext->Free();
-        AudioFrame->Free();
-        AudioPacket->Free();
-        AudioTmpFrame->Free();
-        SwrContext->Free();
-    }
-
-    int GMuxer::AvioOpen(const char *filename, int flags)
-    {
-        int ret = 0;
-        auto fmt = FormatContext->GetHandle()->oformat;
-
-        if (!(fmt->flags & AVFMT_NOFILE)) {
-            ret = FormatContext->AvioOpen(filename, AVIO_FLAG_WRITE);
-        }
-        return ret;
-    }
-
-    int GMuxer::AvioClosep()
-    {
-        int ret = 0;
-        auto fmt = FormatContext->GetHandle()->oformat;
-        if (!(fmt->flags & AVFMT_NOFILE))
-            ret = FormatContext->AvioClosep();
-        return ret;
     }
 }

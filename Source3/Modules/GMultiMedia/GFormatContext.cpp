@@ -48,11 +48,6 @@ namespace GMultiMedia
         return av_interleaved_write_frame(Handle, pkt->GetHandle());
     }
 
-    int GFormatContext::AvioOpen(const char *url, int flags)
-    {
-        return avio_open(&Handle->pb, url, flags);
-    }
-
     int GFormatContext::AvioClosep()
     {
         return avio_closep(&Handle->pb);

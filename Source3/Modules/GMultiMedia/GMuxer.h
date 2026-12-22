@@ -75,7 +75,6 @@ namespace GMultiMedia
         int WriteAudioFrame(GFrame *frame);
         //int WriteAudioFrame(AVFrame *frame);
 
-        int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *format_name2, const char *filename);
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetFormatContext();
         int WriteHeader(AVDictionary **options);
@@ -125,21 +124,10 @@ namespace GMultiMedia
         int SwrConvertAudio(int out_count);
 
         void AddGlobalHeader();
-        void VideoAddGlobalHeader();
-        void AudioAddGlobalHeader();
         GBool NeedGlobalHeader();
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();
-
-        int InitVideo(int BitRate, int Width, int Height,
-                   int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
-        int InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
-
-        void Free();
-
-        int AvioOpen(const char *url, int flags);
-        int AvioClosep();
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
