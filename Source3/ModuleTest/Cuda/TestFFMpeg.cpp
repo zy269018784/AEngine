@@ -207,15 +207,14 @@ static int open_audio(const AVCodec *codec,
  * 'nb_channels' channels. */
 static GFrame *get_audio_frame(OutputStream *ost)
 {
-    AVFrame *frame = Muxer->GetAudioTmpFrame()->GetHandle();
-    GFrame *frame1 = Muxer->GetAudioTmpFrame();
-    int j, i, v;
-    int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
-    AVRational ra = { 1, 1 };
-
     /* check if we want to generate more frames */
     if (!Muxer->HasMoreAudioFrames(STREAM_DURATION))
         return NULL;
+
+    //AVFrame *frame = Muxer->GetAudioTmpFrame()->GetHandle();
+    GFrame *frame1 = Muxer->GetAudioTmpFrame();
+    int j, i, v;
+    int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
 
     for (j = 0; j <frame1->GetHandle()->nb_samples; j++) {
         v = (int)(sin(ost->t) * 10000);
