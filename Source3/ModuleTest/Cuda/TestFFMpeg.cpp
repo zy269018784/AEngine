@@ -325,9 +325,9 @@ int TestFFMpeg(int argc, char **argv)
     Muxer->Free();
 
     Muxer->AvioClosep();
-    
+
     /* free the stream */
     Muxer->GetFormatContext()->Free();
- 
+
     return 0;
 }
