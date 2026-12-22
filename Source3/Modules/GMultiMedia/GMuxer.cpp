@@ -293,7 +293,19 @@ namespace GMultiMedia
 
     int GMuxer::WriteVideoFrame(AVFrame *frame, GPacket *pkt)
     {
+       //if (!frame)
+       //    return 0;
         return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, pkt);
+    }
+
+    int GMuxer::WriteVideoFrame(GFrame *frame, GPacket *pkt)
+    {
+        /*
+         * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
+         */
+        if (!frame)
+            return WriteFrame(FormatContext, VideoCodecContext, VideoStream, nullptr, pkt);
+        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame->GetHandle(), pkt);
     }
 
     int GMuxer::WriteAudioFrame(AVFrame *frame, GPacket *pkt)
@@ -308,9 +320,9 @@ namespace GMultiMedia
         // send the frame to the encoder
         ret = c->SendFrame(frame);
         if (ret < 0) {
+            fprintf(stderr, "Error sending a frame to the encoder: %d\n", ret);
             return -1;
-            // fprintf(stderr, "Error sending a frame to the encoder: %s\n",
-            //         av_err2str(ret));
+
         }
 
         while (ret >= 0) {

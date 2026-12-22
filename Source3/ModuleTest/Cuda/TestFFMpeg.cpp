@@ -372,20 +372,27 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
 #endif
 }
 
-static AVFrame *get_video_frame(OutputStream *ost)
+static GFrame *get_video_frame(OutputStream *ost)
 {
     GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
     GFrame *VideoFrame = Muxer->GetVideoFrame();
+    //printf("VideoFrame %p\n", VideoFrame);
     AVRational ra = {1, 1};
     /* check if we want to generate more frames */
     if (av_compare_ts(ost->next_pts, VideoCodecContext->GetTimeBase(),
                       STREAM_DURATION, ra) > 0)
+    {
+        printf("return NULL;\n");
         return NULL;
+    }
 
     /* when we pass a frame to the encoder, it may keep a reference to it
      * internally; make sure we do not overwrite it here */
     if (VideoFrame->MakeWritable() < 0)
+    {
+        printf("return nullptr;\n");
         return nullptr;
+    }
 
     if (VideoCodecContext->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
         /* as we only generate a YUV420P picture, we must convert it
@@ -414,7 +421,8 @@ static AVFrame *get_video_frame(OutputStream *ost)
 
     VideoFrame->SetPTS(ost->next_pts++);
 
-    return VideoFrame->GetHandle();
+   // return VideoFrame->GetHandle();
+    return VideoFrame;
 }
 
 /*
@@ -423,7 +431,10 @@ static AVFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
-    return Muxer->WriteVideoFrame(get_video_frame(ost), Muxer->GetVideoPacket());
+    auto frame = get_video_frame(ost);
+    //printf("frame = %p\n", frame);
+    //printf("%p \n", frame->GetHandle());
+    return Muxer->WriteVideoFrame(frame, Muxer->GetVideoPacket());
 }
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
