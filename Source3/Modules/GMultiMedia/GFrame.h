@@ -33,8 +33,44 @@ namespace GMultiMedia
         int GetBuffer(int Align);
         void SetYUV(int Row, int Col, std::uint8_t Y, std::uint8_t U, std::uint8_t V);
         void SetRGB(int Row, int Col, std::uint8_t R, std::uint8_t G, std::uint8_t B);
+        /**
+         * Allocate new buffer(s) for audio or video data.
+         *
+         * The following fields must be set on frame before calling this function:
+         * - format (pixel format for video, sample format for audio)
+         * - width and height for video
+         * - nb_samples and ch_layout for audio
+         *
+         * This function will fill AVFrame.data and AVFrame.buf arrays and, if
+         * necessary, allocate and fill AVFrame.extended_data and AVFrame.extended_buf.
+         * For planar formats, one buffer will be allocated for each plane.
+         *
+         * @warning: if frame already has been allocated, calling this function will
+         *           leak memory. In addition, undefined behavior can occur in certain
+         *           cases.
+         *
+         * @param frame frame in which to store the new buffers.
+         * @param align Required buffer size and data pointer alignment. If equal to 0,
+         *              alignment will be chosen automatically for the current CPU.
+         *              It is highly recommended to pass 0 here unless you know what
+         *              you are doing.
+         *
+         * @return 0 on success, a negative AVERROR on error.
+         */
         int GetBuffer();
         int ChannelLayoutCopy(const AVChannelLayout *src);
+        /**
+         * Ensure that the frame data is writable, avoiding data copy if possible.
+         *
+         * Do nothing if the frame is writable, allocate new buffers and copy the data
+         * if it is not. Non-refcounted frames behave as non-writable, i.e. a copy
+         * is always made.
+         *
+         * @return 0 on success, a negative AVERROR on error.
+         *
+         * @see av_frame_is_writable(), av_buffer_is_writable(),
+         * av_buffer_make_writable()
+         */
         int MakeWritable();
         void SetChannel(int x, int y, int Channel, int Value);
         void SetPTS(GInt64 pts);
