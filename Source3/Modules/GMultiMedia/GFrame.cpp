@@ -63,6 +63,10 @@ namespace GMultiMedia
         Handle->nb_samples = NBSamples;
     }
 
+    int GFrame::GetNBSamples()
+    {
+        return Handle->nb_samples;
+    }
 
     int GFrame::GetBuffer(int Align)
     {

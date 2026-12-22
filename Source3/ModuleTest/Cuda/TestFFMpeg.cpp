@@ -229,8 +229,9 @@ static GFrame *get_audio_frame(OutputStream *ost)
         ost->tincr += ost->tincr2;
     }
 
-    frame1->GetHandle()->pts = ost->next_pts;
-    ost->next_pts  += frame1->GetHandle()->nb_samples;
+    frame1->SetPTS(ost->next_pts);
+    //frame1->GetHandle()->pts = ost->next_pts;
+    ost->next_pts  += frame1->GetNBSamples();
 
     return frame1;
 }
