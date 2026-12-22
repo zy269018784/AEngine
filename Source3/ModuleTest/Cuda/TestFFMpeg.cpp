@@ -140,7 +140,7 @@ static int add_stream(OutputStream *ost,
 
 /**************************************************************/
 /* audio output */
-static int open_audio(const AVCodec *codec, OutputStream *ost)
+static int open_audio(OutputStream *ost)
 {
     GCodecContext *c;
     int nb_samples;
@@ -494,7 +494,7 @@ int TestFFMpeg(int argc, char **argv)
         open_video(&video_st);
  
     if (have_audio)
-        open_audio(audio_codec, &audio_st);
+        open_audio(&audio_st);
  
     oc->DumpFormat(0, filename, 1);
  
