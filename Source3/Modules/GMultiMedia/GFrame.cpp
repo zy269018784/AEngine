@@ -5,12 +5,12 @@ namespace GMultiMedia
 {
     GFrame::GFrame(GObject* Parent) : GObject(Parent)
     {
-
+        Alloc();
     }
 
     GFrame::~GFrame()
     {
-
+        Free();
     }
 
 
