@@ -399,12 +399,12 @@ static GFrame *get_video_frame(OutputStream *ost)
             //ost->sws_ctx = new GSwsContext();
             Muxer->AllocSwsContext();
             ost->sws_ctx = Muxer->GetSwsContext();
-            ost->sws_ctx->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
+            Muxer->GetSwsContext()->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
                                           AV_PIX_FMT_YUV420P,
                                           VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
                                           VideoCodecContext->GetPixelFormat(),
                                           SCALE_FLAGS, NULL, NULL, NULL);
-            if (!ost->sws_ctx) {
+            if (!Muxer->GetSwsContext()) {
                 fprintf(stderr,
                         "Could not initialize the conversion context\n");
                 return nullptr;
@@ -412,7 +412,7 @@ static GFrame *get_video_frame(OutputStream *ost)
         }
         fill_yuv_image(Muxer->GetAudioTmpFrame(), ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
 
-        ost->sws_ctx->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
+        Muxer->GetSwsContext()->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
               Muxer->GetAudioTmpFrame()->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
@@ -439,7 +439,7 @@ static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
-    ost->sws_ctx->Free();
+    //ost->sws_ctx->Free();
 }
  
 /**************************************************************/
@@ -549,6 +549,7 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->GetVideoFrame()->Free();
         Muxer->GetVideoPacket()->Free();
         Muxer->GetVideoTmpFrame()->Free();
+        Muxer->GetSwsContext();
         close_stream(oc, &video_st);
     }
     if (have_audio)
@@ -557,6 +558,7 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->GetAudioFrame()->Free();
         Muxer->GetAudioPacket()->Free();
         Muxer->GetAudioTmpFrame()->Free();
+        Muxer->GetSwrContext();
         close_stream(oc, &audio_st);
     }
  
