@@ -1,17 +1,3 @@
-
-/**
- * @file libavformat muxing API usage example
- * @example mux.c
- *
- * Generate a synthetic audio and video signal and mux them to a media file in
- * any supported libavformat format. The default codecs are used.
- */
- 
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <math.h>
-
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GFormatContext.h>
 #include <GMultiMedia/GCodec.h>
@@ -25,7 +11,12 @@
 #include <GMultiMedia/GSwrContext.h>
 #include <GMultiMedia/GMuxer.h>
 
-using namespace GMultiMedia;
+
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
 
 extern  "C" {
     #include <libavutil/avassert.h>
@@ -37,8 +28,10 @@ extern  "C" {
     #include <libavformat/avformat.h>
     #include <libswscale/swscale.h>
     #include <libswresample/swresample.h>
- }
- 
+}
+
+using namespace GMultiMedia;
+
 #define STREAM_DURATION   10.0
 #define STREAM_FRAME_RATE 25 /* 25 images/s */
 #define STREAM_PIX_FMT    AV_PIX_FMT_YUV420P /* default pix_fmt */
@@ -47,10 +40,7 @@ extern  "C" {
  
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
-    /* pts of the next frame that will be generated */
-  //  int64_t next_pts;
     int samples_count;
-
     float t, tincr, tincr2;
 } OutputStream;
 
@@ -209,7 +199,6 @@ static GFrame *get_audio_frame(OutputStream *ost)
     if (!Muxer->HasMoreAudioFrames(STREAM_DURATION))
         return NULL;
 
-    //AVFrame *frame = Muxer->GetAudioTmpFrame()->GetHandle();
     GFrame *frame1 = Muxer->GetAudioTmpFrame();
     int j, i, v;
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
@@ -223,8 +212,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
     }
 
     frame1->SetPTS(Muxer->GetAudioNextPts());
-    //frame1->GetHandle()->pts = ost->next_pts;
-    //ost->next_pts  += frame1->GetNBSamples();
+
     Muxer->AddAudioNextPts(frame1->GetNBSamples());
 
     return frame1;
@@ -260,8 +248,6 @@ static int write_audio_frame(OutputStream *ost)
             return -1;
 
         /* convert to destination format */
-        //ret = Muxer->GetSwrContext()->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
-        //                 (const uint8_t **)frame->GetHandle()->data, frame->GetHandle()->nb_samples);
         ret = Muxer->SwrConvertAudio(dst_nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
