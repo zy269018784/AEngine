@@ -395,8 +395,10 @@ static GFrame *get_video_frame(OutputStream *ost)
     if (VideoCodecContext->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
         /* as we only generate a YUV420P picture, we must convert it
          * to the codec pixel format if needed */
-        if (!ost->sws_ctx) {
-            ost->sws_ctx = new GSwsContext();
+        if (!Muxer->GetSwsContext()) {
+            //ost->sws_ctx = new GSwsContext();
+            Muxer->AllocSwsContext();
+            ost->sws_ctx = Muxer->GetSwsContext();
             ost->sws_ctx->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
                                           AV_PIX_FMT_YUV420P,
                                           VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
