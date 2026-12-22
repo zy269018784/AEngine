@@ -336,6 +336,7 @@ namespace GMultiMedia
         }
 
         while (ret >= 0) {
+            // Read encoded data from the encoder.
             ret = c->ReceivePacket(pkt);
             if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
                 break;
