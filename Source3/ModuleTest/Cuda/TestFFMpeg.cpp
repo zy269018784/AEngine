@@ -146,11 +146,8 @@ static int add_stream(OutputStream *ost,
         break;
     }
 
-    //printf("ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
-   // printf("ost->enc, CodecContext handle %p %p\n", ost->enc->GetHandle(), CodecContext->GetHandle());
     /* Some formats want stream headers to be separate. */
     if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
-        //ost->enc->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         CodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     return 0;
@@ -235,7 +232,7 @@ static AVFrame *get_audio_frame(OutputStream *ost)
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
     AVRational ra = { 1, 1 };
     /* check if we want to generate more frames */
-    if (av_compare_ts(ost->next_pts, ost->enc->GetHandle()->time_base,
+    if (av_compare_ts(ost->next_pts, Muxer->GetAudioCodecContext()->GetHandle()->time_base,
                       STREAM_DURATION, ra) > 0)
         return NULL;
 
