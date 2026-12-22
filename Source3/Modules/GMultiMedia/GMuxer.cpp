@@ -912,4 +912,13 @@ namespace GMultiMedia
         }
         return ret;
     }
+
+    int GMuxer::AvioClosep()
+    {
+        int ret = 0;
+        auto fmt = FormatContext->GetHandle()->oformat;
+        if (!(fmt->flags & AVFMT_NOFILE))
+            ret = FormatContext->AvioClosep();
+        return ret;
+    }
 }

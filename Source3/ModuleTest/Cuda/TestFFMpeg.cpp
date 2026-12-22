@@ -278,10 +278,7 @@ int TestFFMpeg(int argc, char **argv)
     if (!Muxer->GetFormatContext())
         return 1;
 
-    auto oc = Muxer->GetFormatContext();
 
-    fmt = Muxer->GetFormatContext()->GetHandle()->oformat;
- 
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
@@ -298,7 +295,7 @@ int TestFFMpeg(int argc, char **argv)
     }
 
  
-    oc->DumpFormat(0, filename, 1);
+    Muxer->GetFormatContext()->DumpFormat(0, filename, 1);
 
     ret = Muxer->AvioOpen(filename, AVIO_FLAG_WRITE);
     if (ret < 0) {
@@ -327,12 +324,10 @@ int TestFFMpeg(int argc, char **argv)
     /* Close each codec. */
     Muxer->Free();
 
-    if (!(fmt->flags & AVFMT_NOFILE))
-        /* Close the output file. */
-        oc->AvioClosep();
-
+    Muxer->AvioClosep();
+    
     /* free the stream */
-    oc->Free();
+    Muxer->GetFormatContext()->Free();
  
     return 0;
 }

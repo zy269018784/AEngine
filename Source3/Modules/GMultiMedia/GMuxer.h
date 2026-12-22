@@ -138,6 +138,7 @@ namespace GMultiMedia
         void Free();
 
         int AvioOpen(const char *url, int flags);
+        int AvioClosep();
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
