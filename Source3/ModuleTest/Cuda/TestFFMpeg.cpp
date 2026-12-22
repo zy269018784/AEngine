@@ -51,53 +51,6 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
 }
 
-/* Add an output stream. */
-static int AddVideoStream(int BitRate, int Width, int Height,
-                   int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
-{
-    Muxer->AllocVideoPacket();
-    if (!Muxer->GetVideoPacket()) {
-        fprintf(stderr, "Could not allocate AVPacket\n");
-        return -1;
-    }
-
-
-    if (Muxer->AddVideoStream(TimeBase))
-    {
-        fprintf(stderr, "Could not allocate stream\n");
-        return -1;
-    }
-
-    if (Muxer->AddVideoCodecContext(BitRate, Width, Height, Muxer->GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
-    {
-        fprintf(stderr, "Could not alloc an encoding context\n");
-        return -1;
-    }
-    return 0;
-}
-
-static int AddAudioStream(int BitRate, int SampleRate, AVChannelLayout *Layout)
-{
-    Muxer->AllocAudioPacket();
-    if (!Muxer->GetAudioPacket()) {
-        fprintf(stderr, "Could not allocate AVPacket\n");
-        return -1;
-    }
-
-    if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
-    {
-        fprintf(stderr, "Could not allocate stream\n");
-        return -1;
-    }
-
-    AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-    if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
-    {
-        fprintf(stderr, "Could not alloc an encoding context\n");
-        return -1;
-    }
-    return 0;
-}
 /**************************************************************/
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
  * 'nb_channels' channels. */
@@ -343,8 +296,6 @@ int TestFFMpeg(int argc, char **argv)
         encode_audio = 1;
     }
 
-   // Muxer->AddGlobalHeader();
-
     audio_st.t     = 0;
     audio_st.tincr = 2 * M_PI * 110.0 / Muxer->GetAudioCodecContext()->GetSampleRate();
     /* increment frequency by 110 Hz per second */
@@ -382,9 +333,6 @@ int TestFFMpeg(int argc, char **argv)
     Muxer->Free();
 
     Muxer->AvioClosep();
-    //if (!(fmt->flags & AVFMT_NOFILE))
-    //    /* Close the output file. */
-    //    oc->AvioClosep();
 
     /* free the stream */
     oc->Free();
