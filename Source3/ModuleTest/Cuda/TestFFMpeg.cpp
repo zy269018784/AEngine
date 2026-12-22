@@ -52,8 +52,6 @@ typedef struct OutputStream {
     int samples_count;
 
     float t, tincr, tincr2;
-
-    //GSwsContext *sws_ctx;
 } OutputStream;
 
 static GMuxer *Muxer = NULL;
