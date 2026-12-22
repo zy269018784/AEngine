@@ -397,7 +397,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
     GFrame *VideoFrame = Muxer->GetVideoFrame();
     AVRational ra = {1, 1};
     /* check if we want to generate more frames */
-    if (av_compare_ts(ost->next_pts, VideoCodecContext->GetHandle()->time_base,
+    if (av_compare_ts(ost->next_pts, VideoCodecContext->GetTimeBase(),
                       STREAM_DURATION, ra) > 0)
         return NULL;
 
@@ -428,7 +428,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
               ost->tmp_frame->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(VideoFrame, ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
+        fill_yuv_image(VideoFrame, ost->next_pts, VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight());
     }
 
     VideoFrame->SetPTS(ost->next_pts++);
