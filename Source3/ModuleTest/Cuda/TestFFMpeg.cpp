@@ -171,7 +171,7 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
 #endif
 }
 
-static GFrame *get_video_frame(OutputStream *ost)
+static GFrame *get_video_frame()
 {
     GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
     GFrame *VideoFrame = Muxer->GetVideoFrame();
@@ -228,7 +228,7 @@ static GFrame *get_video_frame(OutputStream *ost)
  */
 static int write_video_frame(OutputStream *ost)
 {
-    auto frame = get_video_frame(ost);
+    auto frame = get_video_frame();
     return Muxer->WriteVideoFrame(frame);
 }
 
