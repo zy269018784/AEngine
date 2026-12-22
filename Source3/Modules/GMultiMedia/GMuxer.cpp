@@ -407,7 +407,7 @@ namespace GMultiMedia
     GFrame *GMuxer::AllocFrame(enum AVPixelFormat pix_fmt, int width, int height)
     {
         GFrame *frame = new GFrame();
-        int ret;
+        int ret = 0;
 
         frame->Alloc();
         if (!frame)
