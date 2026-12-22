@@ -547,7 +547,7 @@ namespace GMultiMedia
         ret = VideoCodecContext->CodecOpen2(VideoCodec, &opt);
         av_dict_free(&opt);
         if (ret < 0) {
-          //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
+            //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
         }
         return ret;
     }
@@ -699,8 +699,8 @@ namespace GMultiMedia
 
     GBool GMuxer::HasVideoCodec()
     {
-       if (FormatContext->GetHandle()->oformat->video_codec != AV_CODEC_ID_NONE)
-           return true;
+        if (FormatContext->GetHandle()->oformat->video_codec != AV_CODEC_ID_NONE)
+            return true;
         return false;
     }
 
@@ -711,7 +711,7 @@ namespace GMultiMedia
         return false;
     }
 
-    int GMuxer::InitVideo(int BitRate, int Width, int Height,  int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    int GMuxer::InitVideo(int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
         int ret = 0;
         /*
@@ -726,7 +726,7 @@ namespace GMultiMedia
         /*
          * 2. 分配Stream
          */
-        if (AddVideoStream(TimeBase))
+        if (AddVideoStream(FrameRate))
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
@@ -785,6 +785,98 @@ namespace GMultiMedia
         ret = GetVideoStream()->CodecParametersFromContext(GetVideoCodecContext());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
+            return -1;
+        }
+        return 0;
+    }
+
+    int GMuxer::InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate)
+    {
+        int ret = 0;
+        int nb_samples = 0;
+
+        /*
+         * 1. 分配Packet
+         */
+        AllocAudioPacket();
+        if (!GetAudioPacket()) {
+            fprintf(stderr, "Could not allocate AVPacket\n");
+            return -1;
+        }
+
+        /*
+         * 2. 分配Stream
+         */
+        if (AddAudioStream(FrameRate))
+        {
+            fprintf(stderr, "Could not allocate stream\n");
+            return -1;
+        }
+
+        /*
+         * 3. 分配CodecContext
+         */
+        AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
+        if (AddAudioCodecContext(64000, 44100, &CL))
+        {
+            fprintf(stderr, "Could not alloc an encoding context\n");
+            return -1;
+        }
+
+        /*
+         * 4. global header
+         */
+        AudioAddGlobalHeader();
+
+        /*
+         * 5. 打开codec
+         */
+        ret = OpenAudioCodec();
+        if (ret < 0) {
+            //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
+            return -1;
+        }
+
+        //根据编码器是否支持可变帧大小走不同分支。
+        if (GetAudioCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
+            nb_samples = 10000;
+        else
+            nb_samples = GetAudioCodecContext()->GetFrameSize();
+
+        /*
+        * 5. 分配Frame
+        */
+        AllocAudioFrame(nb_samples);
+        /*
+         * 6. 分配Tmp Frame
+         */
+        AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
+
+        /* copy the stream parameters to the muxer */
+        ret = GetAudioStream()->CodecParametersFromContext(GetAudioCodecContext()->GetHandle());
+        if (ret < 0) {
+            fprintf(stderr, "Could not copy the stream parameters\n");
+            return -1;
+        }
+
+        /* create resampler context */
+        AllocSwrContext();
+        if (!GetSwrContext()->GetHandle()) {
+            fprintf(stderr, "Could not allocate resampler context\n");
+            return -1;
+        }
+
+        /* set options */
+        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "in_chlayout",       &GetAudioCodecContext()->GetHandle()->ch_layout,      0);
+        av_opt_set_int       (GetSwrContext()->GetHandle(), "in_sample_rate",     GetAudioCodecContext()->GetSampleRate(),    0);
+        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
+        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "out_chlayout",       &GetAudioCodecContext()->GetHandle()->ch_layout,      0);
+        av_opt_set_int       (GetSwrContext()->GetHandle(), "out_sample_rate",    GetAudioCodecContext()->GetSampleRate(),    0);
+        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "out_sample_fmt",     GetAudioCodecContext()->GetSampleFormat(),     0);
+
+        /* initialize the resampling context */
+        if ((ret = GetSwrContext()->Init()) < 0) {
+            fprintf(stderr, "Failed to initialize the resampling context\n");
             return -1;
         }
         return 0;

@@ -51,30 +51,6 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
 }
 
-/* Add an output stream. */
-static int AddVideoStream(int BitRate, int Width, int Height,
-                   int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
-{
-    Muxer->AllocVideoPacket();
-    if (!Muxer->GetVideoPacket()) {
-        fprintf(stderr, "Could not allocate AVPacket\n");
-        return -1;
-    }
-
-
-    if (Muxer->AddVideoStream(TimeBase))
-    {
-        fprintf(stderr, "Could not allocate stream\n");
-        return -1;
-    }
-
-    if (Muxer->AddVideoCodecContext(BitRate, Width, Height, Muxer->GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
-    {
-        fprintf(stderr, "Could not alloc an encoding context\n");
-        return -1;
-    }
-    return 0;
-}
 
 static int AddAudioStream(int BitRate, int SampleRate, AVChannelLayout *Layout)
 {
@@ -109,11 +85,11 @@ static int open_audio(OutputStream *ost)
     c = Muxer->GetAudioCodecContext();
 
     /* open it */
-    ret = Muxer->OpenAudioCodec();
-    if (ret < 0) {
-        //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
-        return -1;
-    }
+    //ret = Muxer->OpenAudioCodec();
+    //if (ret < 0) {
+    //    //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
+    //    return -1;
+    //}
 
     /* init signal generator */
     ost->t     = 0;
@@ -234,45 +210,6 @@ static int write_audio_frame(OutputStream *ost)
 
 /**************************************************************/
 /* video output */
-static int open_video(OutputStream *ost)
-{
-    int ret;
-    GCodecContext *c = Muxer->GetVideoCodecContext();
-
-    ret = Muxer->OpenVideoCodec();
-    if (ret < 0) {
-       // fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
-        return -1;
-    }
-
-    Muxer->AllocVideoFrame();
-    /* allocate and init a reusable frame */
-    if (!Muxer->GetVideoFrame()) {
-        fprintf(stderr, "Could not allocate video frame\n");
-        return -1;
-    }
-
-    /* If the output format is not YUV420P, then a temporary YUV420P
-     * picture is needed too. It is then converted to the required
-     * output format. */
-    if (c->GetHandle()->pix_fmt != STREAM_PIX_FMT) {
-        Muxer->AllocVideoTmpFrame(STREAM_PIX_FMT);
-        if (!Muxer->GetVideoTmpFrame()) {
-            fprintf(stderr, "Could not allocate temporary video frame\n");
-            return -1;
-        }
-    }
-
-    /* copy the stream parameters to the muxer */
-    ret = Muxer->GetVideoStream()->CodecParametersFromContext(c);
-    if (ret < 0) {
-        fprintf(stderr, "Could not copy the stream parameters\n");
-        return -1;
-    }
-
-    return 0;
-}
-
 /* Prepare a dummy image. */
 static void fill_yuv_image(GFrame *frame, int frame_index,
                            int width, int height)
@@ -440,9 +377,7 @@ int TestFFMpeg(int argc, char **argv)
     }
     if (Muxer->HasAudioCodec()) {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        AddAudioStream(64000, 44100, &CL);
-        Muxer->AudioAddGlobalHeader();
-        open_audio(&audio_st);
+        Muxer->InitAudio(64000, 44100, &CL, STREAM_FRAME_RATE);
         have_audio = 1;
         encode_audio = 1;
     }
