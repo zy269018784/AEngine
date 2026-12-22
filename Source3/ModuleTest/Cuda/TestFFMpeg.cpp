@@ -11,8 +11,6 @@
 #include <GMultiMedia/GSwrContext.h>
 #include <GMultiMedia/GMuxer.h>
 
-
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -35,7 +33,7 @@ using namespace GMultiMedia;
 #define STREAM_DURATION   10.0
 #define STREAM_FRAME_RATE 25 /* 25 images/s */
 #define STREAM_PIX_FMT    AV_PIX_FMT_YUV420P /* default pix_fmt */
- 
+
 #define SCALE_FLAGS SWS_BICUBIC
  
 // a wrapper around a single output AVStream
@@ -277,10 +275,6 @@ int TestFFMpeg(int argc, char **argv)
     if (!Muxer->GetFormatContext())
         return 1;
 
-    auto oc = Muxer->GetFormatContext();
-
-    fmt = Muxer->GetFormatContext()->GetHandle()->oformat;
- 
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
@@ -301,7 +295,7 @@ int TestFFMpeg(int argc, char **argv)
     /* increment frequency by 110 Hz per second */
     audio_st.tincr2 = 2 * M_PI * 110.0 / Muxer->GetAudioCodecContext()->GetSampleRate() / Muxer->GetAudioCodecContext()->GetSampleRate();
  
-    oc->DumpFormat(0, filename, 1);
+    Muxer->GetFormatContext()->DumpFormat(0, filename, 1);
  
     /* open the output file, if needed */
     ret = Muxer->AvioOpen(filename, AVIO_FLAG_WRITE);
@@ -334,8 +328,5 @@ int TestFFMpeg(int argc, char **argv)
 
     Muxer->AvioClosep();
 
-    /* free the stream */
-    oc->Free();
- 
     return 0;
 }

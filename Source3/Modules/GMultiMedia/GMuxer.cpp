@@ -900,6 +900,8 @@ namespace GMultiMedia
         AudioPacket->Free();
         AudioTmpFrame->Free();
         SwrContext->Free();
+
+        FormatContext->Free();
     }
 
     int GMuxer::AvioOpen(const char *filename, int flags)
