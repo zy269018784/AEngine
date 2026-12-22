@@ -238,7 +238,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
  * encode one audio frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
  */
-static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
+static int write_audio_frame(OutputStream *ost)
 {
     GCodecContext *c;
     GFrame *frame;
@@ -427,7 +427,7 @@ static GFrame *get_video_frame(OutputStream *ost)
  * encode one video frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
  */
-static int write_video_frame(GFormatContext *oc, OutputStream *ost)
+static int write_video_frame(OutputStream *ost)
 {
     auto frame = get_video_frame(ost);
     return Muxer->WriteVideoFrame(frame, Muxer->GetVideoPacket());
@@ -476,7 +476,7 @@ int TestFFMpeg(int argc, char **argv)
     if (!Muxer->GetGFormatContext())
         return 1;
 
-     auto oc = Muxer->GetGFormatContext();
+    auto oc = Muxer->GetGFormatContext();
 
     fmt = Muxer->GetGFormatContext()->GetHandle()->oformat;
  
@@ -526,9 +526,9 @@ int TestFFMpeg(int argc, char **argv)
         if (encode_video &&
             (!encode_audio || av_compare_ts(video_st.next_pts, Muxer->GetVideoCodecContext()->GetTimeBase(),
                                             audio_st.next_pts, Muxer->GetAudioCodecContext()->GetTimeBase()) <= 0)) {
-            encode_video = !write_video_frame(oc, &video_st);
+            encode_video = !write_video_frame(&video_st);
         } else {
-            encode_audio = !write_audio_frame(oc, &audio_st);
+            encode_audio = !write_audio_frame(&audio_st);
         }
     }
     Muxer->WriteTrailer();
