@@ -433,7 +433,7 @@ int TestFFMpeg(int argc, char **argv)
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
-        AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
+        Muxer->InitVideo(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         Muxer->VideoAddGlobalHeader();
         open_video(&video_st);
         have_video = 1;
@@ -450,7 +450,7 @@ int TestFFMpeg(int argc, char **argv)
     }
 
   //  Muxer->AddGlobalHeader();
-    
+
  
     oc->DumpFormat(0, filename, 1);
  

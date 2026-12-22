@@ -710,4 +710,35 @@ namespace GMultiMedia
             return true;
         return false;
     }
+
+    int GMuxer::InitVideo(int BitRate, int Width, int Height,  int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    {
+        /*
+         * 1. 分配Packet
+         */
+        AllocVideoPacket();
+        if (!GetVideoPacket()) {
+            fprintf(stderr, "Could not allocate AVPacket\n");
+            return -1;
+        }
+
+        /*
+         * 2. 分配Stream
+         */
+        if (AddVideoStream(TimeBase))
+        {
+            fprintf(stderr, "Could not allocate stream\n");
+            return -1;
+        }
+
+        /*
+         * 3. 分配CodecContext
+         */
+        if (AddVideoCodecContext(BitRate, Width, Height, GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
+        {
+            fprintf(stderr, "Could not alloc an encoding context\n");
+            return -1;
+        }
+        return 0;
+    }
 }

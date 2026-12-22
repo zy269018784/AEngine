@@ -130,6 +130,9 @@ namespace GMultiMedia
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();
+
+        int InitVideo(int BitRate, int Width, int Height,
+                   int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
