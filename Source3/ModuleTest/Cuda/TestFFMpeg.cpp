@@ -53,7 +53,7 @@ typedef struct OutputStream {
 
     float t, tincr, tincr2;
 
-    GSwsContext *sws_ctx;
+    //GSwsContext *sws_ctx;
 } OutputStream;
 
 static GMuxer *Muxer = NULL;
@@ -396,9 +396,8 @@ static GFrame *get_video_frame(OutputStream *ost)
         /* as we only generate a YUV420P picture, we must convert it
          * to the codec pixel format if needed */
         if (!Muxer->GetSwsContext()) {
-            //ost->sws_ctx = new GSwsContext();
             Muxer->AllocSwsContext();
-            ost->sws_ctx = Muxer->GetSwsContext();
+            //ost->sws_ctx = Muxer->GetSwsContext();
             Muxer->GetSwsContext()->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
                                           AV_PIX_FMT_YUV420P,
                                           VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
@@ -421,7 +420,6 @@ static GFrame *get_video_frame(OutputStream *ost)
 
     VideoFrame->SetPTS(ost->next_pts++);
 
-   // return VideoFrame->GetHandle();
     return VideoFrame;
 }
 
@@ -432,16 +430,9 @@ static GFrame *get_video_frame(OutputStream *ost)
 static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 {
     auto frame = get_video_frame(ost);
-    //printf("frame = %p\n", frame);
-    //printf("%p \n", frame->GetHandle());
     return Muxer->WriteVideoFrame(frame, Muxer->GetVideoPacket());
 }
 
-static void close_stream(GFormatContext *oc, OutputStream *ost)
-{
-    //ost->sws_ctx->Free();
-}
- 
 /**************************************************************/
 /* media file output */
  
@@ -550,7 +541,6 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->GetVideoPacket()->Free();
         Muxer->GetVideoTmpFrame()->Free();
         Muxer->GetSwsContext();
-        close_stream(oc, &video_st);
     }
     if (have_audio)
     {
@@ -559,7 +549,6 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->GetAudioPacket()->Free();
         Muxer->GetAudioTmpFrame()->Free();
         Muxer->GetSwrContext();
-        close_stream(oc, &audio_st);
     }
  
     if (!(fmt->flags & AVFMT_NOFILE))
