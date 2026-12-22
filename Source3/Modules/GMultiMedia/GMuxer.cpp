@@ -422,6 +422,38 @@ namespace GMultiMedia
         return AudioTmpFrame;
     }
 
+    int GMuxer::AllocVideoPacket()
+    {
+        if (!VideoPacket)
+        {
+            VideoPacket = new GPacket();
+            VideoPacket->Alloc();
+            return 0;
+        }
+        return -1;
+    }
+
+    GPacket *GMuxer::GetVideoPacket()
+    {
+        return VideoPacket;
+    }
+
+    int GMuxer::AllocAudioPacket()
+    {
+        if (!AudioPacket)
+        {
+            AudioPacket = new GPacket();
+            AudioPacket->Alloc();
+            return 0;
+        }
+        return -1;
+    }
+
+    GPacket *GMuxer::GetAudioPacket()
+    {
+        return AudioPacket;
+    }
+
     GFrame *GMuxer::AllocFrame(enum AVPixelFormat pix_fmt, int width, int height)
     {
         GFrame *frame = new GFrame();

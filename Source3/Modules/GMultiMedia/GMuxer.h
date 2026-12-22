@@ -60,6 +60,11 @@ namespace GMultiMedia
         GFrame* GetAudioFrame();
         GFrame* GetAudioTmpFrame();
 
+        int AllocVideoPacket();
+        GPacket *GetVideoPacket();
+        int AllocAudioPacket();
+        GPacket *GetAudioPacket();
+
         int OpenVideoCodec();
         int OpenAudioCodec();
 
@@ -84,6 +89,9 @@ namespace GMultiMedia
         GFrame *VideoFrame = nullptr;
         GFrame *AudioFrame = nullptr;
         GFrame *AudioTmpFrame = nullptr;
+
+        GPacket *AudioPacket = nullptr;
+        GPacket *VideoPacket = nullptr;
     };
 }
 

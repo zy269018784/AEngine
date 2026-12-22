@@ -70,12 +70,6 @@ static GMuxer *Muxer = NULL;
 static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 {
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
-
-    //printf("pts:%s pts_time:%s dts:%s dts_time:%s duration:%s duration_time:%s stream_index:%d\n",
-    //       av_ts2str(pkt->pts), av_ts2timestr(pkt->pts, time_base),
-    //       av_ts2str(pkt->dts), av_ts2timestr(pkt->dts, time_base),
-    //       av_ts2str(pkt->duration), av_ts2timestr(pkt->duration, time_base),
-    //       pkt->stream_index);
 }
 
 /* Add an output stream. */
@@ -93,16 +87,22 @@ static int add_stream(OutputStream *ost,
                 avcodec_get_name(codec_id));
         return -1;
     }
-
+#if 0
     ost->pkt = new GPacket();
     ost->pkt->Alloc();
     if (!ost->pkt) {
         fprintf(stderr, "Could not allocate AVPacket\n");
         return -1;
     }
-
+#endif
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
+        Muxer->AllocAudioPacket();
+        ost->pkt = Muxer->GetAudioPacket();
+        if (!ost->pkt) {
+            fprintf(stderr, "Could not allocate AVPacket\n");
+            return -1;
+        }
         if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
         {
             fprintf(stderr, "Could not allocate stream\n");
@@ -121,6 +121,12 @@ static int add_stream(OutputStream *ost,
     }
 
     case AVMEDIA_TYPE_VIDEO:
+        Muxer->AllocVideoPacket();
+        ost->pkt = Muxer->GetVideoPacket();
+        if (!ost->pkt) {
+            fprintf(stderr, "Could not allocate AVPacket\n");
+            return -1;
+        }
         if (Muxer->AddVideoStream(STREAM_FRAME_RATE))
         {
             fprintf(stderr, "Could not allocate stream\n");
