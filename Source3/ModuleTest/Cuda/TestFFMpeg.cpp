@@ -87,53 +87,48 @@ static int add_stream(OutputStream *ost,
                 avcodec_get_name(codec_id));
         return -1;
     }
-#if 0
-    ost->pkt = new GPacket();
-    ost->pkt->Alloc();
-    if (!ost->pkt) {
-        fprintf(stderr, "Could not allocate AVPacket\n");
-        return -1;
-    }
-#endif
+
     switch ((*codec)->type) {
     case AVMEDIA_TYPE_AUDIO: {
         Muxer->AllocAudioPacket();
-        ost->pkt = Muxer->GetAudioPacket();
-        if (!ost->pkt) {
+        if (!Muxer->GetAudioPacket()) {
             fprintf(stderr, "Could not allocate AVPacket\n");
             return -1;
         }
+        ost->pkt = Muxer->GetAudioPacket();
+
         if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
         ost->st = Muxer->GetAudioStream();
+
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        //if (Muxer->AddAudioCodecContext(*codec, 64000, 44100, &CL))
         if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-            ost->enc = Muxer->GetAudioCodecContext();
+        ost->enc = Muxer->GetAudioCodecContext();
         break;
     }
 
     case AVMEDIA_TYPE_VIDEO:
         Muxer->AllocVideoPacket();
-        ost->pkt = Muxer->GetVideoPacket();
-        if (!ost->pkt) {
+        if (!Muxer->GetVideoPacket()) {
             fprintf(stderr, "Could not allocate AVPacket\n");
             return -1;
         }
+        ost->pkt = Muxer->GetVideoPacket();
+
         if (Muxer->AddVideoStream(STREAM_FRAME_RATE))
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
         ost->st = Muxer->GetVideoStream();
-       // if (Muxer->AddVideoCodecContext(*codec, codec_id, 400000, 352, 288, ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
+
         if (Muxer->AddVideoCodecContext(400000, 352, 288, ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
@@ -146,7 +141,6 @@ static int add_stream(OutputStream *ost,
     default:
         break;
     }
-   // ost->enc = Muxer->GetLastCodecContext();
 
     /* Some formats want stream headers to be separate. */
     if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
