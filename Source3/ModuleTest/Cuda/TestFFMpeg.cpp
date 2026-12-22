@@ -255,8 +255,8 @@ static int open_video(OutputStream *ost)
     /* If the output format is not YUV420P, then a temporary YUV420P
      * picture is needed too. It is then converted to the required
      * output format. */
-    if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
-        Muxer->AllocVideoTmpFrame(AV_PIX_FMT_YUV420P);
+    if (c->GetHandle()->pix_fmt != STREAM_PIX_FMT) {
+        Muxer->AllocVideoTmpFrame(STREAM_PIX_FMT);
         if (!Muxer->GetVideoTmpFrame()) {
             fprintf(stderr, "Could not allocate temporary video frame\n");
             return -1;
