@@ -25,6 +25,9 @@ namespace GMultiMedia
         void Alloc(GCodec *codec);
         void Alloc(const AVCodec *codec);
         void Free();
+        int GetWidth();
+        int GetHeight();
+        enum AVPixelFormat  GetPixelFormat();
         void SetCodecID( enum AVCodecID codec_id);
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);

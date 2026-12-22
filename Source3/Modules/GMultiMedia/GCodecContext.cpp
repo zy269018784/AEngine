@@ -27,6 +27,21 @@ namespace GMultiMedia
         Handle = avcodec_alloc_context3(codec);
     }
 
+    int GCodecContext::GetWidth()
+    {
+        return Handle->width;
+    }
+
+    int GCodecContext::GetHeight()
+    {
+        return Handle->height;
+    }
+
+    enum AVPixelFormat GCodecContext::GetPixelFormat()
+    {
+        return Handle->pix_fmt;
+    }
+
     void GCodecContext::Free()
     {
         avcodec_free_context(&Handle);

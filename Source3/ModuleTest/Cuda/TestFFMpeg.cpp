@@ -411,10 +411,10 @@ static AVFrame *get_video_frame(OutputStream *ost)
          * to the codec pixel format if needed */
         if (!ost->sws_ctx) {
             ost->sws_ctx = new GSwsContext();
-            ost->sws_ctx->SwsGetContext(VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height,
+            ost->sws_ctx->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
                                           AV_PIX_FMT_YUV420P,
-                                          VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height,
-                                          VideoCodecContext->GetHandle()->pix_fmt,
+                                          VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
+                                          VideoCodecContext->GetPixelFormat(),
                                           SCALE_FLAGS, NULL, NULL, NULL);
             if (!ost->sws_ctx) {
                 fprintf(stderr,
