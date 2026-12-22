@@ -54,10 +54,12 @@ namespace GMultiMedia
         int WriteTrailer();
 
         int AllocVideoFrame();
+        int AllocVideoTmpFrame(enum AVPixelFormat PixelFormat);
         int AllocAudioFrame(int nb_samples);
         int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
         GFrame* GetVideoFrame();
         GFrame* GetAudioFrame();
+        GFrame* GetVideoTmpFrame();
         GFrame* GetAudioTmpFrame();
 
         int AllocVideoPacket();
@@ -87,6 +89,7 @@ namespace GMultiMedia
         enum AVCodecID AudioCodecID;
         enum AVCodecID VideoCodecID;
         GFrame *VideoFrame = nullptr;
+        GFrame *VideoTmpFrame = nullptr;
         GFrame *AudioFrame = nullptr;
         GFrame *AudioTmpFrame = nullptr;
 

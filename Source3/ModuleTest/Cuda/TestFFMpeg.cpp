@@ -54,7 +54,7 @@ typedef struct OutputStream {
     int samples_count;
  
     //GFrame *frame;
-    GFrame *tmp_frame;
+    //GFrame *tmp_frame;
 
    // GPacket *pkt;
 
@@ -182,7 +182,7 @@ static int open_audio(const AVCodec *codec,
     Muxer->AllocAudioFrame(nb_samples);
     Muxer->AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
     //ost->frame  = Muxer->GetAudioFrame();
-    ost->tmp_frame = Muxer->GetAudioTmpFrame();
+   // ost->tmp_frame = Muxer->GetAudioTmpFrame();
 
     /* copy the stream parameters to the muxer */
     ret = Muxer->GetAudioStream()->CodecParametersFromContext(c->GetHandle());
@@ -221,8 +221,8 @@ static int open_audio(const AVCodec *codec,
  * 'nb_channels' channels. */
 static AVFrame *get_audio_frame(OutputStream *ost)
 {
-    AVFrame *frame = ost->tmp_frame->GetHandle();
-    GFrame *frame1 = ost->tmp_frame;
+    AVFrame *frame = Muxer->GetAudioTmpFrame()->GetHandle();
+    GFrame *frame1 = Muxer->GetAudioTmpFrame();
     int j, i, v;
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
     AVRational ra = { 1, 1 };
@@ -321,10 +321,11 @@ static int open_video(OutputStream *ost, AVDictionary *opt_arg)
     /* If the output format is not YUV420P, then a temporary YUV420P
      * picture is needed too. It is then converted to the required
      * output format. */
-    ost->tmp_frame = NULL;
+   // ost->tmp_frame = NULL;
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
-        ost->tmp_frame = GMuxer::AllocFrame(AV_PIX_FMT_YUV420P, c->GetHandle()->width, c->GetHandle()->height);
-        if (!ost->tmp_frame) {
+       // ost->tmp_frame = GMuxer::AllocFrame(AV_PIX_FMT_YUV420P, c->GetHandle()->width, c->GetHandle()->height);
+        Muxer->AllocVideoTmpFrame(AV_PIX_FMT_YUV420P);
+        if (!Muxer->GetVideoTmpFrame()) {
             fprintf(stderr, "Could not allocate temporary video frame\n");
             return -1;
         }
@@ -421,10 +422,10 @@ static AVFrame *get_video_frame(OutputStream *ost)
                 return nullptr;
             }
         }
-        fill_yuv_image(ost->tmp_frame, ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
+        fill_yuv_image(Muxer->GetAudioTmpFrame(), ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
 
-        ost->sws_ctx->SwsScale((const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
-              ost->tmp_frame->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
+        ost->sws_ctx->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
+              Muxer->GetAudioTmpFrame()->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
         fill_yuv_image(VideoFrame, ost->next_pts, VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight());
@@ -448,7 +449,7 @@ static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
    // ost->frame->Free();
-    ost->tmp_frame->Free();
+   // ost->tmp_frame->Free();
     //ost->pkt->Free();
     ost->sws_ctx->Free();
 }
@@ -564,6 +565,7 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->GetVideoCodecContext()->Free();
         Muxer->GetVideoFrame()->Free();
         Muxer->GetVideoPacket()->Free();
+        Muxer->GetVideoTmpFrame()->Free();
         close_stream(oc, &video_st);
     }
     if (have_audio)
@@ -571,6 +573,7 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->GetAudioCodecContext()->Free();
         Muxer->GetAudioFrame()->Free();
         Muxer->GetAudioPacket()->Free();
+        Muxer->GetAudioTmpFrame()->Free();
         close_stream(oc, &audio_st);
     }
  

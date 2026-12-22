@@ -389,6 +389,14 @@ namespace GMultiMedia
         return 0;
     }
 
+    int GMuxer::AllocVideoTmpFrame(enum AVPixelFormat PixelFormat)
+    {
+        VideoTmpFrame =  AllocFrame(PixelFormat,
+                                    VideoCodecContext->GetHandle()->width,
+                                    VideoCodecContext->GetHandle()->height);
+        return 0;
+    }
+
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
         AudioFrame = GMuxer::AllocAudioFrame(AudioCodecContext->GetSampleFormat(),
@@ -416,6 +424,12 @@ namespace GMultiMedia
     {
         return AudioFrame;
     }
+
+    GFrame* GMuxer::GetVideoTmpFrame()
+    {
+        return VideoTmpFrame;
+    }
+
 
     GFrame* GMuxer::GetAudioTmpFrame()
     {
