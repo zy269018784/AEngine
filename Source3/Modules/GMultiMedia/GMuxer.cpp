@@ -747,7 +747,7 @@ namespace GMultiMedia
         /* If the output format is not YUV420P, then a temporary YUV420P
          * picture is needed too. It is then converted to the required
          * output format. */
-        if (GetVideoCodecContext()->GetHandle()->pix_fmt != PixelFormat) {
+        if (GetVideoCodecContext()->GetPixelFormat() != PixelFormat) {
             AllocVideoTmpFrame(PixelFormat);
             if (!GetVideoTmpFrame()) {
                 fprintf(stderr, "Could not allocate temporary video frame\n");

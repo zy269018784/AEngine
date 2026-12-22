@@ -41,6 +41,11 @@ namespace GMultiMedia
         void SetMaxBFrames(int Count);
         void SetMaxBDecision(int Count);
         void SetGopSize(int Size);
+        /*
+         *  encoding: Set by user.
+         *  decoding: Set by user if known, overridden by libavcodec while
+         *             parsing the data.
+         */
         void SetPixelFormat(AVPixelFormat Format);
         void SetSampleFormat(AVSampleFormat Format);
         int CodecOpen2(const AVCodec *codec, AVDictionary **options);
