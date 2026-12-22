@@ -212,11 +212,8 @@ static GFrame *get_audio_frame(OutputStream *ost)
     int j, i, v;
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
     AVRational ra = { 1, 1 };
-    /* check if we want to generate more frames */
-    //if (av_compare_ts(Muxer->GetAudioNextPts(), Muxer->GetAudioCodecContext()->GetHandle()->time_base,
-    //                  STREAM_DURATION, ra) > 0)
-    //    return NULL;
 
+    /* check if we want to generate more frames */
     if (!Muxer->HasMoreAudioFrames(STREAM_DURATION))
         return NULL;
 
@@ -376,11 +373,9 @@ static GFrame *get_video_frame(OutputStream *ost)
 {
     GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
     GFrame *VideoFrame = Muxer->GetVideoFrame();
-    //printf("VideoFrame %p\n", VideoFrame);
-    AVRational ra = {1, 1};
+
     /* check if we want to generate more frames */
-    if (av_compare_ts(Muxer->GetVideoNextPts(), VideoCodecContext->GetTimeBase(),
-                      STREAM_DURATION, ra) > 0)
+    if (!Muxer->HasMoreVideoFrames(STREAM_DURATION))
     {
         printf("return NULL;\n");
         return NULL;
