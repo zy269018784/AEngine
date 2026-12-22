@@ -184,13 +184,8 @@ static int open_audio(const AVCodec *codec,
     Muxer->AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
     ost->frame  = Muxer->GetAudioFrame();
     ost->tmp_frame = Muxer->GetAudioTmpFrame();
-   // ost->frame     = GMuxer::AllocAudioFrame(c->GetHandle()->sample_fmt, &c->GetHandle()->ch_layout,
-   //                                    c->GetHandle()->sample_rate, nb_samples);
-    //ost->tmp_frame = GMuxer::AllocAudioFrame(AV_SAMPLE_FMT_S16, &c->GetHandle()->ch_layout,
-    //                                   c->GetHandle()->sample_rate, nb_samples);
 
     /* copy the stream parameters to the muxer */
-    //ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
     ret = ost->st->CodecParametersFromContext(c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
