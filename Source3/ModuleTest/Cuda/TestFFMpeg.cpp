@@ -296,7 +296,8 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return Muxer->WriteFrame(oc, c, ost->st, frame, ost->pkt);
+    return Muxer->WriteAudioFrame(frame, ost->pkt);
+  //  return Muxer->WriteFrame(oc, c, ost->st, frame, ost->pkt);
 }
 
 /**************************************************************/
