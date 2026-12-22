@@ -54,7 +54,6 @@ typedef struct OutputStream {
     float t, tincr, tincr2;
 
     GSwsContext *sws_ctx;
-    GSwrContext *swr_ctx;
 } OutputStream;
 
 static GMuxer *Muxer = NULL;
@@ -184,24 +183,21 @@ static int open_audio(const AVCodec *codec,
 
     /* create resampler context */
     Muxer->AllocSwrContext();
-    ost->swr_ctx = Muxer->GetSwrContext();
-    //ost->swr_ctx = new GSwrContext();
-    //ost->swr_ctx->Alloc();
-    if (!ost->swr_ctx) {
+    if (!Muxer->GetSwrContext()->GetHandle()) {
         fprintf(stderr, "Could not allocate resampler context\n");
         return -1;
     }
 
     /* set options */
-    av_opt_set_chlayout  (ost->swr_ctx->GetHandle(), "in_chlayout",       &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (ost->swr_ctx->GetHandle(), "in_sample_rate",     c->GetHandle()->sample_rate,    0);
-    av_opt_set_sample_fmt(ost->swr_ctx->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
-    av_opt_set_chlayout  (ost->swr_ctx->GetHandle(), "out_chlayout",      &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (ost->swr_ctx->GetHandle(), "out_sample_rate",    c->GetHandle()->sample_rate,    0);
-    av_opt_set_sample_fmt(ost->swr_ctx->GetHandle(), "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
+    av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "in_chlayout",       &c->GetHandle()->ch_layout,      0);
+    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "in_sample_rate",     c->GetHandle()->sample_rate,    0);
+    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
+    av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "out_chlayout",      &c->GetHandle()->ch_layout,      0);
+    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "out_sample_rate",    c->GetHandle()->sample_rate,    0);
+    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
 
     /* initialize the resampling context */
-    if ((ret = ost->swr_ctx->Init()) < 0) {
+    if ((ret = Muxer->GetSwrContext()->Init()) < 0) {
         fprintf(stderr, "Failed to initialize the resampling context\n");
         return -1;
     }
@@ -256,8 +252,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
     if (frame) {
         /* convert samples from native format to destination codec format, using the resampler */
         /* compute destination number of samples */
-        //dst_nb_samples = swr_get_delay(ost->swr_ctx->GetHandle(), c->GetHandle()->sample_rate) + frame->nb_samples;
-        dst_nb_samples = ost->swr_ctx->SwrGetDelay(c->GetHandle()->sample_rate) + frame->GetHandle()->nb_samples;
+        dst_nb_samples = Muxer->GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + frame->GetHandle()->nb_samples;
         av_assert0(dst_nb_samples == frame->GetHandle()->nb_samples);
 
         /* when we pass a frame to the encoder, it may keep a reference to it
@@ -269,7 +264,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
             return -1;
 
         /* convert to destination format */
-        ret = ost->swr_ctx->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
+        ret = Muxer->GetSwrContext()->SwrConvert(Muxer->GetAudioFrame()->GetHandle()->data, dst_nb_samples,
                          (const uint8_t **)frame->GetHandle()->data, frame->GetHandle()->nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
