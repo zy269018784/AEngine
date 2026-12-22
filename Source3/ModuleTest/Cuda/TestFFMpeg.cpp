@@ -458,13 +458,10 @@ int TestFFMpeg(int argc, char **argv)
     oc->DumpFormat(0, filename, 1);
  
     /* open the output file, if needed */
-    if (!(fmt->flags & AVFMT_NOFILE)) {
-        ret = avio_open(&oc->GetHandle()->pb, filename, AVIO_FLAG_WRITE);
-        if (ret < 0) {
-            //fprintf(stderr, "Could not open '%s': %s\n", filename,
-            //        av_err2str(ret));
-            return 1;
-        }
+    ret = Muxer->AvioOpen(filename, AVIO_FLAG_WRITE);
+    if (ret < 0) {
+        fprintf(stderr, "Could not open '%s': %d\n", filename,  ret);
+        return 1;
     }
 
     /* Write the stream header, if any. */
