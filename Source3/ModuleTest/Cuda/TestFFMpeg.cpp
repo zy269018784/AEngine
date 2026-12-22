@@ -52,8 +52,27 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 }
 
 /* Add an output stream. */
-static int AddVideoStream()
+static int AddVideoStream(int BitRate, int Width, int Height,
+                   int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
 {
+    Muxer->AllocVideoPacket();
+    if (!Muxer->GetVideoPacket()) {
+        fprintf(stderr, "Could not allocate AVPacket\n");
+        return -1;
+    }
+
+
+    if (Muxer->AddVideoStream(TimeBase))
+    {
+        fprintf(stderr, "Could not allocate stream\n");
+        return -1;
+    }
+
+    if (Muxer->AddVideoCodecContext(BitRate, Width, Height, Muxer->GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
+    {
+        fprintf(stderr, "Could not alloc an encoding context\n");
+        return -1;
+    }
     return 0;
 }
 
@@ -120,24 +139,9 @@ static int add_stream(OutputStream *ost,
     }
 
     case AVMEDIA_TYPE_VIDEO:
-        Muxer->AllocVideoPacket();
-        if (!Muxer->GetVideoPacket()) {
-            fprintf(stderr, "Could not allocate AVPacket\n");
-            return -1;
-        }
 
-        if (Muxer->AddVideoStream(STREAM_FRAME_RATE))
-        {
-            fprintf(stderr, "Could not allocate stream\n");
-            return -1;
-        }
+        AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
 
-        if (Muxer->AddVideoCodecContext(400000, 352, 288, Muxer->GetVideoStream()->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
-        {
-            fprintf(stderr, "Could not alloc an encoding context\n");
-            return -1;
-        }
-        CodecContext = Muxer->GetVideoCodecContext();
         break;
 
     default:
@@ -483,7 +487,8 @@ int TestFFMpeg(int argc, char **argv)
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (fmt->video_codec != AV_CODEC_ID_NONE) {
-        add_stream(&video_st,  &video_codec, fmt->video_codec);
+      //  add_stream(&video_st,  &video_codec, fmt->video_codec);
+        AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         have_video = 1;
         encode_video = 1;
     }
