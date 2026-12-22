@@ -270,11 +270,11 @@ int TestFFMpeg(int argc, char **argv)
     }
  
     /* allocate the output media context */
-    Muxer->AllocOutputContext2(NULL, NULL, filename);
-    if (!Muxer->GetFormatContext()) {
-        printf("Could not deduce output format from file extension: using MPEG.\n");
-        Muxer->AllocOutputContext2(NULL, "mpeg", filename);
-    }
+    Muxer->AllocOutputContext2(NULL, NULL, "mpeg", filename);
+    //if (!Muxer->GetFormatContext()) {
+    //    printf("Could not deduce output format from file extension: using MPEG.\n");
+    //    Muxer->AllocOutputContext2(NULL, "mpeg", filename);
+    //}
     if (!Muxer->GetFormatContext())
         return 1;
 
@@ -294,7 +294,6 @@ int TestFFMpeg(int argc, char **argv)
         encode_audio = 1;
     }
 
- 
     Muxer->GetFormatContext()->DumpFormat(0, filename, 1);
 
     ret = Muxer->AvioOpen(filename, AVIO_FLAG_WRITE);

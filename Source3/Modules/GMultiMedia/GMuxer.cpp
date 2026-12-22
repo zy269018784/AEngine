@@ -364,6 +364,21 @@ namespace GMultiMedia
         return ret == AVERROR_EOF ? 1 : 0;
     }
 
+    int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *format_name2, const char *filename)
+    {
+        /* allocate the output media context */
+        AllocOutputContext2(NULL, NULL, filename);
+        if (!GetFormatContext()) {
+            printf("Could not deduce output format from file extension: using MPEG.\n");
+            AllocOutputContext2(NULL, format_name2, filename);
+        }
+
+        if (!GetFormatContext())
+            return -1;
+
+        return 0;
+    }
+
     int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
     {
         int ret = -1;

@@ -75,6 +75,7 @@ namespace GMultiMedia
         int WriteAudioFrame(GFrame *frame);
         //int WriteAudioFrame(AVFrame *frame);
 
+        int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *format_name2, const char *filename);
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetFormatContext();
         int WriteHeader(AVDictionary **options);
