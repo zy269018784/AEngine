@@ -47,7 +47,7 @@ extern  "C" {
  
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
-    GStream *st;
+   // GStream *st;
  
     /* pts of the next frame that will be generated */
     int64_t next_pts;
@@ -101,7 +101,7 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
-        ost->st = Muxer->GetAudioStream();
+      //  ost->st = Muxer->GetAudioStream();
 
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
@@ -126,9 +126,9 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
-        ost->st = Muxer->GetVideoStream();
+       // ost->st = Muxer->GetVideoStream();
 
-        if (Muxer->AddVideoCodecContext(400000, 352, 288, ost->st->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
+        if (Muxer->AddVideoCodecContext(400000, 352, 288, Muxer->GetVideoStream()->GetTimeBase(), STREAM_PIX_FMT, 12,  2, 2))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -185,7 +185,7 @@ static int open_audio(const AVCodec *codec,
     ost->tmp_frame = Muxer->GetAudioTmpFrame();
 
     /* copy the stream parameters to the muxer */
-    ret = ost->st->CodecParametersFromContext(c->GetHandle());
+    ret = Muxer->GetAudioStream()->CodecParametersFromContext(c->GetHandle());
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         return -1;
@@ -332,7 +332,7 @@ static int open_video(OutputStream *ost, AVDictionary *opt_arg)
 
     /* copy the stream parameters to the muxer */
    // ret = avcodec_parameters_from_context(ost->st->GetHandle()->codecpar, c->GetHandle());
-    ret = ost->st->CodecParametersFromContext(c);
+    ret = Muxer->GetVideoStream()->CodecParametersFromContext(c);
     if (ret < 0) {
         fprintf(stderr, "Could not copy the stream parameters\n");
         return -1;
