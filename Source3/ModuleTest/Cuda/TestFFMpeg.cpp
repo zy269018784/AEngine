@@ -393,7 +393,8 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
 
 static AVFrame *get_video_frame(OutputStream *ost)
 {
-    GCodecContext *c = ost->enc;
+    GCodecContext *c = Muxer->GetVideoCodecContext();
+    GFrame *VideoFrame = Muxer->GetVideoFrame();
     AVRational ra = {1, 1};
     /* check if we want to generate more frames */
     if (av_compare_ts(ost->next_pts, c->GetHandle()->time_base,
@@ -402,7 +403,7 @@ static AVFrame *get_video_frame(OutputStream *ost)
 
     /* when we pass a frame to the encoder, it may keep a reference to it
      * internally; make sure we do not overwrite it here */
-    if (ost->frame->MakeWritable() < 0)
+    if (VideoFrame->MakeWritable() < 0)
         return nullptr;
 
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
@@ -422,22 +423,17 @@ static AVFrame *get_video_frame(OutputStream *ost)
             }
         }
         fill_yuv_image(ost->tmp_frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
-       // sws_scale(ost->sws_ctx->GetHandle(), (const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
-       //           ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
-       //           ost->frame->GetHandle()->linesize);
 
         ost->sws_ctx->SwsScale((const uint8_t * const *) ost->tmp_frame->GetHandle()->data,
-              ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, ost->frame->GetHandle()->data,
-              ost->frame->GetHandle()->linesize);
+              ost->tmp_frame->GetHandle()->linesize, 0, c->GetHandle()->height, VideoFrame->GetHandle()->data,
+              VideoFrame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(ost->frame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
+        fill_yuv_image(VideoFrame, ost->next_pts, c->GetHandle()->width, c->GetHandle()->height);
     }
 
-    //ost->frame->GetHandle()->pts = ost->next_pts++;
+    VideoFrame->SetPTS(ost->next_pts++);
 
-    ost->frame->SetPTS(ost->next_pts++);
-
-    return ost->frame->GetHandle();
+    return VideoFrame->GetHandle();
 }
 
 /*
