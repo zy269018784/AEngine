@@ -48,7 +48,7 @@ extern  "C" {
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
     GStream *st;
-    GCodecContext *enc;
+   // GCodecContext *enc;
  
     /* pts of the next frame that will be generated */
     int64_t next_pts;
@@ -110,9 +110,9 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-        ost->enc = Muxer->GetAudioCodecContext();
+      //  ost->enc = Muxer->GetAudioCodecContext();
         CodecContext = Muxer->GetAudioCodecContext();
-        printf("audio ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
+        //printf("audio ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
         break;
     }
 
@@ -136,9 +136,9 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-        ost->enc = Muxer->GetVideoCodecContext();
+      //  ost->enc = Muxer->GetVideoCodecContext();
         CodecContext = Muxer->GetVideoCodecContext();
-        printf("video ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
+       // printf("video ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
         break;
 
     default:
@@ -452,7 +452,7 @@ static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
-    ost->enc->Free();
+   // ost->enc->Free();
     ost->frame->Free();
     ost->tmp_frame->Free();
     ost->pkt->Free();
@@ -561,12 +561,20 @@ int TestFFMpeg(int argc, char **argv)
         }
     }
     Muxer->WriteTrailer();
- 
+
+
+
     /* Close each codec. */
     if (have_video)
+    {
+        Muxer->GetVideoCodecContext()->Free();
         close_stream(oc, &video_st);
+    }
     if (have_audio)
+    {
+        Muxer->GetAudioCodecContext()->Free();
         close_stream(oc, &audio_st);
+    }
  
     if (!(fmt->flags & AVFMT_NOFILE))
         /* Close the output file. */
