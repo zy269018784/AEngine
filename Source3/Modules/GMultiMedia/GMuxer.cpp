@@ -765,6 +765,9 @@ namespace GMultiMedia
             return -1;
         }
 
+        /*
+         * 6. 分配Tmp Frame
+         */
         /* If the output format is not YUV420P, then a temporary YUV420P
          * picture is needed too. It is then converted to the required
          * output format. */
@@ -776,7 +779,9 @@ namespace GMultiMedia
             }
         }
 
-        /* copy the stream parameters to the muxer */
+        /*
+         * 7. 拷贝流参数到muxer
+         */
         ret = GetVideoStream()->CodecParametersFromContext(GetVideoCodecContext());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
