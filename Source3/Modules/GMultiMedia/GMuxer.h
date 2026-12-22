@@ -68,12 +68,12 @@ namespace GMultiMedia
          *         @c 0 when more frames may still be encoded,
          *         negative value on error.
          */
-        int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt);
+        int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt);
 
         int WriteVideoFrame(GFrame *frame);
-        int WriteVideoFrame(AVFrame *frame);
+       // int WriteVideoFrame(AVFrame *frame);
         int WriteAudioFrame(GFrame *frame);
-        int WriteAudioFrame(AVFrame *frame);
+        //int WriteAudioFrame(AVFrame *frame);
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetFormatContext();

@@ -136,6 +136,11 @@ namespace GMultiMedia
 
     int GCodecContext::SendFrame(const GFrame *Frame)
     {
+        /*
+         * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
+         */
+        if (!Frame)
+            return avcodec_send_frame(Handle, nullptr);
         return avcodec_send_frame(Handle, Frame->GetHandle());
     }
 

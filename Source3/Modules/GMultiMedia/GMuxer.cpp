@@ -291,12 +291,12 @@ namespace GMultiMedia
     //     //return Streams.Last();
     // }
 
-    int GMuxer::WriteVideoFrame(AVFrame *frame)
-    {
-       //if (!frame)
-       //    return 0;
-        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
-    }
+    //int GMuxer::WriteVideoFrame(AVFrame *frame)
+    //{
+    //   //if (!frame)
+    //   //    return 0;
+    //    return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
+    //}
 
     int GMuxer::WriteVideoFrame(GFrame *frame)
     {
@@ -305,13 +305,13 @@ namespace GMultiMedia
          */
         if (!frame)
             return WriteFrame(FormatContext, VideoCodecContext, VideoStream, nullptr, VideoPacket);
-        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame->GetHandle(), VideoPacket);
+        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
     }
 
-    int GMuxer::WriteAudioFrame(AVFrame *frame)
-    {
-        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
-    }
+    //int GMuxer::WriteAudioFrame(AVFrame *frame)
+    //{
+    //    return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
+    //}
 
     int GMuxer::WriteAudioFrame(GFrame *frame)
     {
@@ -320,10 +320,10 @@ namespace GMultiMedia
          */
         if (!frame)
             return WriteFrame(FormatContext, AudioCodecContext, AudioStream, nullptr, AudioPacket);
-        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame->GetHandle(), AudioPacket);
+        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
     }
 
-    int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
+    int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt)
     {
         int ret;
 
