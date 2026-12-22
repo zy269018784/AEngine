@@ -10,6 +10,7 @@ extern "C" {
     #include <libavformat/avio.h>
     #include <libavdevice/avdevice.h>
     #include <libavfilter/avfilter.h>
+    #include <libavutil/error.h>
 }
 using namespace GCore;
 namespace GMultiMedia
@@ -52,6 +53,9 @@ namespace GMultiMedia
         int AllocAudioFrame();
         GFrame* GetVideoFrame();
         GFrame* GetAudioFrame();
+
+        int OpenVideoCodec();
+        int OpenAudioCodec();
 
         static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
     private:

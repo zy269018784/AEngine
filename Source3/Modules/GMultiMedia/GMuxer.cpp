@@ -8,6 +8,8 @@
 
 #include "GMath/Types/GTransform.h"
 
+
+
 namespace GMultiMedia
 {
     GMuxer::GMuxer(GObject* Parent) : GObject(Parent)
@@ -414,5 +416,24 @@ namespace GMultiMedia
         }
 
         return frame;
+    }
+
+    int GMuxer::OpenVideoCodec()
+    {
+        int ret = 0;
+        AVDictionary *opt_arg = nullptr;
+        AVDictionary *opt = nullptr;
+        av_dict_copy(&opt, opt_arg, 0);
+        ret = VideoCodecContext->CodecOpen2(VideoCodec, &opt);
+        av_dict_free(&opt);
+        if (ret < 0) {
+          //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
+        }
+        return ret;
+    }
+
+    int GMuxer::OpenAudioCodec()
+    {
+        return 0;
     }
 }
