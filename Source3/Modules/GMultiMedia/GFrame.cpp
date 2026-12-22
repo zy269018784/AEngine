@@ -1,4 +1,5 @@
 #include <GMultiMedia/GFrame.h>
+#include <GCore/Util/BitOps.h>
 
 namespace GMultiMedia
 {
@@ -89,6 +90,18 @@ namespace GMultiMedia
 
     int GFrame::GetBuffer()
     {
+        /*
+         * @warning: if frame already has been allocated, calling this function will
+         *           leak memory. In addition, undefined behavior can occur in certain
+         *           cases.
+         */
+        /*
+         * ffmpeg文档说了二次调用会内存泄露
+         * 防止二次调用av_frame_get_buffer, 造成内存泄露.
+         */
+        if (BitTest(Flags, static_cast<int>(GFrame::FlagBits::BufferAllocated)))
+            return 0;
+        BitSet(Flags, static_cast<int>(GFrame::FlagBits::BufferAllocated));
         return av_frame_get_buffer(Handle, 0);
     }
 

@@ -2,6 +2,7 @@
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
 #include <GMath/Types/GTypeDeclaration.h>
+#include <GMath/Types/BasicTypes.h>
 extern "C" {
     #include <libavcodec/avcodec.h>
     #include <libavformat/avformat.h>
@@ -16,6 +17,11 @@ namespace GMultiMedia
 {
     class GEXPORT GFrame : public GObject
     {
+    public:
+        enum class FlagBits : GUInt32
+        {
+            BufferAllocated = 0x0
+        };
     public:
         GFrame(GObject* Parent = nullptr);
         ~GFrame();
@@ -78,6 +84,7 @@ namespace GMultiMedia
         GUInt8 *GetData();
     private:
         AVFrame *Handle;
+        GUInt32 Flags = 0;
     };
 }
 
