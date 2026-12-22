@@ -48,7 +48,6 @@ extern  "C" {
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
     GStream *st;
-   // GCodecContext *enc;
  
     /* pts of the next frame that will be generated */
     int64_t next_pts;
@@ -110,9 +109,7 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-      //  ost->enc = Muxer->GetAudioCodecContext();
         CodecContext = Muxer->GetAudioCodecContext();
-        //printf("audio ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
         break;
     }
 
@@ -136,9 +133,7 @@ static int add_stream(OutputStream *ost,
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
-      //  ost->enc = Muxer->GetVideoCodecContext();
         CodecContext = Muxer->GetVideoCodecContext();
-       // printf("video ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
         break;
 
     default:
@@ -452,7 +447,6 @@ static int write_video_frame(GFormatContext *oc, OutputStream *ost)
 
 static void close_stream(GFormatContext *oc, OutputStream *ost)
 {
-   // ost->enc->Free();
     ost->frame->Free();
     ost->tmp_frame->Free();
     ost->pkt->Free();
