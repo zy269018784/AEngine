@@ -27,6 +27,9 @@ namespace GMultiMedia
         unsigned int GetNBStreams();
 
         int InterleavedWriteFrame(AVPacket *pkt);
+        /*
+         * Write a packet to an output media file ensuring correct interleaving.
+         */
         int InterleavedWriteFrame(GPacket *pkt);
 
         int AvioOpen(const char *url, int flags);
