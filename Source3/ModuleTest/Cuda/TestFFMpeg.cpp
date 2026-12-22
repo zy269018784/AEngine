@@ -157,9 +157,9 @@ static int open_audio(OutputStream *ost)
 
     /* init signal generator */
     ost->t     = 0;
-    ost->tincr = 2 * M_PI * 110.0 / c->GetHandle()->sample_rate;
+    ost->tincr = 2 * M_PI * 110.0 / c->GetSampleRate();
     /* increment frequency by 110 Hz per second */
-    ost->tincr2 = 2 * M_PI * 110.0 / c->GetHandle()->sample_rate / c->GetHandle()->sample_rate;
+    ost->tincr2 = 2 * M_PI * 110.0 / c->GetSampleRate() / c->GetSampleRate();
 
     //根据编码器是否支持可变帧大小走不同分支。
     if (c->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
@@ -186,11 +186,11 @@ static int open_audio(OutputStream *ost)
 
     /* set options */
     av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "in_chlayout",       &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "in_sample_rate",     c->GetHandle()->sample_rate,    0);
+    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "in_sample_rate",     c->GetSampleRate(),    0);
     av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
     av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "out_chlayout",      &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "out_sample_rate",    c->GetHandle()->sample_rate,    0);
-    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "out_sample_fmt",     c->GetHandle()->sample_fmt,     0);
+    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "out_sample_rate",    c->GetSampleRate(),    0);
+    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "out_sample_fmt",     c->GetSampleFormat(),     0);
 
     /* initialize the resampling context */
     if ((ret = Muxer->GetSwrContext()->Init()) < 0) {
