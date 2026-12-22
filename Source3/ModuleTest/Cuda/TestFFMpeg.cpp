@@ -270,8 +270,8 @@ static int write_audio_frame(OutputStream *ost)
             return -1;
         }
         frame = Muxer->GetAudioFrame();
-        AVRational ra = {1, c->GetHandle()->sample_rate};
-        frame->GetHandle()->pts = av_rescale_q(ost->samples_count, ra, c->GetHandle()->time_base);
+        AVRational ra = {1, c->GetSampleRate()};
+        frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
         ost->samples_count += dst_nb_samples;
     }
 
