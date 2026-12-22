@@ -51,10 +51,10 @@ namespace GMultiMedia
 
         int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt);
 
-        int WriteVideoFrame(GFrame *frame, GPacket *pkt);
-        int WriteVideoFrame(AVFrame *frame, GPacket *pkt);
-        int WriteAudioFrame(GFrame *frame, GPacket *pkt);
-        int WriteAudioFrame(AVFrame *frame, GPacket *pkt);
+        int WriteVideoFrame(GFrame *frame);
+        int WriteVideoFrame(AVFrame *frame);
+        int WriteAudioFrame(GFrame *frame);
+        int WriteAudioFrame(AVFrame *frame);
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetGFormatContext();

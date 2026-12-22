@@ -291,36 +291,36 @@ namespace GMultiMedia
     //     //return Streams.Last();
     // }
 
-    int GMuxer::WriteVideoFrame(AVFrame *frame, GPacket *pkt)
+    int GMuxer::WriteVideoFrame(AVFrame *frame)
     {
        //if (!frame)
        //    return 0;
-        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, pkt);
+        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
     }
 
-    int GMuxer::WriteVideoFrame(GFrame *frame, GPacket *pkt)
+    int GMuxer::WriteVideoFrame(GFrame *frame)
     {
         /*
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(FormatContext, VideoCodecContext, VideoStream, nullptr, pkt);
-        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame->GetHandle(), pkt);
+            return WriteFrame(FormatContext, VideoCodecContext, VideoStream, nullptr, VideoPacket);
+        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame->GetHandle(), VideoPacket);
     }
 
-    int GMuxer::WriteAudioFrame(AVFrame *frame, GPacket *pkt)
+    int GMuxer::WriteAudioFrame(AVFrame *frame)
     {
-        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, pkt);
+        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
     }
 
-    int GMuxer::WriteAudioFrame(GFrame *frame, GPacket *pkt)
+    int GMuxer::WriteAudioFrame(GFrame *frame)
     {
         /*
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(FormatContext, AudioCodecContext, AudioStream, nullptr, pkt);
-        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame->GetHandle(), pkt);
+            return WriteFrame(FormatContext, AudioCodecContext, AudioStream, nullptr, AudioPacket);
+        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame->GetHandle(), AudioPacket);
     }
 
     int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
