@@ -58,6 +58,9 @@ namespace GMultiMedia
         int OpenAudioCodec();
 
         static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
+        static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
+                                  const AVChannelLayout *channel_layout,
+                                  int sample_rate, int nb_samples);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;

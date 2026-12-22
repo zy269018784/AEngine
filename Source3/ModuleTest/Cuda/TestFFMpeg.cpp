@@ -208,9 +208,9 @@ static int open_audio(const AVCodec *codec,
     else
         nb_samples = c->GetFrameSize();
 
-    ost->frame     = alloc_audio_frame(c->GetHandle()->sample_fmt, &c->GetHandle()->ch_layout,
+    ost->frame     = GMuxer::AllocAudioFrame(c->GetHandle()->sample_fmt, &c->GetHandle()->ch_layout,
                                        c->GetHandle()->sample_rate, nb_samples);
-    ost->tmp_frame = alloc_audio_frame(AV_SAMPLE_FMT_S16, &c->GetHandle()->ch_layout,
+    ost->tmp_frame = GMuxer::AllocAudioFrame(AV_SAMPLE_FMT_S16, &c->GetHandle()->ch_layout,
                                        c->GetHandle()->sample_rate, nb_samples);
 
     /* copy the stream parameters to the muxer */
