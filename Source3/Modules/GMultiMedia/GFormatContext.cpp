@@ -52,4 +52,9 @@ namespace GMultiMedia
     {
         return avio_closep(&Handle->pb);
     }
+
+    void GFormatContext::DumpFormat(int index, const char *url, int is_output)
+    {
+        return av_dump_format(Handle, index, url, is_output);
+    }
 }

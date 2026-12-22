@@ -499,7 +499,7 @@ int TestFFMpeg(int argc, char **argv)
     if (have_audio)
         open_audio(audio_codec, &audio_st, opt);
  
-    av_dump_format(oc->GetHandle(), 0, filename, 1);
+    oc->DumpFormat(0, filename, 1);
  
     /* open the output file, if needed */
     if (!(fmt->flags & AVFMT_NOFILE)) {
