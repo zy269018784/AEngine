@@ -852,14 +852,19 @@ namespace GMultiMedia
          */
         AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
 
-        /* copy the stream parameters to the muxer */
+        /*
+         * 7. 拷贝流参数到muxer
+         */
         ret = GetAudioStream()->CodecParametersFromContext(GetAudioCodecContext()->GetHandle());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
             return -1;
         }
 
-        /* create resampler context */
+
+        /*
+        * 8. 分配SwrContext
+        */
         AllocSwrContext();
         if (!GetSwrContext()->GetHandle()) {
             fprintf(stderr, "Could not allocate resampler context\n");

@@ -50,93 +50,8 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 {
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
 }
-
-
-static int AddAudioStream(int BitRate, int SampleRate, AVChannelLayout *Layout)
-{
-    Muxer->AllocAudioPacket();
-    if (!Muxer->GetAudioPacket()) {
-        fprintf(stderr, "Could not allocate AVPacket\n");
-        return -1;
-    }
-
-    if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
-    {
-        fprintf(stderr, "Could not allocate stream\n");
-        return -1;
-    }
-
-    AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-    if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
-    {
-        fprintf(stderr, "Could not alloc an encoding context\n");
-        return -1;
-    }
-    return 0;
-}
 /**************************************************************/
 /* audio output */
-static int open_audio(OutputStream *ost)
-{
-    GCodecContext *c;
-    int nb_samples;
-    int ret;
-
-    c = Muxer->GetAudioCodecContext();
-
-    /* open it */
-    //ret = Muxer->OpenAudioCodec();
-    //if (ret < 0) {
-    //    //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
-    //    return -1;
-    //}
-
-    /* init signal generator */
-    ost->t     = 0;
-    ost->tincr = 2 * M_PI * 110.0 / c->GetSampleRate();
-    /* increment frequency by 110 Hz per second */
-    ost->tincr2 = 2 * M_PI * 110.0 / c->GetSampleRate() / c->GetSampleRate();
-
-    //根据编码器是否支持可变帧大小走不同分支。
-    if (c->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
-        nb_samples = 10000;
-    else
-        nb_samples = c->GetFrameSize();
-
-    Muxer->AllocAudioFrame(nb_samples);
-    Muxer->AllocAudioTmpFrame(AV_SAMPLE_FMT_S16, nb_samples);
-
-    /* copy the stream parameters to the muxer */
-    ret = Muxer->GetAudioStream()->CodecParametersFromContext(c->GetHandle());
-    if (ret < 0) {
-        fprintf(stderr, "Could not copy the stream parameters\n");
-        return -1;
-    }
-
-    /* create resampler context */
-    Muxer->AllocSwrContext();
-    if (!Muxer->GetSwrContext()->GetHandle()) {
-        fprintf(stderr, "Could not allocate resampler context\n");
-        return -1;
-    }
-
-    /* set options */
-    av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "in_chlayout",       &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "in_sample_rate",     c->GetSampleRate(),    0);
-    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
-    av_opt_set_chlayout  (Muxer->GetSwrContext()->GetHandle(), "out_chlayout",      &c->GetHandle()->ch_layout,      0);
-    av_opt_set_int       (Muxer->GetSwrContext()->GetHandle(), "out_sample_rate",    c->GetSampleRate(),    0);
-    av_opt_set_sample_fmt(Muxer->GetSwrContext()->GetHandle(), "out_sample_fmt",     c->GetSampleFormat(),     0);
-
-    /* initialize the resampling context */
-    if ((ret = Muxer->GetSwrContext()->Init()) < 0) {
-        fprintf(stderr, "Failed to initialize the resampling context\n");
-        return -1;
-    }
-
-    return 0;
-}
-
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
  * 'nb_channels' channels. */
 static GFrame *get_audio_frame(OutputStream *ost)
@@ -381,8 +296,6 @@ int TestFFMpeg(int argc, char **argv)
         have_audio = 1;
         encode_audio = 1;
     }
-
-  //  Muxer->AddGlobalHeader();
 
  
     oc->DumpFormat(0, filename, 1);
