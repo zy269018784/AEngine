@@ -55,8 +55,10 @@ namespace GMultiMedia
 
         int AllocVideoFrame();
         int AllocAudioFrame(int nb_samples);
+        int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
         GFrame* GetVideoFrame();
         GFrame* GetAudioFrame();
+        GFrame* GetAudioTmpFrame();
 
         int OpenVideoCodec();
         int OpenAudioCodec();
@@ -81,6 +83,7 @@ namespace GMultiMedia
         enum AVCodecID VideoCodecID;
         GFrame *VideoFrame = nullptr;
         GFrame *AudioFrame = nullptr;
+        GFrame *AudioTmpFrame = nullptr;
     };
 }
 

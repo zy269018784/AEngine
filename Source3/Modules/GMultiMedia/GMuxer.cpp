@@ -391,8 +391,19 @@ namespace GMultiMedia
 
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
-        AudioFrame = GMuxer::AllocAudioFrame(AudioCodecContext->GetHandle()->sample_fmt, &AudioCodecContext->GetHandle()->ch_layout,
-                              AudioCodecContext->GetHandle()->sample_rate, nb_samples);
+        AudioFrame = GMuxer::AllocAudioFrame(AudioCodecContext->GetHandle()->sample_fmt,
+                                             &AudioCodecContext->GetHandle()->ch_layout,
+                                             AudioCodecContext->GetHandle()->sample_rate,
+                                             nb_samples);
+        return 0;
+    }
+
+    int GMuxer::AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples)
+    {
+        AudioTmpFrame = GMuxer::AllocAudioFrame(SampleFormat,
+                                                &AudioCodecContext->GetHandle()->ch_layout,
+                                                AudioCodecContext->GetHandle()->sample_rate,
+                                                nb_samples);
         return 0;
     }
 
@@ -404,6 +415,11 @@ namespace GMultiMedia
     GFrame* GMuxer::GetAudioFrame()
     {
         return AudioFrame;
+    }
+
+    GFrame* GMuxer::GetAudioTmpFrame()
+    {
+        return AudioTmpFrame;
     }
 
     GFrame *GMuxer::AllocFrame(enum AVPixelFormat pix_fmt, int width, int height)
