@@ -99,6 +99,8 @@ namespace GMultiMedia
 
         GBool HasMoreVideoFrames(GInt64 ts_b);
         GBool HasMoreAudioFrames(GInt64 ts_b);
+
+        GBool IsVideoNext();
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;

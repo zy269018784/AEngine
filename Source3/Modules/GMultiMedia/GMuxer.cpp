@@ -635,4 +635,12 @@ namespace GMultiMedia
             return false;
         return true;
     }
+
+    GBool GMuxer::IsVideoNext()
+    {
+        if (av_compare_ts(GetVideoNextPts(), GetVideoCodecContext()->GetTimeBase(),
+                          GetAudioNextPts(), GetAudioCodecContext()->GetTimeBase()) <= 0)
+            return true;
+        return false;
+    }
 }
