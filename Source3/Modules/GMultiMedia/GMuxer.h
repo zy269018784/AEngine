@@ -47,6 +47,13 @@ namespace GMultiMedia
         GFormatContext *GetGFormatContext();
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();
+
+        int AllocVideoFrame();
+        int AllocAudioFrame();
+        GFrame* GetVideoFrame();
+        GFrame* GetAudioFrame();
+
+        static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
@@ -61,6 +68,8 @@ namespace GMultiMedia
         GCodec* AudioCodec = nullptr;
         enum AVCodecID AudioCodecID;
         enum AVCodecID VideoCodecID;
+        GFrame *VideoFrame = nullptr;
+        GFrame *AudioFrame = nullptr;
     };
 }
 

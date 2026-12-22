@@ -367,9 +367,10 @@ static int open_video(const AVCodec *codec,
         //fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
         return -1;
     }
-
+    Muxer->AllocVideoFrame();
+    ost->frame = Muxer->GetVideoFrame();
     /* allocate and init a reusable frame */
-    ost->frame = alloc_frame(c->GetHandle()->pix_fmt, c->GetHandle()->width, c->GetHandle()->height);
+  //  ost->frame = alloc_frame(c->GetHandle()->pix_fmt, c->GetHandle()->width, c->GetHandle()->height);
     if (!ost->frame) {
         fprintf(stderr, "Could not allocate video frame\n");
         return -1;

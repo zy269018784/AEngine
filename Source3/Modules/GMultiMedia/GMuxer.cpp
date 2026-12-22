@@ -3,7 +3,10 @@
 #include <GMultiMedia/GPacket.h>
 #include <GMultiMedia/GFormatContext.h>
 
-#include "GCodec.h"
+#include <GMultiMedia/GCodec.h>
+#include <GMultiMedia/GFrame.h>
+
+#include "GMath/Types/GTransform.h"
 
 namespace GMultiMedia
 {
@@ -199,7 +202,7 @@ namespace GMultiMedia
     int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
-       // return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
+        // return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
 
         GCodecContext *Obj = new GCodecContext();
         if (!Obj)
@@ -280,11 +283,11 @@ namespace GMultiMedia
         return 0;
     }
 #endif
-   // GStream* GMuxer::GetLastStream()
-   // {
-   //     return nullptr;
-   //     //return Streams.Last();
-   // }
+    // GStream* GMuxer::GetLastStream()
+    // {
+    //     return nullptr;
+    //     //return Streams.Last();
+    // }
 
 
     int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
@@ -365,5 +368,51 @@ namespace GMultiMedia
     int GMuxer::WriteTrailer()
     {
         return FormatContext->WriteTrailer();
+    }
+
+    int GMuxer::AllocVideoFrame()
+    {
+        VideoFrame =  AllocFrame(VideoCodecContext->GetHandle()->pix_fmt,
+                                    VideoCodecContext->GetHandle()->width,
+                                    VideoCodecContext->GetHandle()->height);
+        return 0;
+    }
+
+    int GMuxer::AllocAudioFrame()
+    {
+        return 0;
+    }
+
+    GFrame* GMuxer::GetVideoFrame()
+    {
+        return VideoFrame;
+    }
+
+    GFrame* GMuxer::GetAudioFrame()
+    {
+        return AudioFrame;
+    }
+
+    GFrame *GMuxer::AllocFrame(enum AVPixelFormat pix_fmt, int width, int height)
+    {
+        GFrame *frame = new GFrame();
+        int ret;
+
+        frame->Alloc();
+        if (!frame)
+            return NULL;
+
+        frame->SetPixelFormat(pix_fmt);
+        frame->SetWidth(width);
+        frame->SetHeight(height);
+
+        /* allocate the buffers for the frame data */
+        ret = frame->GetBuffer(0);
+        if (ret < 0) {
+            fprintf(stderr, "Could not allocate frame data.\n");
+            return nullptr;
+        }
+
+        return frame;
     }
 }
