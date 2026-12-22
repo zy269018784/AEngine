@@ -57,7 +57,7 @@ namespace GMultiMedia
         int WriteAudioFrame(AVFrame *frame);
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
-        GFormatContext *GetGFormatContext();
+        GFormatContext *GetFormatContext();
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();
 
@@ -103,6 +103,9 @@ namespace GMultiMedia
         GBool IsVideoNext();
 
         int SwrConvertAudio(int out_count);
+
+        void AddGlobalHeader();
+        GBool NeedGlobalHeader();
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;

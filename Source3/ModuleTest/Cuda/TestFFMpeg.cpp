@@ -122,8 +122,8 @@ static int add_stream(OutputStream *ost,
     }
 
     /* Some formats want stream headers to be separate. */
-    if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
-        CodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+    //if (Muxer->GetFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
+    //    CodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     return 0;
 }
@@ -450,16 +450,16 @@ int TestFFMpeg(int argc, char **argv)
  
     /* allocate the output media context */
     Muxer->AllocOutputContext2(NULL, NULL, filename);
-    if (!Muxer->GetGFormatContext()) {
+    if (!Muxer->GetFormatContext()) {
         printf("Could not deduce output format from file extension: using MPEG.\n");
         Muxer->AllocOutputContext2(NULL, "mpeg", filename);
     }
-    if (!Muxer->GetGFormatContext())
+    if (!Muxer->GetFormatContext())
         return 1;
 
-    auto oc = Muxer->GetGFormatContext();
+    auto oc = Muxer->GetFormatContext();
 
-    fmt = Muxer->GetGFormatContext()->GetHandle()->oformat;
+    fmt = Muxer->GetFormatContext()->GetHandle()->oformat;
  
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
@@ -473,6 +473,8 @@ int TestFFMpeg(int argc, char **argv)
         have_audio = 1;
         encode_audio = 1;
     }
+
+    Muxer->AddGlobalHeader();
  
     /* Now that all the parameters are set, we can open the audio and
      * video codecs and allocate the necessary encode buffers. */

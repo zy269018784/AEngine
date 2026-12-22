@@ -388,7 +388,7 @@ namespace GMultiMedia
         return ret;
     }
 
-    GFormatContext *GMuxer::GetGFormatContext()
+    GFormatContext *GMuxer::GetFormatContext()
     {
         return FormatContext;
     }
@@ -648,5 +648,27 @@ namespace GMultiMedia
     {
         return SwrContext->SwrConvert(AudioFrame->GetHandle()->data, out_count,
                          (const uint8_t **)AudioTmpFrame->GetHandle()->data, AudioTmpFrame->GetHandle()->nb_samples);
+    }
+
+    void GMuxer::AddGlobalHeader()
+    {
+        /* Some formats want stream headers to be separate. */
+        if (NeedGlobalHeader())
+        {
+            printf("need global header\n");
+            if (VideoCodecContext)
+                VideoCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (AudioCodecContext)
+                AudioCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        }
+        else
+            printf("do not need global header\n");
+    }
+
+    GBool GMuxer::NeedGlobalHeader()
+    {
+        if (FormatContext->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
+            return true;
+        return false;
     }
 }
