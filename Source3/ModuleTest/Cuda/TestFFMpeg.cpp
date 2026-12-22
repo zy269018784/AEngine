@@ -549,8 +549,8 @@ int TestFFMpeg(int argc, char **argv)
     while (encode_video || encode_audio) {
         /* select the stream to encode */
         if (encode_video &&
-            (!encode_audio || av_compare_ts(video_st.next_pts, video_st.enc->GetTimeBase(),
-                                            audio_st.next_pts, audio_st.enc->GetTimeBase()) <= 0)) {
+            (!encode_audio || av_compare_ts(video_st.next_pts, Muxer->GetVideoCodecContext()->GetTimeBase(),
+                                            audio_st.next_pts, Muxer->GetAudioCodecContext()->GetTimeBase()) <= 0)) {
             encode_video = !write_video_frame(oc, &video_st);
         } else {
             encode_audio = !write_audio_frame(oc, &audio_st);
