@@ -48,7 +48,26 @@ namespace GMultiMedia
         int AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout);
         int AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
-
+        /**
+         * @brief Encode one video/audio frame and send it to the muxer.
+         *
+         * Sends @p frame to the encoder @p c, then drains all available packets
+         * from the encoder, rescales each packet's timestamps from the codec
+         * time base to the stream time base, and writes it to @p fmt_ctx.
+         *
+         * Passing @p frame as @c nullptr signals end-of-stream: the encoder is
+         * flushed and any remaining buffered packets are written out.
+         *
+         * @param fmt_ctx Output format context used for interleaved writing.
+         * @param c       Encoder codec context.
+         * @param st      Output stream the packets belong to.
+         * @param frame   Frame to encode, or @c nullptr to flush the encoder.
+         * @param pkt     Reusable packet buffer for receiving encoded packets.
+         *
+         * @return @c 1 when encoding is finished (encoder flushed / EOF),
+         *         @c 0 when more frames may still be encoded,
+         *         negative value on error.
+         */
         int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt);
 
         int WriteVideoFrame(GFrame *frame);

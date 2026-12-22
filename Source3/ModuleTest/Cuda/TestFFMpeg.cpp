@@ -369,7 +369,6 @@ static GFrame *get_video_frame(OutputStream *ost)
          * to the codec pixel format if needed */
         if (!Muxer->GetSwsContext()) {
             Muxer->AllocSwsContext();
-            //ost->sws_ctx = Muxer->GetSwsContext();
             Muxer->GetSwsContext()->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
                                           AV_PIX_FMT_YUV420P,
                                           VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
