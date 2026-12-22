@@ -98,60 +98,6 @@ static int AddAudioStream(int BitRate, int SampleRate, AVChannelLayout *Layout)
     }
     return 0;
 }
-
-static int add_stream(OutputStream *ost,
-                       const AVCodec **codec,
-                       enum AVCodecID codec_id)
-{
-    AVRational ra;
-    int ret;
-    GCodecContext *CodecContext = NULL;
-    /* find the encoder */
-    *codec = avcodec_find_encoder(codec_id);
-    if (!(*codec)) {
-        fprintf(stderr, "Could not find encoder for '%s'\n",
-                avcodec_get_name(codec_id));
-        return -1;
-    }
-
-    switch ((*codec)->type) {
-    case AVMEDIA_TYPE_AUDIO: {
-        Muxer->AllocAudioPacket();
-        if (!Muxer->GetAudioPacket()) {
-            fprintf(stderr, "Could not allocate AVPacket\n");
-            return -1;
-        }
-
-        if (Muxer->AddAudioStream(STREAM_FRAME_RATE))
-        {
-            fprintf(stderr, "Could not allocate stream\n");
-            return -1;
-        }
-
-        AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        if (Muxer->AddAudioCodecContext(64000, 44100, &CL))
-        {
-            fprintf(stderr, "Could not alloc an encoding context\n");
-            return -1;
-        }
-        CodecContext = Muxer->GetAudioCodecContext();
-        break;
-    }
-
-    case AVMEDIA_TYPE_VIDEO:
-
-        AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
-
-        break;
-
-    default:
-        printf("CodecContext is nullptr\n");
-        break;
-    }
-
-    return 0;
-}
-
 /**************************************************************/
 /* audio output */
 static int open_audio(OutputStream *ost)
@@ -493,7 +439,6 @@ int TestFFMpeg(int argc, char **argv)
         encode_video = 1;
     }
     if (fmt->audio_codec != AV_CODEC_ID_NONE) {
-       // add_stream(&audio_st,  &audio_codec, fmt->audio_codec);
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         AddAudioStream(64000, 44100, &CL);
         have_audio = 1;
