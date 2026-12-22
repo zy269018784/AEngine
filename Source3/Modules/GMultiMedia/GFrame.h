@@ -20,13 +20,14 @@ namespace GMultiMedia
     public:
         enum class FlagBits : GUInt32
         {
-            BufferAllocated = 0x0
+            BufferAllocated = 0x0,
+            FrameAllocated  = 0x1,
+            FrameFreed      = 0x2
         };
     public:
         GFrame(GObject* Parent = nullptr);
         ~GFrame();
         AVFrame *GetHandle() const { return Handle; }
-        std::array<int, AV_NUM_DATA_POINTERS> GetLineSize();
         void Alloc();
         void Free();
         void SetWidth(int Width);

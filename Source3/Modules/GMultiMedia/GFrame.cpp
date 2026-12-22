@@ -16,23 +16,17 @@ namespace GMultiMedia
 
     void GFrame::Alloc()
     {
-        Handle = av_frame_alloc();
+        if (!Handle)
+            Handle = av_frame_alloc();
     }
 
     void GFrame::Free()
     {
-        av_frame_free(&Handle);
+        if (Handle)
+            av_frame_free(&Handle);
+        Handle = nullptr;
     }
 
-    std::array<int, AV_NUM_DATA_POINTERS> GFrame::GetLineSize()
-    {
-        std::array<int, AV_NUM_DATA_POINTERS> ls{};
-        if (Handle) {                       // frame_ 是 GFrame 持有的 AVFrame*
-            for (int i = 0; i < AV_NUM_DATA_POINTERS; ++i)
-                ls[i] = Handle->linesize[i];
-        }
-        return ls;
-    }
 
     void GFrame::SetWidth(int Width)
     {
@@ -69,11 +63,6 @@ namespace GMultiMedia
         return Handle->nb_samples;
     }
 
-    int GFrame::GetBuffer(int Align)
-    {
-        return av_frame_get_buffer(Handle, Align);
-    }
-
     void GFrame::SetYUV(int Row, int Col, std::uint8_t Y, std::uint8_t U, std::uint8_t V)
     {
         Handle->data[0][Row * Handle->linesize[0] + Col] = Y;
@@ -88,7 +77,7 @@ namespace GMultiMedia
         Handle->data[2][Row * Handle->linesize[2] + Col] = B;
     }
 
-    int GFrame::GetBuffer()
+    int GFrame::GetBuffer(int Align)
     {
         /*
          * @warning: if frame already has been allocated, calling this function will
@@ -102,7 +91,12 @@ namespace GMultiMedia
         if (BitTest(Flags, static_cast<int>(GFrame::FlagBits::BufferAllocated)))
             return 0;
         BitSet(Flags, static_cast<int>(GFrame::FlagBits::BufferAllocated));
-        return av_frame_get_buffer(Handle, 0);
+        return av_frame_get_buffer(Handle, Align);
+    }
+
+    int GFrame::GetBuffer()
+    {
+        return GetBuffer(0);
     }
 
     int GFrame::ChannelLayoutCopy(const AVChannelLayout *src)
