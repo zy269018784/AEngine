@@ -302,8 +302,7 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
 
 /**************************************************************/
 /* video output */
-static int open_video(const AVCodec *codec,
-                       OutputStream *ost, AVDictionary *opt_arg)
+static int open_video(OutputStream *ost, AVDictionary *opt_arg)
 {
     int ret;
     GCodecContext *c = ost->enc;
@@ -528,7 +527,7 @@ int TestFFMpeg(int argc, char **argv)
     /* Now that all the parameters are set, we can open the audio and
      * video codecs and allocate the necessary encode buffers. */
     if (have_video)
-        open_video(video_codec, &video_st, opt);
+        open_video(&video_st, opt);
  
     if (have_audio)
         open_audio(audio_codec, &audio_st, opt);
