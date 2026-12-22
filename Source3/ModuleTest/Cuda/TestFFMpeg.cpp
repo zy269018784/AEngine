@@ -326,30 +326,6 @@ static int write_audio_frame(GFormatContext *oc, OutputStream *ost)
 
 /**************************************************************/
 /* video output */
-
-static GFrame *alloc_frame(enum AVPixelFormat pix_fmt, int width, int height)
-{
-    GFrame *frame = new GFrame();
-    int ret;
-
-    frame->Alloc();
-    if (!frame)
-        return NULL;
-
-    frame->SetPixelFormat(pix_fmt);
-    frame->SetWidth(width);
-    frame->SetHeight(height);
-
-    /* allocate the buffers for the frame data */
-    ret = frame->GetBuffer(0);
-    if (ret < 0) {
-        fprintf(stderr, "Could not allocate frame data.\n");
-        return nullptr;
-    }
-
-    return frame;
-}
-
 static int open_video(const AVCodec *codec,
                        OutputStream *ost, AVDictionary *opt_arg)
 {
@@ -376,7 +352,7 @@ static int open_video(const AVCodec *codec,
      * output format. */
     ost->tmp_frame = NULL;
     if (c->GetHandle()->pix_fmt != AV_PIX_FMT_YUV420P) {
-        ost->tmp_frame = alloc_frame(AV_PIX_FMT_YUV420P, c->GetHandle()->width, c->GetHandle()->height);
+        ost->tmp_frame = GMuxer::AllocFrame(AV_PIX_FMT_YUV420P, c->GetHandle()->width, c->GetHandle()->height);
         if (!ost->tmp_frame) {
             fprintf(stderr, "Could not allocate temporary video frame\n");
             return -1;
