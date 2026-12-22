@@ -713,6 +713,7 @@ namespace GMultiMedia
 
     int GMuxer::InitVideo(int BitRate, int Width, int Height,  int TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
+        int ret = 0;
         /*
          * 1. 分配Packet
          */
@@ -737,6 +738,48 @@ namespace GMultiMedia
         if (AddVideoCodecContext(BitRate, Width, Height, GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
+            return -1;
+        }
+
+        /*
+         * 4. global header
+         */
+        VideoAddGlobalHeader();
+
+        /*
+         * 5. 打开codec
+         */
+        ret = OpenVideoCodec();
+        if (ret < 0) {
+            // fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
+            return -1;
+        }
+
+        /*
+        * 5. 分配Frame
+        */
+        AllocVideoFrame();
+        /* allocate and init a reusable frame */
+        if (!GetVideoFrame()) {
+            fprintf(stderr, "Could not allocate video frame\n");
+            return -1;
+        }
+
+        /* If the output format is not YUV420P, then a temporary YUV420P
+         * picture is needed too. It is then converted to the required
+         * output format. */
+        if (GetVideoCodecContext()->GetHandle()->pix_fmt != PixelFormat) {
+            AllocVideoTmpFrame(PixelFormat);
+            if (!GetVideoTmpFrame()) {
+                fprintf(stderr, "Could not allocate temporary video frame\n");
+                return -1;
+            }
+        }
+
+        /* copy the stream parameters to the muxer */
+        ret = GetVideoStream()->CodecParametersFromContext(GetVideoCodecContext());
+        if (ret < 0) {
+            fprintf(stderr, "Could not copy the stream parameters\n");
             return -1;
         }
         return 0;

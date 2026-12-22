@@ -434,8 +434,8 @@ int TestFFMpeg(int argc, char **argv)
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
         Muxer->InitVideo(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
-        Muxer->VideoAddGlobalHeader();
-        open_video(&video_st);
+        //Muxer->VideoAddGlobalHeader();
+       // open_video(&video_st);
         have_video = 1;
         encode_video = 1;
 
