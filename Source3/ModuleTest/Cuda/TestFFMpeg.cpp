@@ -434,25 +434,23 @@ int TestFFMpeg(int argc, char **argv)
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
         AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
+        Muxer->VideoAddGlobalHeader();
+        open_video(&video_st);
         have_video = 1;
         encode_video = 1;
+
     }
     if (Muxer->HasAudioCodec()) {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         AddAudioStream(64000, 44100, &CL);
+        Muxer->AudioAddGlobalHeader();
+        open_audio(&audio_st);
         have_audio = 1;
         encode_audio = 1;
     }
 
-    Muxer->AddGlobalHeader();
- 
-    /* Now that all the parameters are set, we can open the audio and
-     * video codecs and allocate the necessary encode buffers. */
-    if (have_video)
-        open_video(&video_st);
- 
-    if (have_audio)
-        open_audio(&audio_st);
+  //  Muxer->AddGlobalHeader();
+    
  
     oc->DumpFormat(0, filename, 1);
  

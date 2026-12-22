@@ -665,6 +665,31 @@ namespace GMultiMedia
             printf("do not need global header\n");
     }
 
+    void GMuxer::AudioAddGlobalHeader()
+    {
+        /* Some formats want stream headers to be separate. */
+        if (NeedGlobalHeader())
+        {
+            if (AudioCodecContext)
+                AudioCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        }
+        else
+            printf("do not need global header\n");
+    }
+
+    void GMuxer::VideoAddGlobalHeader()
+    {
+        /* Some formats want stream headers to be separate. */
+        if (NeedGlobalHeader())
+        {
+            printf("need global header\n");
+            if (VideoCodecContext)
+                VideoCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        }
+        else
+            printf("do not need global header\n");
+    }
+
     GBool GMuxer::NeedGlobalHeader()
     {
         if (FormatContext->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
