@@ -299,22 +299,17 @@ int TestFFMpeg(int argc, char **argv)
 
  
     oc->DumpFormat(0, filename, 1);
- 
-    /* open the output file, if needed */
-    if (!(fmt->flags & AVFMT_NOFILE)) {
-        ret = avio_open(&oc->GetHandle()->pb, filename, AVIO_FLAG_WRITE);
-        if (ret < 0) {
-            //fprintf(stderr, "Could not open '%s': %s\n", filename,
-            //        av_err2str(ret));
-            return 1;
-        }
+
+    ret = Muxer->AvioOpen(filename, AVIO_FLAG_WRITE);
+    if (ret < 0) {
+        fprintf(stderr, "Could not open '%s': %d\n", filename,  ret);
+        return 1;
     }
 
     /* Write the stream header, if any. */
     ret = Muxer->WriteHeader(&opt);
     if (ret < 0) {
-       // fprintf(stderr, "Error occurred when opening output file: %s\n",
-       //         av_err2str(ret));
+       fprintf(stderr, "Error occurred when opening output file: %d\n",  ret);
         return 1;
     }
  
@@ -330,23 +325,8 @@ int TestFFMpeg(int argc, char **argv)
     Muxer->WriteTrailer();
 
     /* Close each codec. */
-    if (have_video)
-    {
-        Muxer->GetVideoCodecContext()->Free();
-        Muxer->GetVideoFrame()->Free();
-        Muxer->GetVideoPacket()->Free();
-        Muxer->GetVideoTmpFrame()->Free();
-        Muxer->GetSwsContext();
-    }
-    if (have_audio)
-    {
-        Muxer->GetAudioCodecContext()->Free();
-        Muxer->GetAudioFrame()->Free();
-        Muxer->GetAudioPacket()->Free();
-        Muxer->GetAudioTmpFrame()->Free();
-        Muxer->GetSwrContext();
-    }
- 
+    Muxer->Free();
+
     if (!(fmt->flags & AVFMT_NOFILE))
         /* Close the output file. */
         oc->AvioClosep();

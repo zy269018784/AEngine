@@ -886,4 +886,30 @@ namespace GMultiMedia
         }
         return 0;
     }
+
+    void GMuxer::Free()
+    {
+        VideoCodecContext->Free();
+        VideoFrame->Free();
+        VideoPacket->Free();
+        VideoTmpFrame->Free();
+        SwsContext->Free();
+
+        AudioCodecContext->Free();
+        AudioFrame->Free();
+        AudioPacket->Free();
+        AudioTmpFrame->Free();
+        SwrContext->Free();
+    }
+
+    int GMuxer::AvioOpen(const char *filename, int flags)
+    {
+        int ret = 0;
+        auto fmt = FormatContext->GetHandle()->oformat;
+
+        if (!(fmt->flags & AVFMT_NOFILE)) {
+            ret = FormatContext->AvioOpen(filename, AVIO_FLAG_WRITE);
+        }
+        return ret;
+    }
 }
