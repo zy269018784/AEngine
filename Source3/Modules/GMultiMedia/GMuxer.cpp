@@ -313,6 +313,16 @@ namespace GMultiMedia
         return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, pkt);
     }
 
+    int GMuxer::WriteAudioFrame(GFrame *frame, GPacket *pkt)
+    {
+        /*
+         * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
+         */
+        if (!frame)
+            return WriteFrame(FormatContext, AudioCodecContext, AudioStream, nullptr, pkt);
+        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame->GetHandle(), pkt);
+    }
+
     int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, AVFrame *frame, GPacket *pkt)
     {
         int ret;

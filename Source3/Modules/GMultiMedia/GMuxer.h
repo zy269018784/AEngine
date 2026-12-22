@@ -47,6 +47,7 @@ namespace GMultiMedia
 
         int WriteVideoFrame(GFrame *frame, GPacket *pkt);
         int WriteVideoFrame(AVFrame *frame, GPacket *pkt);
+        int WriteAudioFrame(GFrame *frame, GPacket *pkt);
         int WriteAudioFrame(AVFrame *frame, GPacket *pkt);
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
