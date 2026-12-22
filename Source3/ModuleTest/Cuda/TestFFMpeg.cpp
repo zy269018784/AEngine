@@ -79,7 +79,7 @@ static int add_stream(OutputStream *ost,
 {
     AVRational ra;
     int ret;
-
+    GCodecContext *CodecContext = NULL;
     /* find the encoder */
     *codec = avcodec_find_encoder(codec_id);
     if (!(*codec)) {
@@ -111,6 +111,8 @@ static int add_stream(OutputStream *ost,
             return -1;
         }
         ost->enc = Muxer->GetAudioCodecContext();
+        CodecContext = Muxer->GetAudioCodecContext();
+        printf("audio ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
         break;
     }
 
@@ -135,16 +137,21 @@ static int add_stream(OutputStream *ost,
             return -1;
         }
         ost->enc = Muxer->GetVideoCodecContext();
-
+        CodecContext = Muxer->GetVideoCodecContext();
+        printf("video ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
         break;
 
     default:
+        printf("CodecContext is nullptr\n");
         break;
     }
 
+    //printf("ost->enc, CodecContext %p %p\n", ost->enc, CodecContext);
+   // printf("ost->enc, CodecContext handle %p %p\n", ost->enc->GetHandle(), CodecContext->GetHandle());
     /* Some formats want stream headers to be separate. */
     if (Muxer->GetGFormatContext()->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
-        ost->enc->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        //ost->enc->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        CodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     return 0;
 }
