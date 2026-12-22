@@ -432,13 +432,12 @@ int TestFFMpeg(int argc, char **argv)
  
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
-    if (fmt->video_codec != AV_CODEC_ID_NONE) {
-      //  add_stream(&video_st,  &video_codec, fmt->video_codec);
+    if (Muxer->HasVideoCodec()) {
         AddVideoStream(400000, 352, 288, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         have_video = 1;
         encode_video = 1;
     }
-    if (fmt->audio_codec != AV_CODEC_ID_NONE) {
+    if (Muxer->HasAudioCodec()) {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
         AddAudioStream(64000, 44100, &CL);
         have_audio = 1;

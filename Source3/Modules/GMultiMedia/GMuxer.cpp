@@ -671,4 +671,18 @@ namespace GMultiMedia
             return true;
         return false;
     }
+
+    GBool GMuxer::HasVideoCodec()
+    {
+       if (FormatContext->GetHandle()->oformat->video_codec != AV_CODEC_ID_NONE)
+           return true;
+        return false;
+    }
+
+    GBool GMuxer::HasAudioCodec()
+    {
+        if (FormatContext->GetHandle()->oformat->audio_codec != AV_CODEC_ID_NONE)
+            return true;
+        return false;
+    }
 }
