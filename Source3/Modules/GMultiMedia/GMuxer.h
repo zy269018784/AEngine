@@ -8,6 +8,8 @@
 #include <GMultiMedia/GSwrContext.h>
 #include <GMultiMedia/GSwsContext.h>
 
+#include <GMath/Types/BasicTypes.h>
+
 extern "C" {
     #include <libavcodec/avcodec.h>
     #include <libavformat/avformat.h>
@@ -87,6 +89,13 @@ namespace GMultiMedia
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
 
+        GInt64 GetVideoNextPts();
+        GInt64 GetAudioNextPts();
+
+        void SetVideoNextPts(GInt64 pts);
+        void SetAudioNextPts(GInt64 pts);
+        void AddVideoNextPts(GInt64 pts);
+        void AddAudioNextPts(GInt64 pts);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
@@ -111,6 +120,9 @@ namespace GMultiMedia
 
         GSwrContext *SwrContext = nullptr;
         GSwsContext *SwsContext = nullptr;
+
+        GInt64 VideoNextPts = 0;
+        GInt64 AudioNextPts = 0;
     };
 }
 

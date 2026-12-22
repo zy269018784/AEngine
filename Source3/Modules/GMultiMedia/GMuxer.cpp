@@ -589,4 +589,34 @@ namespace GMultiMedia
         SwrContext->Alloc();
         return 0;
     }
+
+    GInt64 GMuxer::GetVideoNextPts()
+    {
+        return VideoNextPts;
+    }
+
+    GInt64 GMuxer::GetAudioNextPts()
+    {
+        return AudioNextPts;
+    }
+
+    void GMuxer::SetVideoNextPts(GInt64 pts)
+    {
+        VideoNextPts = pts;
+    }
+
+    void GMuxer::SetAudioNextPts(GInt64 pts)
+    {
+        AudioNextPts = pts;
+    }
+
+    void GMuxer::AddVideoNextPts(GInt64 pts)
+    {
+        VideoNextPts += pts;
+    }
+
+    void GMuxer::AddAudioNextPts(GInt64 pts)
+    {
+        AudioNextPts += pts;
+    }
 }

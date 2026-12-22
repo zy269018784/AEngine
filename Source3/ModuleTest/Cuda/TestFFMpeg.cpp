@@ -48,7 +48,7 @@ extern  "C" {
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
     /* pts of the next frame that will be generated */
-    int64_t next_pts;
+  //  int64_t next_pts;
     int samples_count;
 
     float t, tincr, tincr2;
@@ -215,7 +215,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
     AVRational ra = { 1, 1 };
     /* check if we want to generate more frames */
-    if (av_compare_ts(ost->next_pts, Muxer->GetAudioCodecContext()->GetHandle()->time_base,
+    if (av_compare_ts(Muxer->GetAudioNextPts(), Muxer->GetAudioCodecContext()->GetHandle()->time_base,
                       STREAM_DURATION, ra) > 0)
         return NULL;
 
@@ -227,9 +227,10 @@ static GFrame *get_audio_frame(OutputStream *ost)
         ost->tincr += ost->tincr2;
     }
 
-    frame1->SetPTS(ost->next_pts);
+    frame1->SetPTS(Muxer->GetAudioNextPts());
     //frame1->GetHandle()->pts = ost->next_pts;
-    ost->next_pts  += frame1->GetNBSamples();
+    //ost->next_pts  += frame1->GetNBSamples();
+    Muxer->AddAudioNextPts(frame1->GetNBSamples());
 
     return frame1;
 }
@@ -377,7 +378,7 @@ static GFrame *get_video_frame(OutputStream *ost)
     //printf("VideoFrame %p\n", VideoFrame);
     AVRational ra = {1, 1};
     /* check if we want to generate more frames */
-    if (av_compare_ts(ost->next_pts, VideoCodecContext->GetTimeBase(),
+    if (av_compare_ts(Muxer->GetVideoNextPts(), VideoCodecContext->GetTimeBase(),
                       STREAM_DURATION, ra) > 0)
     {
         printf("return NULL;\n");
@@ -409,17 +410,18 @@ static GFrame *get_video_frame(OutputStream *ost)
                 return nullptr;
             }
         }
-        fill_yuv_image(Muxer->GetAudioTmpFrame(), ost->next_pts, VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
+        fill_yuv_image(Muxer->GetAudioTmpFrame(), Muxer->GetVideoNextPts(), VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
 
         Muxer->GetSwsContext()->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
               Muxer->GetAudioTmpFrame()->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(VideoFrame, ost->next_pts, VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight());
+        fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts(), VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight());
     }
 
-    VideoFrame->SetPTS(ost->next_pts++);
+    VideoFrame->SetPTS(Muxer->GetVideoNextPts());
 
+    Muxer->AddVideoNextPts(1);
     return VideoFrame;
 }
 
@@ -524,8 +526,8 @@ int TestFFMpeg(int argc, char **argv)
     while (encode_video || encode_audio) {
         /* select the stream to encode */
         if (encode_video &&
-            (!encode_audio || av_compare_ts(video_st.next_pts, Muxer->GetVideoCodecContext()->GetTimeBase(),
-                                            audio_st.next_pts, Muxer->GetAudioCodecContext()->GetTimeBase()) <= 0)) {
+            (!encode_audio || av_compare_ts(Muxer->GetVideoNextPts(), Muxer->GetVideoCodecContext()->GetTimeBase(),
+                                            Muxer->GetAudioNextPts(), Muxer->GetAudioCodecContext()->GetTimeBase()) <= 0)) {
             encode_video = !write_video_frame(&video_st);
         } else {
             encode_audio = !write_audio_frame(&audio_st);
