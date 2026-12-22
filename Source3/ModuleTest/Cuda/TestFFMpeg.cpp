@@ -487,23 +487,8 @@ int TestFFMpeg(int argc, char **argv)
     Muxer->WriteTrailer();
 
     /* Close each codec. */
-    if (have_video)
-    {
-        Muxer->GetVideoCodecContext()->Free();
-        Muxer->GetVideoFrame()->Free();
-        Muxer->GetVideoPacket()->Free();
-        Muxer->GetVideoTmpFrame()->Free();
-        Muxer->GetSwsContext();
-    }
-    if (have_audio)
-    {
-        Muxer->GetAudioCodecContext()->Free();
-        Muxer->GetAudioFrame()->Free();
-        Muxer->GetAudioPacket()->Free();
-        Muxer->GetAudioTmpFrame()->Free();
-        Muxer->GetSwrContext();
-    }
- 
+    Muxer->Free();
+
     if (!(fmt->flags & AVFMT_NOFILE))
         /* Close the output file. */
         oc->AvioClosep();

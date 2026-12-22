@@ -887,4 +887,18 @@ namespace GMultiMedia
             printf("do not need global header\n");
     }
 
+    void GMuxer::Free()
+    {
+        VideoCodecContext->Free();
+        VideoFrame->Free();
+        VideoPacket->Free();
+        VideoTmpFrame->Free();
+        SwsContext->Free();
+
+        AudioCodecContext->Free();
+        AudioFrame->Free();
+        AudioPacket->Free();
+        AudioTmpFrame->Free();
+        SwrContext->Free();
+    }
 }

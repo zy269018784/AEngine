@@ -134,6 +134,8 @@ namespace GMultiMedia
         int InitVideo(int BitRate, int Width, int Height,
            int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
         int InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
+
+        void Free();
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
