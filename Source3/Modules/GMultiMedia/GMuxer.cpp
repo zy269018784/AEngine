@@ -622,18 +622,16 @@ namespace GMultiMedia
 
     GBool GMuxer::HasMoreVideoFrames(GInt64 ts_b)
     {
-        AVRational ra = { 1, 1 };
-        if (av_compare_ts(GetVideoNextPts(), GetVideoCodecContext()->GetHandle()->time_base,
-                          ts_b, ra) > 0)
+        AVRational tb_b = { 1, 1 };
+        if (av_compare_ts(GetVideoNextPts(), GetVideoCodecContext()->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
 
     GBool GMuxer::HasMoreAudioFrames(GInt64 ts_b)
     {
-        AVRational ra = { 1, 1 };
-        if (av_compare_ts(GetAudioNextPts(), GetAudioCodecContext()->GetHandle()->time_base,
-                  ts_b, ra) > 0)
+        AVRational tb_b = { 1, 1 };
+        if (av_compare_ts(GetAudioNextPts(), GetAudioCodecContext()->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
