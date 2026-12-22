@@ -391,9 +391,9 @@ namespace GMultiMedia
 
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
-        AudioFrame = GMuxer::AllocAudioFrame(AudioCodecContext->GetHandle()->sample_fmt,
+        AudioFrame = GMuxer::AllocAudioFrame(AudioCodecContext->GetSampleFormat(),
                                              &AudioCodecContext->GetHandle()->ch_layout,
-                                             AudioCodecContext->GetHandle()->sample_rate,
+                                             AudioCodecContext->GetSampleRate(),
                                              nb_samples);
         return 0;
     }
@@ -402,7 +402,7 @@ namespace GMultiMedia
     {
         AudioTmpFrame = GMuxer::AllocAudioFrame(SampleFormat,
                                                 &AudioCodecContext->GetHandle()->ch_layout,
-                                                AudioCodecContext->GetHandle()->sample_rate,
+                                                AudioCodecContext->GetSampleRate(),
                                                 nb_samples);
         return 0;
     }

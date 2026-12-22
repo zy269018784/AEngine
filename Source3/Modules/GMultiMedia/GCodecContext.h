@@ -32,6 +32,7 @@ namespace GMultiMedia
         void SetFrameRate(int Rate);
         void SetBitRate(int BitRate);
         void SetSampleRate(int Rate);
+        int GetSampleRate();
         void SetWidth(int Width);
         void SetHeight(int Height);
         void SetMaxBFrames(int Count);
@@ -58,6 +59,8 @@ namespace GMultiMedia
         AVChannelLayout GetChannelLayout();
 
         int GetFrameSize();
+
+        enum AVSampleFormat GetSampleFormat();
     private:
         AVCodecContext *Handle;
     };

@@ -64,6 +64,11 @@ namespace GMultiMedia
         Handle->sample_rate = Rate;
     }
 
+    int GCodecContext::GetSampleRate()
+    {
+        return Handle->sample_rate;
+    }
+
     void GCodecContext::SetWidth(int Width)
     {
         Handle->width = Width;
@@ -149,5 +154,10 @@ namespace GMultiMedia
     int GCodecContext::GetFrameSize()
     {
         return Handle->frame_size;
+    }
+
+    enum AVSampleFormat GCodecContext::GetSampleFormat()
+    {
+        return Handle->sample_fmt;
     }
 }
