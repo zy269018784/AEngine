@@ -125,9 +125,15 @@ namespace GMultiMedia
 
         void AddGlobalHeader();
         GBool NeedGlobalHeader();
+        void VideoAddGlobalHeader();
+        void AudioAddGlobalHeader();
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();
+
+        int InitVideo(int BitRate, int Width, int Height,
+           int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
+        int InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
     private:
         //AVCodec *Handle;
         //GVector<GStream *> Streams;
