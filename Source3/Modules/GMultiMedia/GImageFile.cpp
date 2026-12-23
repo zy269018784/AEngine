@@ -321,9 +321,10 @@ namespace GMultiMedia
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
-		GUInt8* data = stbi_load(filename.c_str(), &width, &height, &channels, 0);
-		std::cout << "png channels " << channels << std::endl;
+		GUInt8* data = (GUInt8 *)stbi_load(filename.c_str(), &width, &height, &channels, 0);
+		std::cout << "png channels " << channels << " " << width << " " << height << std::endl;
 		if (data) {
+			std::cout << "data " << data[0] << " " << data[1] << std::endl;
 			std::vector<GInt32> pixels;
 			std::copy(data, data + width * height * channels / sizeof(unsigned char), std::back_inserter(pixels));
 
@@ -340,6 +341,13 @@ namespace GMultiMedia
 				printf("%s: %d channel image unsupported.", filename.c_str(), channels);
 			}
 		}
+		for (int i = 0; i < 10; i++)
+			for (int j = 0; j < 10; j++)
+			{
+				image->SetChannel({395 + i, 395 + j}, 0, 0);
+				image->SetChannel({395 + i, 395 + j}, 1, 255);
+				image->SetChannel({395 + i, 395 + j}, 2, 0);
+			}
 		return image;
 	}
 
