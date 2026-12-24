@@ -33,6 +33,12 @@ namespace GMultiMedia
     }
 
 
+    int GSwsContext::SetColorspaceDetails(const int inv_table[4],
+                                     int srcRange, const int table[4], int dstRange,
+                                     int brightness, int contrast, int saturation)
+    {
+        return sws_setColorspaceDetails(Handle, inv_table, srcRange, table, dstRange, brightness, contrast, saturation);
+    }
 
     void GSwsContext::Free()
     {

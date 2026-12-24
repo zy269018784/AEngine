@@ -25,7 +25,9 @@ namespace GMultiMedia
                            int dstW, int dstH, enum AVPixelFormat dstFormat,
                            int flags, SwsFilter *srcFilter,
                            SwsFilter *dstFilter, const double *param);
-
+        int SetColorspaceDetails(const int inv_table[4],
+                                 int srcRange, const int table[4], int dstRange,
+                                 int brightness, int contrast, int saturation);
         void Free();
     private:
         struct SwsContext *Handle;
