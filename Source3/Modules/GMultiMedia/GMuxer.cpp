@@ -89,14 +89,18 @@ namespace GMultiMedia
     int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
-
-        GCodecContext *Obj = nullptr;
+        if (!AudioCodec)
+        {
+            AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
+            AudioCodec = new GCodec();
+            AudioCodec->FindEncoder(AudioCodecID);
+        }
 
         AudioEncoder = new GEncoder();
         if (!AudioEncoder)
             return -1;
 
-        Obj = AudioEncoder->GetCodecContext();
+        GCodecContext *Obj = AudioEncoder->GetCodecContext();
         if (!Obj)
             return -1;
 
@@ -153,13 +157,17 @@ namespace GMultiMedia
     {
         int ret = 0;
 
-        GCodecContext *Obj = nullptr;
-
+        if (!AudioCodec)
+        {
+            AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
+            AudioCodec = new GCodec();
+            AudioCodec->FindEncoder(AudioCodecID);
+        }
         AudioEncoder = new GEncoder();
         if (!AudioEncoder)
             return -1;
 
-        Obj = AudioEncoder->GetCodecContext();
+        GCodecContext *Obj = AudioEncoder->GetCodecContext();
         if (!Obj)
             return -1;
 
@@ -215,6 +223,13 @@ namespace GMultiMedia
     int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
+        if (!VideoCodec)
+        {
+            VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
+            VideoCodec = new GCodec();
+            VideoCodec->FindEncoder(VideoCodecID);
+        }
+
         VideoEncoder = new GEncoder();
         if (!VideoEncoder)
             return -1;
@@ -257,6 +272,13 @@ namespace GMultiMedia
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
            AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
+        if (!VideoCodec)
+        {
+            VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
+            VideoCodec = new GCodec();
+            VideoCodec->FindEncoder(VideoCodecID);
+        }
+
         VideoEncoder = new GEncoder();
         if (!VideoEncoder)
             return -1;
@@ -332,18 +354,18 @@ namespace GMultiMedia
         {
             FormatContext = new GFormatContext();
             ret = FormatContext->AllocOutputContext2(oformat, format_name, filename);
-            if (!VideoCodec)
-            {
-                VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
-                VideoCodec = new GCodec();
-                VideoCodec->FindEncoder(VideoCodecID);
-            }
-            if (!AudioCodec)
-            {
-                AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
-                AudioCodec = new GCodec();
-                AudioCodec->FindEncoder(AudioCodecID);
-            }
+            //if (!VideoCodec)
+            //{
+            //    VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
+            //    VideoCodec = new GCodec();
+            //    VideoCodec->FindEncoder(VideoCodecID);
+            //}
+            //if (!AudioCodec)
+            //{
+            //    AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
+            //    AudioCodec = new GCodec();
+            //    AudioCodec->FindEncoder(AudioCodecID);
+            //}
             return ret;
         }
         return ret;
