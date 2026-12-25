@@ -106,8 +106,8 @@ namespace GMultiMedia
 #endif
 	}
 
-	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt8 **InLinesize)
-		: Resolution(InResolution), Format(InFormat), YUVData(InData), YUVLinesize(InLinesize)
+	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt32 **InLinesize)
+		: Resolution(InResolution), Format(InFormat), Data(InData), Linesize(InLinesize)
 	{
 
 	}
@@ -195,31 +195,51 @@ namespace GMultiMedia
 	GFloat GImageFile::GetChannel(GPoint2i P, GInt32 Channel, WrapMode WrapModeU, WrapMode WrapModeV) const
 	{
 		GFloat V;
+		if (Pixels)
+		{
+			if (!RemapPixelCoords(&P, WrapModeU, WrapModeV))
+				return 0;
+			GInt32 Offset	= PixelOffset(P) + Channel;
+			GUInt8* P8		= (GUInt8*)(Pixels);
+			GUInt16* P16	= (GUInt16*)(Pixels);
+			GFloat* P32		= (GFloat*)(Pixels);
+			switch (Format)
+			{
+			case GImageFile::PixelFormat::PF_R8G8B8_UINT:
+			case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
+				V = P8[Offset];
+				break;
+			case GImageFile::PixelFormat::PF_R16G16B16_HALF:
+			case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
+				V = P8[Offset];
+				break;
+			case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
+			case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
+				V = P32[Offset];
+				break;
+			case GImageFile::PixelFormat::PF_YUV420P:
+				V = Data[Channel][PixelOffset(P)];
+			default:
+				break;
+			}
+		}
+		else if (Data)
+		{
+			V = GetChannel2(P, Channel, WrapModeU, WrapModeV);
+		}
+		return V;
+	}
+
+	GFloat GImageFile::GetChannel2(GPoint2i P, GInt32 Channel, WrapMode WrapModeU, WrapMode WrapModeV) const
+	{
+		GFloat V;
 		if (!RemapPixelCoords(&P, WrapModeU, WrapModeV))
 			return 0;
-		GInt32 Offset	= PixelOffset(P) + Channel;
+		GInt32 Offset	= PixelOffset2(P);
 		GUInt8* P8		= (GUInt8*)(Pixels);
 		GUInt16* P16	= (GUInt16*)(Pixels);
 		GFloat* P32		= (GFloat*)(Pixels);
-		switch (Format)
-		{
-		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-			V = P8[Offset];
-			break;
-		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
-		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-			V = P8[Offset];
-			break;
-		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
-		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-			V = P32[Offset];
-			break;
-		case GImageFile::PixelFormat::PF_YUV420P:
-			V = YUVData[Channel][PixelOffset(P)];
-		default:
-			break;
-		}
+		V = Data[Channel][Offset];
 		return V;
 	}
 
@@ -260,27 +280,36 @@ namespace GMultiMedia
 
 	void GImageFile::SetChannel(GPoint2i p, int c, GFloat v)
 	{
-		GUInt8* P8 = (GUInt8*)(Pixels);
-		GUInt16* P16 = (GUInt16*)(Pixels);
-		GUInt32* P32 = (GUInt32*)(Pixels);
-		switch (Format)
+		if (Pixels)
 		{
-		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-			P8[PixelOffset(p) + c] = (GUInt8)v;
-			break;
-		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
-		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-			P16[PixelOffset(p) + c] = v;
-			break;
-		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
-		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-			P32[PixelOffset(p) + c] = v;
-			break;
-		case GImageFile::PixelFormat::PF_YUV420P:
-			YUVData[c][PixelOffset(p)] = v;
-		default: break;
+			GUInt8* P8 = (GUInt8*)(Pixels);
+			GUInt16* P16 = (GUInt16*)(Pixels);
+			GUInt32* P32 = (GUInt32*)(Pixels);
+			switch (Format)
+			{
+			case GImageFile::PixelFormat::PF_R8G8B8_UINT:
+			case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
+				P8[PixelOffset(p) + c] = (GUInt8)v;
+				break;
+			case GImageFile::PixelFormat::PF_R16G16B16_HALF:
+			case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
+				P16[PixelOffset(p) + c] = v;
+				break;
+			case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
+			case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
+				P32[PixelOffset(p) + c] = v;
+			default: break;
+			}
 		}
+		else if (Data)
+		{
+			SetChannel2(p, c, v);
+		}
+	}
+
+	void GImageFile::SetChannel2(GPoint2i P, int Channel, GFloat V)
+	{
+		Data[Channel][PixelOffset2(P)] = V;
 	}
 
 	GBool GImageFile::Write(std::string filename) const
@@ -305,9 +334,31 @@ namespace GMultiMedia
 	}
 
 	GUInt32 GImageFile::PixelOffset(GPoint2i p) const {
-		if (GetFormat() == GImageFile::PixelFormat::PF_YUV420P)
-			return p.x;
 		 return NChannels() * (p.y * Resolution.x + p.x);
+	}
+
+	GUInt32 GImageFile::PixelOffset2(GPoint2i p) const {
+		GUInt32 Offset = 0;
+		switch (Format)
+		{
+		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
+		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
+			Offset = 3 * p.x;
+			break;
+		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
+		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
+			Offset = 6 * p.x;
+			break;
+		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
+		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
+			Offset = 12 * p.x;
+			break;
+		case GImageFile::PixelFormat::PF_YUV420P:
+			Offset = p.x * 1;
+		default:
+			break;
+		}
+		return Offset;
 	}
 
 	GUInt32 GImageFile::StrideBytes() const

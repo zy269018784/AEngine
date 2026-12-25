@@ -336,6 +336,8 @@ int TestFFMpeg(int argc, char **argv)
         printf("src_linesize %d, %d\n", src_linesize[ch], dst_linesize[ch]);
     }
     printf("src_data %p\n", src_data);
+   // GImageFile *ImageFile = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, (GUInt8 **)&src_data, (GInt32 **)&src_linesize);
+    GImageFile *ImageFile = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, src_data[0]);
     for (int y = 0; y < src_h; y++)
     {
         //printf("%d\n", y);
@@ -344,7 +346,8 @@ int TestFFMpeg(int argc, char **argv)
             for (int ch = 0; ch < 3; ch++)
             {
                 auto Value = Image->GetChannel({x, y}, ch);
-                src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
+                // src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
+                ImageFile->SetChannel({x, y}, ch, Value);
             }
            // src_data[0][y * src_linesize[0] + 3 * x + 0] = 0;
            // src_data[0][y * src_linesize[0] + 3 * x + 1] = 255;

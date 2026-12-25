@@ -39,7 +39,7 @@ namespace GMultiMedia
     public:
         GImageFile() = default;
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, void* InPixels = nullptr);
-        GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt8 **InLinesize);
+        GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt32 **InLinesize);
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator);
        // virtual ~GImageFile() = default;
         virtual ~GImageFile();
@@ -48,9 +48,12 @@ namespace GMultiMedia
         GImageFile::PixelFormat GetFormat() const;
         GVector2u GetResolution() const;
         GFloat GetChannel(GPoint2i P, GInt32 Channel, WrapMode WrapModeU = WrapMode::Clamp, WrapMode WrapModeV = WrapMode::Clamp) const;
+        GFloat GetChannel2(GPoint2i P, GInt32 Channel, WrapMode WrapModeU = WrapMode::Clamp, WrapMode WrapModeV = WrapMode::Clamp) const;
         GBool RemapPixelCoords(GPoint2i* P, WrapMode WrapModeU, WrapMode WrapModeV) const;
         void SetChannel(GPoint2i p, int c, GFloat v);
+        void SetChannel2(GPoint2i p, int c, GFloat v);
         GUInt32 PixelOffset(GPoint2i p) const;
+        GUInt32 PixelOffset2(GPoint2i p) const;
         GUInt32 StrideBytes() const;
     public:
         void DrawImage(GVector2u P, const GImageFile& Image);
@@ -93,17 +96,17 @@ namespace GMultiMedia
         /*
             像素指针
         */
-        void* Pixels;
+        void* Pixels = nullptr;
 
         /*
          * YUV 格式
          */
-        GUInt8 **YUVData;
-        GInt8 **YUVLinesize;
+        GUInt8 **Data = nullptr;
+        GInt32**Linesize = nullptr;
         /*
          * 多态内存分配器
          */
-        GPolymorphicAllocator *Allocator;
+        GPolymorphicAllocator *Allocator = nullptr;
     };
 }
 #endif
