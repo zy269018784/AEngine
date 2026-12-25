@@ -144,6 +144,21 @@ namespace GMultiMedia
         return avcodec_send_frame(Handle, Frame->GetHandle());
     }
 
+
+    int GCodecContext::SendPacket(const GPacket *avpkt)
+    {
+        if (!avpkt)
+            return avcodec_send_packet(Handle, nullptr);
+        return avcodec_send_packet(Handle, avpkt->GetHandle());
+    }
+
+    int GCodecContext::ReceiveFrame(GFrame *frame)
+    {
+        if (!frame)
+            return avcodec_receive_frame(Handle, nullptr);
+        avcodec_receive_frame(Handle, frame->GetHandle());
+    }
+
     int GCodecContext::ReceivePacket(AVPacket *Pkt)
     {
         return avcodec_receive_packet(Handle, Pkt);

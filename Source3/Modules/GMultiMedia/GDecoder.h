@@ -1,14 +1,29 @@
-//
-// Created by admin on 2026/12/19.
-//
+#pragma once
+#include <GCore/GExport.h>
+#include <GCore/GObject.h>
+#include <GCore/GString.h>
+#include <GMultiMedia/GPacket.h>
+#include <GMultiMedia/GCodecContext.h>
+#include <functional>
 
-#ifndef MODULETEST_GDECODER_H
-#define MODULETEST_GDECODER_H
-
-
-class GDecoder
+using namespace GCore;
+namespace GMultiMedia
 {
-};
+    using EncodedDataHandle = std::function<int(GFrame*)>;
+    class GEXPORT GDecoder : public GObject
+    {
+    public:
+        GDecoder(GObject* Parent = nullptr);
+        ~GDecoder();
+        void FindEncoderByName(GString Name);
+        const AVCodec *GetHandle() const { return Handle; }
+        int FindEncoder(enum AVCodecID id);
+        GCodecContext *GetEncoderContext() { return CodecContext; }
 
+        int DecodePacket(GPacket *pkt, EncodedDataHandle Callback);
+    private:
+        const AVCodec *Handle;
+        GCodecContext *CodecContext = nullptr;
+    };
+}
 
-#endif //MODULETEST_GDECODER_H

@@ -25,9 +25,10 @@ int TestFFMpeg2(int argc, char **argv);
 int DemuxMux(int argc, char **argv);
 int main(int argc, char **argv)
 {
-    //return DemuxMux(argc, argv);
-   // return TestFFMpeg2(argc, argv);
     return TestFFMpeg(argc, argv);
+    return DemuxMux(argc, argv);
+    return TestFFMpeg2(argc, argv);
+
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 10}, {0, 1, 0});
     GTransform worldFromCamera(cameraFromWorld.GetInverseMatrix());
 

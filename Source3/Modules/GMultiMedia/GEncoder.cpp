@@ -4,11 +4,49 @@ namespace GMultiMedia
 {
     GEncoder::GEncoder(GObject* Parent) : GObject(Parent)
     {
-
+        CodecContext = new GCodecContext();
     }
 
     GEncoder::~GEncoder()
     {
+        delete CodecContext;
+    }
 
+    int GEncoder::DecodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
+    {
+        int ret;
+
+        // send the frame to the encoder
+        ret = CodecContext->SendFrame(frame);
+        if (ret < 0) {
+            fprintf(stderr, "Error sending a frame to the encoder: %d\n", ret);
+            return -1;
+
+        }
+
+        while (ret >= 0) {
+            // Read encoded data from the encoder.
+            ret = CodecContext->ReceivePacket(pkt);
+            if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
+                break;
+            else if (ret < 0) {
+                return -1;
+            }
+
+            /* rescale output packet timestamp values from codec to stream timebase */
+            pkt->RescaleTs(CodecContext->GetTimeBase(), CodecContext->GetTimeBase());
+            pkt->SetStreamIndex(st->GetIndex());
+
+            /*
+             * 调用回调, 处理编码后的packet
+             */
+            ret = Callback(pkt);
+            if (ret < 0) {
+                 fprintf(stderr, "Error while Callback: %d\n", ret);
+                return -1;
+            }
+        }
+
+        return ret == AVERROR_EOF ? 1 : 0;
     }
 }

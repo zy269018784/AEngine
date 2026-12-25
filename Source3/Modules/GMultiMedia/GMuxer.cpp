@@ -248,7 +248,17 @@ namespace GMultiMedia
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
            AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
-        GCodecContext *Obj = new GCodecContext();
+       //GCodecContext *Obj = new GCodecContext();
+       //if (!Obj)
+       //    return -1;
+
+        GCodecContext *Obj = nullptr;
+
+        Encoder = new GEncoder();
+        if (!Encoder)
+            return -1;
+
+        Obj = Encoder->GetEncoderContext();
         if (!Obj)
             return -1;
 

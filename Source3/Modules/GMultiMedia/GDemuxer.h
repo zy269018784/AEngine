@@ -1,25 +1,40 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
+#include <GMultiMedia/GFormatContext.h>
+#include <GMultiMedia/GCodecContext.h>
+#include <GMultiMedia/GStream.h>
+#include <GMultiMedia/GDecoder.h>
 
-extern "C" {
-#include <libavcodec/avcodec.h>
-#include <libavformat/avformat.h>
-#include <libavformat/avio.h>
-#include <libavdevice/avdevice.h>
-#include <libavfilter/avfilter.h>
-}
+
+
 using namespace GCore;
 namespace GMultiMedia
 {
+
     class GEXPORT GDeMuxer : public GObject
     {
     public:
         GDeMuxer(GObject* Parent = nullptr);
         ~GDeMuxer();
         AVCodec *GetHandle() const { return Handle; }
+        GFormatContext *GetFormatContext() const { return FormatContext; }
+        int OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options);
+        int FindBestStream(enum AVMediaType type,
+                        int wanted_stream_nb,
+                        int related_stream,
+                        const struct AVCodec **decoder_ret,
+                        int flags);
+        int FormatFindStreamInfo(AVDictionary **options);
     private:
         AVCodec *Handle;
+        GFormatContext *FormatContext = nullptr;
+        GCodecContext *VideoCodecContext = nullptr;
+        GCodecContext *AudioCodecContext = nullptr;
+        GStream *VideoStream = nullptr;
+        GStream *AudioStream = nullptr;
+        GDecoder *VideoDecoder = nullptr;
+        GDecoder *AudioDecoder = nullptr;
     };
 }
 

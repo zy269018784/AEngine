@@ -55,6 +55,10 @@ namespace GMultiMedia
          */
         int SendFrame(const AVFrame *Frame);
         int SendFrame(const GFrame *Frame);
+
+        int SendPacket(const GPacket *avpkt);
+        int ReceiveFrame(GFrame *frame);
+
         /*
          * Read encoded data from the encoder.
          */

@@ -5,6 +5,7 @@
 #include <GMultiMedia/GPacket.h>
 #include <GMultiMedia/GEncoder.h>
 #include <GMultiMedia/GDecoder.h>
+#include <GMultiMedia/GDemuxer.h>
 #include <GMultiMedia/GMuxer.h>
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GSwsContext.h>
@@ -34,6 +35,19 @@ extern  "C" {
 using namespace GMultiMedia;
 int DemuxMux(int argc, char **argv)
 {
+    GDeMuxer *demuxer  = new GDeMuxer();
+
+    char *src_filename = argv[1];
+
+    /* open input file, and allocate format context */
+    if (demuxer->OpenInput(src_filename, NULL, NULL) < 0) {
+        fprintf(stderr, "Could not open source file %s\n", src_filename);
+        exit(1);
+    }
+
+    demuxer->FormatFindStreamInfo(NULL);
+
+    delete demuxer;
     printf("DemuxMux\n");
     return 0;
 }

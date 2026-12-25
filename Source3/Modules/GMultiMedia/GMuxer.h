@@ -4,7 +4,7 @@
 #include <GCore/Container/GVector.h>
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GCodecContext.h>
-
+#include <GMultiMedia/GEncoder.h>
 #include <GMultiMedia/GSwrContext.h>
 #include <GMultiMedia/GSwsContext.h>
 
@@ -166,6 +166,8 @@ namespace GMultiMedia
 
         GInt64 VideoNextPts = 0;
         GInt64 AudioNextPts = 0;
+
+        GEncoder *Encoder = nullptr;
     };
 }
 
