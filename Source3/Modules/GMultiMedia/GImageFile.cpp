@@ -106,8 +106,8 @@ namespace GMultiMedia
 #endif
 	}
 
-	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt32 **InLinesize)
-		: Resolution(InResolution), Format(InFormat), Data(InData), Linesize(InLinesize)
+	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt32 *InLinesize)
+		: Resolution(InResolution), Format(InFormat), Data(InData), Linesize(InLinesize), Pixels(nullptr)
 	{
 
 	}
@@ -337,27 +337,8 @@ namespace GMultiMedia
 	GUInt32 GImageFile::PixelOffset2(GPoint2i p, GInt32 Channel) const {
 		GUInt32 Offset = 0;
 
-		//Offset = p.y * Linesize[Channel] + p.x;
-		switch (Format)
-		{
-		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
-		case GImageFile::PixelFormat::PF_R8G8B8A8_UINT:
-			Offset = 3 * p.x;
-			break;
-		case GImageFile::PixelFormat::PF_R16G16B16_HALF:
-		case GImageFile::PixelFormat::PF_R16G16B16A16_HALF:
-			Offset = 6 * p.x;
-			break;
-		case GImageFile::PixelFormat::PF_R32G32B32_FLOAT:
-		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
-			Offset = 12 * p.x;
-			break;
-		case GImageFile::PixelFormat::PF_YUV420P:
-			Offset = p.x * 1;
-		default:
-			break;
-		}
-		Offset = p.y * Linesize[Channel][0] + p.x;
+		Offset = p.y * Linesize[Channel] + p.x;
+		//printf("Linesize[%d] %d Offset %d\n", Channel, Linesize[Channel], Offset);
 		return Offset;
 	}
 

@@ -39,7 +39,7 @@ namespace GMultiMedia
     public:
         GImageFile() = default;
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, void* InPixels = nullptr);
-        GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt32 **InLinesize);
+        GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt32 *InLinesize);
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator);
        // virtual ~GImageFile() = default;
         virtual ~GImageFile();
@@ -102,7 +102,7 @@ namespace GMultiMedia
          * YUV 格式
          */
         GUInt8 **Data = nullptr;
-        GInt32**Linesize = nullptr;
+        GInt32 *Linesize = nullptr;
         /*
          * 多态内存分配器
          */

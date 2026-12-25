@@ -42,8 +42,10 @@ using namespace GMultiMedia;
 
 #define SCALE_FLAGS SWS_BICUBIC
 static uint8_t *src_data[4], *dst_data[4];
+static uint8_t *src_data2[4], *dst_data2[4];
 static int src_w = 800, src_h = 800, dst_w = 800, dst_h = 800;
-static GImageFile *SrcImage = nullptr, *DstImage = nullptr;
+static GImageFile *SrcImage[2];
+static GImageFile *DstImage[2];
 static int src_linesize[4], dst_linesize[4];
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
@@ -52,7 +54,8 @@ typedef struct OutputStream {
 } OutputStream;
 
 static GMuxer *Muxer = NULL;
-static GImageFile *Image = nullptr;
+static GImageFile *Image[2];
+
 static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 {
     AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
@@ -143,24 +146,25 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
     int x, y, i;
 
     i = frame_index;
-
+   // printf("DstImage[0] %p\n", DstImage[0]);
+   // std::cout << "PixelOffset2: " << DstImage[0]->PixelOffset2({0, 1}, 0) << std::endl;
 #if 1
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
         {
-            frame->SetChannel(x, y, 0,  dst_data[0][y * dst_linesize[0] + x]);
-            //frame->SetChannel(x, y, 0,  DstImage->GetChannel({x, y}, 0));
+           // frame->SetChannel(x, y, 0,  dst_data[0][y * dst_linesize[0] + x]);
+            frame->SetChannel(x, y, 0,  DstImage[frame_index % 2]->GetChannel({x, y}, 0));
         }
 
     /* Cb and Cr */
     for (y = 0; y < height / 2; y++) {
         for (x = 0; x < width / 2; x++) {
-            frame->SetChannel(x, y, 1,  dst_data[1][y * dst_linesize[1] + x]);
-            frame->SetChannel(x, y, 2,  dst_data[2][y * dst_linesize[2] + x]);
+           //frame->SetChannel(x, y, 1,  dst_data[1][y * dst_linesize[1] + x]);
+            //frame->SetChannel(x, y, 2,  dst_data[2][y * dst_linesize[2] + x]);
 
-            //frame->SetChannel(x, y, 1,  DstImage->GetChannel({x, y}, 1));
-           // frame->SetChannel(x, y, 2,  DstImage->GetChannel({x, y}, 2));
+            frame->SetChannel(x, y, 1,  DstImage[frame_index % 2]->GetChannel({x, y}, 1));
+            frame->SetChannel(x, y, 2,  DstImage[frame_index % 2]->GetChannel({x, y}, 2));
         }
     }
 #endif
@@ -314,14 +318,8 @@ int TestFFMpeg(int argc, char **argv)
 {
     GHostMemoryResource *HMR = new GHostMemoryResource();
     GPolymorphicAllocator *Allocator = new GPolymorphicAllocator(HMR);
-    Image = GImageFile::Read(argv[2], Allocator);
-    Image->Write("aaaa.jpg");
-    Image->Write("aaaa.png");
-    auto r = Image->GetChannel({700, 1}, 0);
-    auto g = Image->GetChannel({700, 1}, 1);
-    auto b = Image->GetChannel({700, 1}, 2);
-    printf("r = %f %f %f\n", r, g, b);
-
+    Image[0] = GImageFile::Read(argv[2], Allocator);
+    Image[1] = GImageFile::Read(argv[3], Allocator);
 
     enum AVPixelFormat src_pix_fmt = AV_PIX_FMT_RGB24,  dst_pix_fmt = AV_PIX_FMT_YUV420P;
 
@@ -336,14 +334,37 @@ int TestFFMpeg(int argc, char **argv)
     {
         fprintf(stderr, "Could not allocate source image\n");
     }
+
+    /* allocate source and destination image buffers */
+    if ((ret = av_image_alloc(src_data2, src_linesize, src_w, src_h, src_pix_fmt, 16)) < 0)
+    {
+        fprintf(stderr, "Could not allocate source image\n");
+    }
+
+    if ((ret = av_image_alloc(dst_data2, dst_linesize, dst_w, dst_h, dst_pix_fmt, 16)) < 0)
+    {
+        fprintf(stderr, "Could not allocate source image\n");
+    }
+
     for (int ch = 0; ch < 3; ch++)
     {
         printf("src_linesize %d, %d\n", src_linesize[ch], dst_linesize[ch]);
     }
     printf("src_data %p\n", src_data);
    // GImageFile *ImageFile = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, (GUInt8 **)&src_data, (GInt32 **)&src_linesize);
-    SrcImage = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, src_data[0]);
-    DstImage = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_YUV420P, (GUInt8 **)&dst_data, (GInt32 **)&dst_linesize);
+    SrcImage[0] = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, src_data[0]);
+    DstImage[0] = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_YUV420P, (GUInt8 **)&dst_data, (GInt32 *)dst_linesize);
+    SrcImage[1] = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, src_data2[0]);
+    DstImage[1] = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_YUV420P, (GUInt8 **)&dst_data2, (GInt32 *)dst_linesize);
+
+    printf("dst_linesize %p %p %p %p\n", &dst_linesize[0], &dst_linesize[1], &dst_linesize[2], &dst_linesize[3]);
+    printf("dst_linesize %d %d %d %d\n", dst_linesize[0], dst_linesize[1], dst_linesize[2], dst_linesize[3]);
+    printf("DEBUG 1\n");
+    DstImage[0]->GetChannel({0, 0}, 0);
+    DstImage[0]->GetChannel({0, 0}, 1);
+    DstImage[0]->GetChannel({0, 0}, 2);
+    printf("DEBUG 2\n");
+
     for (int y = 0; y < src_h; y++)
     {
         //printf("%d\n", y);
@@ -351,9 +372,13 @@ int TestFFMpeg(int argc, char **argv)
         {
             for (int ch = 0; ch < 3; ch++)
             {
-                auto Value = Image->GetChannel({x, y}, ch);
+                auto Value = Image[0]->GetChannel({x, y}, ch);
                  //src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
-                SrcImage->SetChannel({x, y}, ch, Value);
+                SrcImage[0]->SetChannel({x, y}, ch, Value);
+
+                Value = Image[1]->GetChannel({x, y}, ch);
+                //src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
+                SrcImage[1]->SetChannel({x, y}, ch, Value);
             }
            // src_data[0][y * src_linesize[0] + 3 * x + 0] = 0;
            // src_data[0][y * src_linesize[0] + 3 * x + 1] = 255;
@@ -361,7 +386,7 @@ int TestFFMpeg(int argc, char **argv)
         }
     }
 
-    printf("debug 1\n");
+    printf("debug 3\n");
     GSwsContext *Context = new GSwsContext();
     Context->SwsGetContext(800, 800, src_pix_fmt,      // 输入
                        800, 800, dst_pix_fmt,    // 输出
@@ -370,6 +395,7 @@ int TestFFMpeg(int argc, char **argv)
 //    sws_scale(sws_ctx, (const uint8_t * const*)src_data,  src_linesize, 0, src_h, dst_data, dst_linesize);
     printf("debug 2\n");
     Context->SwsScale((const uint8_t * const*)src_data, src_linesize, 0, src_h, dst_data, dst_linesize);
+    Context->SwsScale((const uint8_t * const*)src_data2, src_linesize, 0, src_h, dst_data2, dst_linesize);
     printf("debug 3\n");
     OutputStream video_st = { 0 }, audio_st = { 0 };
     const AVOutputFormat *fmt;
@@ -414,7 +440,6 @@ int TestFFMpeg(int argc, char **argv)
         Muxer->InitVideo(400000, 800, 800, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         have_video = 1;
         encode_video = 1;
-
     }
     if (Muxer->HasAudioCodec()) {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
