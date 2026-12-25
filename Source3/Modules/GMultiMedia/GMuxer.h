@@ -147,7 +147,7 @@ namespace GMultiMedia
 
         GStream *VideoStream = nullptr;
         GStream *AudioStream = nullptr;
-        GCodecContext *VideoCodecContext = nullptr;
+        //GCodecContext *VideoCodecContext = nullptr;
         GCodecContext *AudioCodecContext = nullptr;
         GCodec* VideoCodec = nullptr;
         GCodec* AudioCodec = nullptr;
