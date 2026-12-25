@@ -68,7 +68,7 @@ namespace GMultiMedia
          *         @c 0 when more frames may still be encoded,
          *         negative value on error.
          */
-        int WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt);
+        int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt);
 
         int WriteVideoFrame(GFrame *frame);
        // int WriteVideoFrame(AVFrame *frame);
@@ -167,7 +167,8 @@ namespace GMultiMedia
         GInt64 VideoNextPts = 0;
         GInt64 AudioNextPts = 0;
 
-        GEncoder *Encoder = nullptr;
+        GEncoder *VideoEncoder = nullptr;
+        GEncoder *AudioEncoder = nullptr;
     };
 }
 

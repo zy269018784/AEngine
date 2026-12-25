@@ -89,10 +89,16 @@ namespace GMultiMedia
     int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
-        GCodecContext *Obj = new GCodecContext();
-        if (!Obj)
+
+        GCodecContext *Obj = nullptr;
+
+        AudioEncoder = new GEncoder();
+        if (!AudioEncoder)
             return -1;
 
+        Obj = AudioEncoder->GetEncoderContext();
+        if (!Obj)
+            return -1;
         AudioCodecContext = Obj;
 
         Obj->Alloc(AudioCodec);
@@ -147,7 +153,14 @@ namespace GMultiMedia
     int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
-        GCodecContext *Obj = new GCodecContext();
+
+        GCodecContext *Obj = nullptr;
+
+        AudioEncoder = new GEncoder();
+        if (!AudioEncoder)
+            return -1;
+
+        Obj = AudioEncoder->GetEncoderContext();
         if (!Obj)
             return -1;
         AudioCodecContext = Obj;
@@ -206,7 +219,13 @@ namespace GMultiMedia
     {
         // return AddVideoCodecContext(VideoCodec->GetHandle(), VideoCodecID, BitRate, Width, Height, TimeBase, PixelFormat, GopSize, MaxBFrames, MaxBDecision);
 
-        GCodecContext *Obj = new GCodecContext();
+        GCodecContext *Obj = nullptr;
+
+        VideoEncoder = new GEncoder();
+        if (!VideoEncoder)
+            return -1;
+
+        Obj = VideoEncoder->GetEncoderContext();
         if (!Obj)
             return -1;
 
@@ -254,11 +273,11 @@ namespace GMultiMedia
 
         GCodecContext *Obj = nullptr;
 
-        Encoder = new GEncoder();
-        if (!Encoder)
+        VideoEncoder = new GEncoder();
+        if (!VideoEncoder)
             return -1;
 
-        Obj = Encoder->GetEncoderContext();
+        Obj = VideoEncoder->GetEncoderContext();
         if (!Obj)
             return -1;
 
@@ -314,8 +333,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(FormatContext, VideoCodecContext, VideoStream, nullptr, VideoPacket);
-        return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
+            return WriteFrame(VideoEncoder, FormatContext, VideoCodecContext, VideoStream, nullptr, VideoPacket);
+        return WriteFrame(VideoEncoder, FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
     }
 
     //int GMuxer::WriteAudioFrame(AVFrame *frame)
@@ -329,12 +348,22 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(FormatContext, AudioCodecContext, AudioStream, nullptr, AudioPacket);
-        return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
+            return WriteFrame(AudioEncoder, FormatContext, AudioCodecContext, AudioStream, nullptr, AudioPacket);
+        return WriteFrame(AudioEncoder, FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
     }
 
-    int GMuxer::WriteFrame(GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt)
+    int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt)
     {
+       // printf("c = %p\n", c);
+        printf("Encoder = %p\n", Encoder);
+#if 1
+        DecodedDataHandle handler = [fmt_ctx](GPacket *pkt) -> int {
+            return fmt_ctx->InterleavedWriteFrame(pkt);
+        };
+      //  printf("debug 1\n");
+        return Encoder->EncodeFrame(fmt_ctx, st, frame, pkt, handler);
+      //  printf("debug 2\n");
+#endif
         int ret;
 
         // send the frame to the encoder

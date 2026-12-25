@@ -12,7 +12,7 @@ namespace GMultiMedia
         delete CodecContext;
     }
 
-    int GEncoder::DecodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
+    int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
     {
         int ret;
 
@@ -34,15 +34,15 @@ namespace GMultiMedia
             }
 
             /* rescale output packet timestamp values from codec to stream timebase */
-            pkt->RescaleTs(CodecContext->GetTimeBase(), CodecContext->GetTimeBase());
+            pkt->RescaleTs(CodecContext->GetTimeBase(), st->GetTimeBase());
             pkt->SetStreamIndex(st->GetIndex());
 
             /*
-             * 调用回调, 处理编码后的packet
-             */
+            * 调用回调, 处理编码后的packet
+            */
             ret = Callback(pkt);
             if (ret < 0) {
-                 fprintf(stderr, "Error while Callback: %d\n", ret);
+                fprintf(stderr, "Error while Callback: %d\n", ret);
                 return -1;
             }
         }
