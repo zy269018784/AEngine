@@ -21,9 +21,10 @@ using namespace GMath;
 using namespace GMultiMedia;
 void launchHello();
 int TestFFMpeg(int argc, char **argv);
-
+int TestFFMpeg2(int argc, char **argv);
 int main(int argc, char **argv)
 {
+    return TestFFMpeg2(argc, argv);
     return TestFFMpeg(argc, argv);
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 10}, {0, 1, 0});
     GTransform worldFromCamera(cameraFromWorld.GetInverseMatrix());

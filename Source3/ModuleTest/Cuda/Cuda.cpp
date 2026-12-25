@@ -17,6 +17,7 @@
 using namespace GCore;
 using namespace GMath;
 using namespace GMultiMedia;
+
 __global__ void helloKernel(GPerspectiveCamera *camera) {
     int tid = threadIdx.x + blockIdx.x * blockDim.x;
 
