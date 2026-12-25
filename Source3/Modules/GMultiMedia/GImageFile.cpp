@@ -65,6 +65,7 @@ namespace GMultiMedia
 	GImageFile::GImageFile(GVector2u InResolution, PixelFormat InFormat, void* InPixels)
 		: Resolution(InResolution), Format(InFormat), Pixels(InPixels)
 	{
+#if 0
 		auto Count = Resolution.x * Resolution.y;
 		if (!InPixels)
 		{
@@ -102,6 +103,7 @@ namespace GMultiMedia
 				break;
 			}
 		}
+#endif
 	}
 
 	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator)
