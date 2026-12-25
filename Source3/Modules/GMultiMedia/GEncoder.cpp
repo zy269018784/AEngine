@@ -12,6 +12,11 @@ namespace GMultiMedia
         delete CodecContext;
     }
 
+    int GEncoder::CodecOpen2(const GCodec *codec, AVDictionary **options)
+    {
+        return CodecContext->CodecOpen2(codec, options);
+    }
+
     int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
     {
         int ret;
