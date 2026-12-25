@@ -106,6 +106,12 @@ namespace GMultiMedia
 #endif
 	}
 
+	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt8 **InLinesize)
+		: Resolution(InResolution), Format(InFormat), YUVData(InData), YUVLinesize(InLinesize)
+	{
+
+	}
+
 	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator)
 		: Resolution(InResolution), Format(InFormat), Allocator(InAllocator), Pixels(nullptr)
 	{
@@ -166,6 +172,9 @@ namespace GMultiMedia
 		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
 			N = 4;
 			break;
+		case GImageFile::PixelFormat::PF_YUV420P:
+			N = 3;
+			break;
 		default:
 			break;
 		}
@@ -206,6 +215,8 @@ namespace GMultiMedia
 		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
 			V = P32[Offset];
 			break;
+		case GImageFile::PixelFormat::PF_YUV420P:
+			V = YUVData[Channel][PixelOffset(P)];
 		default:
 			break;
 		}
@@ -266,6 +277,8 @@ namespace GMultiMedia
 		case GImageFile::PixelFormat::PF_R32G32B32A32_FLOAT:
 			P32[PixelOffset(p) + c] = v;
 			break;
+		case GImageFile::PixelFormat::PF_YUV420P:
+			YUVData[c][PixelOffset(p)] = v;
 		default: break;
 		}
 	}
@@ -292,6 +305,8 @@ namespace GMultiMedia
 	}
 
 	GUInt32 GImageFile::PixelOffset(GPoint2i p) const {
+		if (GetFormat() == GImageFile::PixelFormat::PF_YUV420P)
+			return p.x;
 		 return NChannels() * (p.y * Resolution.x + p.x);
 	}
 

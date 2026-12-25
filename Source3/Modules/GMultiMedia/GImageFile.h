@@ -19,13 +19,15 @@ namespace GMultiMedia
         {
             PF_R8_UINT,			        //   8 bit unsigned byte		R
 
-            PF_R8G8B8_UINT,			//   8 bit unsigned byte		R	G	B
-            PF_R16G16B16_HALF,		//   16 bit GFloatb				R	G	B
-            PF_R32G32B32_FLOAT,		//   32 bit GFloatb				R	G	B
+            PF_R8G8B8_UINT,			    //   8 bit unsigned byte		R	G	B
+            PF_R16G16B16_HALF,		    //   16 bit GFloatb				R	G	B
+            PF_R32G32B32_FLOAT,		    //   32 bit GFloatb				R	G	B
 
             PF_R8G8B8A8_UINT,			//   8 bit unsigned byte		R	G	B	A
             PF_R16G16B16A16_HALF,		//   16 bit GFloatb				R	G	B	A
             PF_R32G32B32A32_FLOAT,		//   32 bit GFloatb				R	G	B	A
+
+            PF_YUV420P,
         };
         enum class WrapMode : GUInt32
         {
@@ -37,6 +39,7 @@ namespace GMultiMedia
     public:
         GImageFile() = default;
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, void* InPixels = nullptr);
+        GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GUInt8 **InData, GInt8 **InLinesize);
         GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator);
        // virtual ~GImageFile() = default;
         virtual ~GImageFile();
@@ -92,6 +95,14 @@ namespace GMultiMedia
         */
         void* Pixels;
 
+        /*
+         * YUV 格式
+         */
+        GUInt8 **YUVData;
+        GInt8 **YUVLinesize;
+        /*
+         * 多态内存分配器
+         */
         GPolymorphicAllocator *Allocator;
     };
 }
