@@ -146,9 +146,7 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
     int x, y, i;
 
     i = frame_index;
-   // printf("DstImage[0] %p\n", DstImage[0]);
-   // std::cout << "PixelOffset2: " << DstImage[0]->PixelOffset2({0, 1}, 0) << std::endl;
-#if 1
+
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
@@ -167,86 +165,6 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
             frame->SetChannel(x, y, 2,  DstImage[frame_index % 2]->GetChannel({x, y}, 2));
         }
     }
-#endif
-
-
-#if 0
-    /* Y */
-    for (y = 0; y < height; y++)
-        for (x = 0; x < width; x++)
-        {
-            auto r = Image->GetChannel({x, y}, 0);
-            auto g = Image->GetChannel({x, y}, 1);
-            auto b = Image->GetChannel({x, y}, 2);
-            //r = 255; g = b = 0;
-           // printf("r g b %f %f %f\n", r, g, b);
-         //   auto Y = static_cast<uint8_t>( 0.299f * r + 0.587f * g + 0.114f * b);
-
-            auto Y = static_cast<uint8_t>( 16.0f + 0.2568f * r + 0.5041f * g + 0.0979f * b);
-            Y = 16 + ((int)(66 * r + 129 * g +  25 * b + 128) >> 8);
-            //Y = 145;
-            frame->SetChannel(x, y, 0, Y);
-        }
-
-    /* Cb and Cr */
-    for (y = 0; y < height / 2; y++) {
-        for (x = 0; x < width / 2; x++) {
-            auto r = Image->GetChannel({x, y}, 0);
-            auto g = Image->GetChannel({x, y}, 1);
-            auto b = Image->GetChannel({x, y}, 2);
-            //r = 255; g = b = 0;
-           // auto U = static_cast<uint8_t>(-0.168736f * r - 0.331264f * g + 0.5f * b + 128.0f);
-           // auto V = static_cast<uint8_t>( 0.5f * r - 0.418688f * g - 0.081312f * b + 128.0f);
-
-            auto U = static_cast<uint8_t>(128.0f - 0.1482f * r - 0.2910f * g + 0.4392f * b);
-            auto V = static_cast<uint8_t>(128.0f + 0.4392f * r - 0.3678f * g - 0.0714f * b);
-            U = V = 0;
-            frame->SetChannel(x, y, 1, U);
-            frame->SetChannel(x, y, 2, V);
-        }
-    }
-#endif
-#if 0
-    /* Y */
-    for (y = 0; y < height; y++)
-        for (x = 0; x < width; x++)
-            frame->SetChannel(x, y, 0,  x + y + i * 3);
-
-    /* Cb and Cr */
-    for (y = 0; y < height / 2; y++) {
-        for (x = 0; x < width / 2; x++) {
-            frame->SetChannel(x, y, 1,  128 + y + i * 2);
-            frame->SetChannel(x, y, 2,  64 + x + i * 5);
-        }
-    }
-#endif
-
-#if 0
-    /* Y */
-    for (y = 0; y < height; y++) {
-        for (x = 0; x < width; x++) {
-            if (x < width / 2)
-                frame->SetChannel(x, y, 0, 81);  // 红
-            else
-                frame->SetChannel(x, y, 0, 145);  // 绿
-        }
-    }
--
-    /* Cb and Cr */
-    for (y = 0; y < height / 2; y++) {
-        for (x = 0; x < width / 2; x++) {
-            if (x < width / 4) {
-                // 左半部分 -> 红
-                frame->SetChannel(x, y, 1, 90);  // 红
-                frame->SetChannel(x, y, 2, 240);  // 红
-            } else {
-                // 右半部分 -> 绿
-                frame->SetChannel(x, y, 1, 54);  // 红
-                frame->SetChannel(x, y, 2, 34);  // 红
-            }
-        }
-    }
-#endif
 }
 
 static GFrame *get_video_frame()
