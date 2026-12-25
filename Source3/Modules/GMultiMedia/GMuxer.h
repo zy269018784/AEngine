@@ -140,15 +140,10 @@ namespace GMultiMedia
         int AvioOpen(const char *url, int flags);
         int AvioClosep();
     private:
-        //AVCodec *Handle;
-        //GVector<GStream *> Streams;
-        //GVector<GCodecContext *> CodecContexts;
         GFormatContext *FormatContext = nullptr;
 
         GStream *VideoStream = nullptr;
         GStream *AudioStream = nullptr;
-        //GCodecContext *VideoCodecContext = nullptr;
-        //GCodecContext *AudioCodecContext = nullptr;
         GCodec* VideoCodec = nullptr;
         GCodec* AudioCodec = nullptr;
         enum AVCodecID AudioCodecID;
