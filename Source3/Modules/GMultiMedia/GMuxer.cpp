@@ -333,8 +333,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(VideoEncoder, FormatContext, VideoCodecContext, VideoStream, nullptr, VideoPacket);
-        return WriteFrame(VideoEncoder, FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
+            return WriteFrame(VideoEncoder, FormatContext, VideoStream, nullptr, VideoPacket);
+        return WriteFrame(VideoEncoder, FormatContext, VideoStream, frame, VideoPacket);
     }
 
     //int GMuxer::WriteAudioFrame(AVFrame *frame)
@@ -348,60 +348,16 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(AudioEncoder, FormatContext, AudioCodecContext, AudioStream, nullptr, AudioPacket);
-        return WriteFrame(AudioEncoder, FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
+            return WriteFrame(AudioEncoder, FormatContext, AudioStream, nullptr, AudioPacket);
+        return WriteFrame(AudioEncoder, FormatContext, AudioStream, frame, AudioPacket);
     }
 
-    int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt)
+    int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx,  GStream *st, GFrame *frame, GPacket *pkt)
     {
-       // printf("c = %p\n", c);
-        printf("Encoder = %p\n", Encoder);
-#if 1
         DecodedDataHandle handler = [fmt_ctx](GPacket *pkt) -> int {
             return fmt_ctx->InterleavedWriteFrame(pkt);
         };
-      //  printf("debug 1\n");
         return Encoder->EncodeFrame(fmt_ctx, st, frame, pkt, handler);
-      //  printf("debug 2\n");
-#endif
-        int ret;
-
-        // send the frame to the encoder
-        ret = c->SendFrame(frame);
-        if (ret < 0) {
-            fprintf(stderr, "Error sending a frame to the encoder: %d\n", ret);
-            return -1;
-
-        }
-
-        while (ret >= 0) {
-            // Read encoded data from the encoder.
-            ret = c->ReceivePacket(pkt);
-            if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
-                break;
-            else if (ret < 0) {
-                return -1;
-            }
-
-            /* rescale output packet timestamp values from codec to stream timebase */
-            pkt->RescaleTs(c->GetTimeBase(), st->GetTimeBase());
-            pkt->SetStreamIndex(st->GetIndex());
-
-            /* Write the compressed frame to the media file. */
-            //log_packet(fmt_ctx->GetHandle(), pkt->GetHandle());
-
-            ret = fmt_ctx->InterleavedWriteFrame(pkt);
-            // ret = av_interleaved_write_frame(fmt_ctx->GetHandle(), pkt->GetHandle());
-            /* pkt is now blank (av_interleaved_write_frame() takes ownership of
-             * its contents and resets pkt), so that no unreferencing is necessary.
-             * This would be different if one used av_write_frame(). */
-            if (ret < 0) {
-                // fprintf(stderr, "Error while writing output packet: %s\n", av_err2str(ret));
-                return -1;
-            }
-        }
-
-        return ret == AVERROR_EOF ? 1 : 0;
     }
 
     int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)

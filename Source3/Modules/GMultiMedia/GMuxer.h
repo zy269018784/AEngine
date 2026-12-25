@@ -68,7 +68,7 @@ namespace GMultiMedia
          *         @c 0 when more frames may still be encoded,
          *         negative value on error.
          */
-        int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GCodecContext *c, GStream *st, GFrame *frame, GPacket *pkt);
+        int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
 
         int WriteVideoFrame(GFrame *frame);
        // int WriteVideoFrame(AVFrame *frame);
