@@ -1,3 +1,4 @@
+#include <ImfChannelList.h>
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GFormatContext.h>
 #include <GMultiMedia/GCodec.h>
@@ -27,6 +28,9 @@ extern  "C" {
     #include <libavformat/avformat.h>
     #include <libswscale/swscale.h>
     #include <libswresample/swresample.h>
+    #include <libavutil/imgutils.h>
+    #include <libavutil/parseutils.h>
+    #include <libswscale/swscale.h>
 }
 
 using namespace GMultiMedia;
@@ -37,7 +41,9 @@ using namespace GMultiMedia;
 //#define STREAM_PIX_FMT    AV_PIX_FMT_YUVJ422P /* default pix_fmt */
 
 #define SCALE_FLAGS SWS_BICUBIC
- 
+static uint8_t *src_data[4], *dst_data[4];
+static int src_w = 800, src_h = 800, dst_w = 800, dst_h = 800;
+static int src_linesize[4], dst_linesize[4];
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
     int samples_count;
@@ -136,6 +142,25 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
     int x, y, i;
 
     i = frame_index;
+
+#if 1
+    /* Y */
+    for (y = 0; y < height; y++)
+        for (x = 0; x < width; x++)
+        {
+            frame->SetChannel(x, y, 0,  dst_data[0][y * dst_linesize[0] + x]);
+        }
+
+    /* Cb and Cr */
+    for (y = 0; y < height / 2; y++) {
+        for (x = 0; x < width / 2; x++) {
+            frame->SetChannel(x, y, 1,  dst_data[1][y * dst_linesize[1] + x]);
+            frame->SetChannel(x, y, 2,  dst_data[2][y * dst_linesize[2] + x]);
+        }
+    }
+#endif
+
+
 #if 0
     /* Y */
     for (y = 0; y < height; y++)
@@ -172,7 +197,7 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
         }
     }
 #endif
-#if 1
+#if 0
     /* Y */
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
@@ -282,18 +307,63 @@ static int write_video_frame(OutputStream *ost)
  
 int TestFFMpeg(int argc, char **argv)
 {
-    Image = GImageFile::Read("3.png");
+    Image = GImageFile::Read("2.png");
     Image->Write("aaaa.jpg");
-    auto r = Image->GetChannel({395, 395}, 0);
-    auto g = Image->GetChannel({395, 395}, 1);
-    auto b = Image->GetChannel({395, 395}, 2);
+    auto r = Image->GetChannel({700, 1}, 0);
+    auto g = Image->GetChannel({700, 1}, 1);
+    auto b = Image->GetChannel({700, 1}, 2);
     printf("r = %f %f %f\n", r, g, b);
+
+
+    enum AVPixelFormat src_pix_fmt = AV_PIX_FMT_RGB24,  dst_pix_fmt = AV_PIX_FMT_YUV420P;
+
+    int ret = 0;
+    /* allocate source and destination image buffers */
+    if ((ret = av_image_alloc(src_data, src_linesize, src_w, src_h, src_pix_fmt, 16)) < 0)
+    {
+        fprintf(stderr, "Could not allocate source image\n");
+    }
+
+    if ((ret = av_image_alloc(dst_data, dst_linesize, dst_w, dst_h, dst_pix_fmt, 16)) < 0)
+    {
+        fprintf(stderr, "Could not allocate source image\n");
+    }
+    for (int ch = 0; ch < 3; ch++)
+    {
+        printf("src_linesize %d, %d\n", src_linesize[ch], dst_linesize[ch]);
+    }
+    printf("src_data %p\n", src_data);
+    for (int y = 0; y < src_h; y++)
+    {
+        //printf("%d\n", y);
+        for (int x = 0; x < src_w; x++)
+        {
+            for (int ch = 0; ch < 3; ch++)
+            {
+                auto Value = Image->GetChannel({x, y}, ch);
+                src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
+            }
+           // src_data[0][y * src_linesize[0] + 3 * x + 0] = 0;
+           // src_data[0][y * src_linesize[0] + 3 * x + 1] = 255;
+           // src_data[0][y * src_linesize[0] + 3 * x + 2] = 0;
+        }
+    }
+
+    printf("debug 1\n");
+    GSwsContext *Context = new GSwsContext();
+    Context->SwsGetContext(800, 800, src_pix_fmt,      // 输入
+                       800, 800, dst_pix_fmt,    // 输出
+                       SWS_BILINEAR,                    // 缩放算法
+                       nullptr, nullptr, nullptr);
+//    sws_scale(sws_ctx, (const uint8_t * const*)src_data,  src_linesize, 0, src_h, dst_data, dst_linesize);
+    printf("debug 2\n");
+    Context->SwsScale((const uint8_t * const*)src_data, src_linesize, 0, src_h, dst_data, dst_linesize);
+    printf("debug 3\n");
     OutputStream video_st = { 0 }, audio_st = { 0 };
     const AVOutputFormat *fmt;
     const char *filename;
     Muxer = new GMuxer();
     const AVCodec *audio_codec, *video_codec;
-    int ret;
     int have_video = 0, have_audio = 0;
     int encode_video = 0, encode_audio = 0;
     AVDictionary *opt = NULL;

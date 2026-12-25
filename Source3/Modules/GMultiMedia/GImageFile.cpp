@@ -341,13 +341,13 @@ namespace GMultiMedia
 				printf("%s: %d channel image unsupported.", filename.c_str(), channels);
 			}
 		}
-		for (int i = 0; i < 10; i++)
-			for (int j = 0; j < 10; j++)
-			{
-				image->SetChannel({395 + i, 395 + j}, 0, 0);
-				image->SetChannel({395 + i, 395 + j}, 1, 255);
-				image->SetChannel({395 + i, 395 + j}, 2, 0);
-			}
+		//for (int i = 0; i < 10; i++)
+		//	for (int j = 0; j < 10; j++)
+		//	{
+		//		image->SetChannel({395 + i, 395 + j}, 0, 0);
+		//		image->SetChannel({395 + i, 395 + j}, 1, 255);
+		//		image->SetChannel({395 + i, 395 + j}, 2, 0);
+		//	}
 		return image;
 	}
 
