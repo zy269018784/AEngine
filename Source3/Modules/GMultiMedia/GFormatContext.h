@@ -21,6 +21,13 @@ namespace GMultiMedia
         AVFormatContext *GetHandle() const { return Handle; }
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
+        int OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options);
+        int FindBestStream(enum AVMediaType type,
+                        int wanted_stream_nb,
+                        int related_stream,
+                        const struct AVCodec **decoder_ret,
+                        int flags);
+        int FormatFindStreamInfo(AVDictionary **options);
         void Free();
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();

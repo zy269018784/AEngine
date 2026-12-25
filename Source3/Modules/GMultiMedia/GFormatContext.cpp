@@ -18,6 +18,25 @@ namespace GMultiMedia
         return avformat_alloc_output_context2(&Handle, NULL, NULL, filename);
     }
 
+    int GFormatContext::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
+    {
+        return avformat_open_input(&Handle, url, fmt, options);
+    }
+
+    int GFormatContext::FindBestStream(enum AVMediaType type,
+                        int wanted_stream_nb,
+                        int related_stream,
+                        const struct AVCodec **decoder_ret,
+                        int flags)
+    {
+        return av_find_best_stream(Handle, type, wanted_stream_nb, related_stream, decoder_ret, flags);
+    }
+
+    int GFormatContext::FormatFindStreamInfo(AVDictionary **options)
+    {
+        return avformat_find_stream_info(Handle, options);
+    }
+
     void GFormatContext::Free()
     {
         avformat_free_context(Handle);

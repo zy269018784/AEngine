@@ -1,0 +1,39 @@
+#include <GMultiMedia/GCodecContext.h>
+#include <GMultiMedia/GFormatContext.h>
+#include <GMultiMedia/GCodec.h>
+#include <GMultiMedia/GFrame.h>
+#include <GMultiMedia/GPacket.h>
+#include <GMultiMedia/GEncoder.h>
+#include <GMultiMedia/GDecoder.h>
+#include <GMultiMedia/GMuxer.h>
+#include <GMultiMedia/GStream.h>
+#include <GMultiMedia/GSwsContext.h>
+#include <GMultiMedia/GSwrContext.h>
+#include <GMultiMedia/GMuxer.h>
+#include <GMultiMedia/GImageFile.h>
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+
+extern  "C" {
+    #include <libavutil/avassert.h>
+    #include <libavutil/channel_layout.h>
+    #include <libavutil/opt.h>
+    #include <libavutil/mathematics.h>
+    #include <libavutil/timestamp.h>
+    #include <libavcodec/avcodec.h>
+    #include <libavformat/avformat.h>
+    #include <libswscale/swscale.h>
+    #include <libswresample/swresample.h>
+    #include <libavutil/imgutils.h>
+    #include <libavutil/parseutils.h>
+    #include <libswscale/swscale.h>
+}
+using namespace GMultiMedia;
+int DemuxMux(int argc, char **argv)
+{
+    printf("DemuxMux\n");
+    return 0;
+}

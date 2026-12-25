@@ -74,6 +74,7 @@ add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/Cuda.cpp
         ${PROJECT_SOURCE_DIR}/TestFFMpeg.cpp
         ${PROJECT_SOURCE_DIR}/FFMpegScale.cpp
+        ${PROJECT_SOURCE_DIR}/DemuxMux.cpp
 )
 
 target_link_libraries (${PROJECT_NAME} PUBLIC GCore GMath GMultiMedia)
