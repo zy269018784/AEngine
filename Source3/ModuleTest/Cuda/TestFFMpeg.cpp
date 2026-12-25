@@ -307,8 +307,9 @@ static int write_video_frame(OutputStream *ost)
  
 int TestFFMpeg(int argc, char **argv)
 {
-    Image = GImageFile::Read("2.png");
+    Image = GImageFile::Read(argv[2]);
     Image->Write("aaaa.jpg");
+    Image->Write("aaaa.png");
     auto r = Image->GetChannel({700, 1}, 0);
     auto g = Image->GetChannel({700, 1}, 1);
     auto b = Image->GetChannel({700, 1}, 2);
