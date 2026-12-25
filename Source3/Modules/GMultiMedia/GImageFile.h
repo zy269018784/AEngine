@@ -4,6 +4,7 @@
 #include <GMath/Types/GVector2.h>
 #include <GMath/Types/GPoint2.h>
 #include <GCore/Allocator/GPolymorphicAllocator.h>
+#include <GCore/Allocator/Host/GHostMemoryResource.h>
 #include <cstdint>
 #include <string>
 #if 1
@@ -56,17 +57,17 @@ namespace GMultiMedia
         void DrawRect(const GVector2u& rectangle);
         void DrawText(const GVector2u& position, const std::string& text);
     public:
-        static GImageFile* Read(std::string filename);
+        static GImageFile* Read(std::string filename, GPolymorphicAllocator *Allocator = nullptr);
         GBool Write(std::string name) const;
     private:
-        static GImageFile* ReadPNG(const std::string name);
-        static GImageFile* ReadJPG(const std::string name);
-        static GImageFile* ReadTGA(const std::string name);
-        static GImageFile* ReadBMP(const std::string name);
-        static GImageFile* ReadHDR(const std::string name);
-        static GImageFile* ReadEXR(const std::string name);
-        static GImageFile* ReadWEBP(const std::string name);
-        static GImageFile* ReadGIF(const std::string name);
+        static GImageFile* ReadPNG(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadJPG(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadTGA(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadBMP(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadHDR(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadEXR(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadWEBP(const std::string name, GPolymorphicAllocator *Allocator);
+        static GImageFile* ReadGIF(const std::string name, GPolymorphicAllocator *Allocator);
     private:
         GBool WritePNG(std::string name) const;
         GBool WriteJPG(std::string name) const;

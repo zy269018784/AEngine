@@ -22,6 +22,11 @@ namespace GCore {
         GPolymorphicAllocator(const GPolymorphicAllocator& other) noexcept
             : memoryResource(other.resource()) { }
 
+
+        ~GPolymorphicAllocator()
+        {
+            delete memoryResource;
+        }
         GPolymorphicAllocator& operator=(const GPolymorphicAllocator& rhs) = delete;
 
         long long count() const {

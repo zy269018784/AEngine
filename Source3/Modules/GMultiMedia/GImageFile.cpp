@@ -105,7 +105,7 @@ namespace GMultiMedia
 	}
 
 	GImageFile::GImageFile(GVector2u InResolution, GImageFile::PixelFormat InFormat, GPolymorphicAllocator *InAllocator)
-		: Resolution(InResolution), Format(InFormat), Pixels(nullptr), Allocator(InAllocator)
+		: Resolution(InResolution), Format(InFormat), Allocator(InAllocator), Pixels(nullptr)
 	{
 		auto Count = Resolution.x * Resolution.y * NChannels();
 		if (Allocator)
@@ -298,26 +298,26 @@ namespace GMultiMedia
 		return Resolution.x * NChannels();
 	}
 
-	GImageFile* GImageFile::Read(std::string filename)
+	GImageFile* GImageFile::Read(std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		if (HasExtension(filename, "png"))
-			return ReadPNG(filename);
+			return ReadPNG(filename, Allocator);
 		else if (HasExtension(filename, "jpg") || HasExtension(filename, "jpeg"))
-			return ReadJPG(filename);
+			return ReadJPG(filename, Allocator);
 		else if (HasExtension(filename, "hdr"))
-			return ReadHDR(filename);
+			return ReadHDR(filename, Allocator);
 		else if (HasExtension(filename, "tga"))
-			return ReadTGA(filename);
+			return ReadTGA(filename, Allocator);
 		else if (HasExtension(filename, "bmp"))
-			return ReadBMP(filename);
+			return ReadBMP(filename, Allocator);
 		else if (HasExtension(filename, "exr"))
-			return ReadEXR(filename);
+			return ReadEXR(filename, Allocator);
 		else if (HasExtension(filename, "webp"))
-			return ReadWEBP(filename);
+			return ReadWEBP(filename, Allocator);
 		return nullptr;
 	}
 
-	GImageFile* GImageFile::ReadPNG(const std::string filename)
+	GImageFile* GImageFile::ReadPNG(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
@@ -330,11 +330,11 @@ namespace GMultiMedia
 
 			switch (channels) {
 			case 3:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			case 4:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			default:
@@ -344,7 +344,7 @@ namespace GMultiMedia
 		return image;
 	}
 
-	GImageFile* GImageFile::ReadJPG(const std::string filename)
+	GImageFile* GImageFile::ReadJPG(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
@@ -355,11 +355,11 @@ namespace GMultiMedia
 
 			switch (channels) {
 			case 3:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			case 4:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			default:
@@ -369,7 +369,7 @@ namespace GMultiMedia
 		return image;
 	}
 
-	GImageFile* GImageFile::ReadTGA(const std::string filename)
+	GImageFile* GImageFile::ReadTGA(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
@@ -380,11 +380,11 @@ namespace GMultiMedia
 
 			switch (channels) {
 			case 3:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			case 4:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			default:
@@ -394,7 +394,7 @@ namespace GMultiMedia
 		return image;
 	}
 
-	GImageFile* GImageFile::ReadBMP(const std::string filename)
+	GImageFile* GImageFile::ReadBMP(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
@@ -405,11 +405,11 @@ namespace GMultiMedia
 
 			switch (channels) {
 			case 3:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			case 4:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R8G8B8A8_UINT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GUInt8*)image->Pixels);
 				break;
 			default:
@@ -419,7 +419,7 @@ namespace GMultiMedia
 		return image;
 	}
 
-	GImageFile* GImageFile::ReadHDR(const std::string filename)
+	GImageFile* GImageFile::ReadHDR(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
@@ -430,11 +430,11 @@ namespace GMultiMedia
 
 			switch (channels) {
 			case 3:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R32G32B32_FLOAT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R32G32B32_FLOAT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 				break;
 			case 4:
-				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R32G32B32A32_FLOAT);
+				image = new GImageFile(GVector2u(width, height), PixelFormat::PF_R32G32B32A32_FLOAT, Allocator);
 				std::copy(pixels.begin(), pixels.end(), (GInt32*)image->Pixels);
 				break;
 			default:
@@ -444,7 +444,7 @@ namespace GMultiMedia
 		return image;
 	}
 
-	GImageFile* GImageFile::ReadEXR(const std::string filename)
+	GImageFile* GImageFile::ReadEXR(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		return nullptr;
 	}
@@ -461,7 +461,7 @@ namespace GMultiMedia
 		return data;
 	}
 
-	GImageFile* GImageFile::ReadWEBP(const std::string filename)
+	GImageFile* GImageFile::ReadWEBP(const std::string filename, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		GInt32 width, height, channels;
@@ -521,7 +521,7 @@ namespace GMultiMedia
 		return image;
 	}
 
-	GImageFile* GImageFile::ReadGIF(const std::string name)
+	GImageFile* GImageFile::ReadGIF(const std::string name, GPolymorphicAllocator *Allocator)
 	{
 		GImageFile* image = nullptr;
 		return image;

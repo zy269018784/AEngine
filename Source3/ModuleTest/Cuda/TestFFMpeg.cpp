@@ -307,7 +307,9 @@ static int write_video_frame(OutputStream *ost)
  
 int TestFFMpeg(int argc, char **argv)
 {
-    Image = GImageFile::Read(argv[2]);
+    GHostMemoryResource *HMR = new GHostMemoryResource();
+    GPolymorphicAllocator *Allocator = new GPolymorphicAllocator(HMR);
+    Image = GImageFile::Read(argv[2], Allocator);
     Image->Write("aaaa.jpg");
     Image->Write("aaaa.png");
     auto r = Image->GetChannel({700, 1}, 0);
