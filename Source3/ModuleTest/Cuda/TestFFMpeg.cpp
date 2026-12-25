@@ -43,6 +43,7 @@ using namespace GMultiMedia;
 #define SCALE_FLAGS SWS_BICUBIC
 static uint8_t *src_data[4], *dst_data[4];
 static int src_w = 800, src_h = 800, dst_w = 800, dst_h = 800;
+static GImageFile *SrcImage = nullptr, *DstImage = nullptr;
 static int src_linesize[4], dst_linesize[4];
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
@@ -149,6 +150,7 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
         for (x = 0; x < width; x++)
         {
             frame->SetChannel(x, y, 0,  dst_data[0][y * dst_linesize[0] + x]);
+            //frame->SetChannel(x, y, 0,  DstImage->GetChannel({x, y}, 0));
         }
 
     /* Cb and Cr */
@@ -156,6 +158,9 @@ static void fill_yuv_image(GFrame *frame, int frame_index,
         for (x = 0; x < width / 2; x++) {
             frame->SetChannel(x, y, 1,  dst_data[1][y * dst_linesize[1] + x]);
             frame->SetChannel(x, y, 2,  dst_data[2][y * dst_linesize[2] + x]);
+
+            //frame->SetChannel(x, y, 1,  DstImage->GetChannel({x, y}, 1));
+           // frame->SetChannel(x, y, 2,  DstImage->GetChannel({x, y}, 2));
         }
     }
 #endif
@@ -337,7 +342,8 @@ int TestFFMpeg(int argc, char **argv)
     }
     printf("src_data %p\n", src_data);
    // GImageFile *ImageFile = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, (GUInt8 **)&src_data, (GInt32 **)&src_linesize);
-    GImageFile *ImageFile = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, src_data[0]);
+    SrcImage = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_R8G8B8_UINT, src_data[0]);
+    DstImage = new GImageFile(GVector2u(800, 800),  GImageFile::PixelFormat::PF_YUV420P, (GUInt8 **)&dst_data, (GInt32 **)&dst_linesize);
     for (int y = 0; y < src_h; y++)
     {
         //printf("%d\n", y);
@@ -346,8 +352,8 @@ int TestFFMpeg(int argc, char **argv)
             for (int ch = 0; ch < 3; ch++)
             {
                 auto Value = Image->GetChannel({x, y}, ch);
-                // src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
-                ImageFile->SetChannel({x, y}, ch, Value);
+                 //src_data[0][y * src_linesize[0] + 3 * x + ch] = Value;
+                SrcImage->SetChannel({x, y}, ch, Value);
             }
            // src_data[0][y * src_linesize[0] + 3 * x + 0] = 0;
            // src_data[0][y * src_linesize[0] + 3 * x + 1] = 255;

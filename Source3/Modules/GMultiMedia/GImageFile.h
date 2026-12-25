@@ -53,7 +53,7 @@ namespace GMultiMedia
         void SetChannel(GPoint2i p, int c, GFloat v);
         void SetChannel2(GPoint2i p, int c, GFloat v);
         GUInt32 PixelOffset(GPoint2i p) const;
-        GUInt32 PixelOffset2(GPoint2i p) const;
+        GUInt32 PixelOffset2(GPoint2i p, GInt32 Channel) const;
         GUInt32 StrideBytes() const;
     public:
         void DrawImage(GVector2u P, const GImageFile& Image);

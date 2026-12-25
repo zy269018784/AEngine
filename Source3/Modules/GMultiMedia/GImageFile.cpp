@@ -235,10 +235,7 @@ namespace GMultiMedia
 		GFloat V;
 		if (!RemapPixelCoords(&P, WrapModeU, WrapModeV))
 			return 0;
-		GInt32 Offset	= PixelOffset2(P);
-		GUInt8* P8		= (GUInt8*)(Pixels);
-		GUInt16* P16	= (GUInt16*)(Pixels);
-		GFloat* P32		= (GFloat*)(Pixels);
+		GInt32 Offset	= PixelOffset2(P, Channel);
 		V = Data[Channel][Offset];
 		return V;
 	}
@@ -309,7 +306,7 @@ namespace GMultiMedia
 
 	void GImageFile::SetChannel2(GPoint2i P, int Channel, GFloat V)
 	{
-		Data[Channel][PixelOffset2(P)] = V;
+		Data[Channel][PixelOffset2(P, Channel)] = V;
 	}
 
 	GBool GImageFile::Write(std::string filename) const
@@ -337,8 +334,10 @@ namespace GMultiMedia
 		 return NChannels() * (p.y * Resolution.x + p.x);
 	}
 
-	GUInt32 GImageFile::PixelOffset2(GPoint2i p) const {
+	GUInt32 GImageFile::PixelOffset2(GPoint2i p, GInt32 Channel) const {
 		GUInt32 Offset = 0;
+
+		//Offset = p.y * Linesize[Channel] + p.x;
 		switch (Format)
 		{
 		case GImageFile::PixelFormat::PF_R8G8B8_UINT:
@@ -358,6 +357,7 @@ namespace GMultiMedia
 		default:
 			break;
 		}
+		Offset = p.y * Linesize[Channel][0] + p.x;
 		return Offset;
 	}
 
