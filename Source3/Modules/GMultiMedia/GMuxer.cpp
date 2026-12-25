@@ -82,7 +82,7 @@ namespace GMultiMedia
 
     GCodecContext *GMuxer::GetAudioCodecContext()
     {
-        return AudioCodecContext;
+        return AudioEncoder->GetCodecContext();
     }
 
 
@@ -99,7 +99,6 @@ namespace GMultiMedia
         Obj = AudioEncoder->GetCodecContext();
         if (!Obj)
             return -1;
-        AudioCodecContext = Obj;
 
         Obj->Alloc(AudioCodec);
 
@@ -163,7 +162,6 @@ namespace GMultiMedia
         Obj = AudioEncoder->GetCodecContext();
         if (!Obj)
             return -1;
-        AudioCodecContext = Obj;
 
         Obj->Alloc(Codec);
 
@@ -309,11 +307,6 @@ namespace GMultiMedia
         return WriteFrame(VideoEncoder, FormatContext, VideoStream, frame, VideoPacket);
     }
 
-    //int GMuxer::WriteAudioFrame(AVFrame *frame)
-    //{
-    //    return WriteFrame(FormatContext, AudioCodecContext, AudioStream, frame, AudioPacket);
-    //}
-
     int GMuxer::WriteAudioFrame(GFrame *frame)
     {
         /*
@@ -389,9 +382,9 @@ namespace GMultiMedia
 
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
-        AudioFrame = GMuxer::AllocAudioFrame(AudioCodecContext->GetSampleFormat(),
-                                             &AudioCodecContext->GetHandle()->ch_layout,
-                                             AudioCodecContext->GetSampleRate(),
+        AudioFrame = GMuxer::AllocAudioFrame(AudioEncoder->GetCodecContext()->GetSampleFormat(),
+                                             &AudioEncoder->GetCodecContext()->GetHandle()->ch_layout,
+                                             AudioEncoder->GetCodecContext()->GetSampleRate(),
                                              nb_samples);
         return 0;
     }
@@ -399,8 +392,8 @@ namespace GMultiMedia
     int GMuxer::AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples)
     {
         AudioTmpFrame = GMuxer::AllocAudioFrame(SampleFormat,
-                                                &AudioCodecContext->GetHandle()->ch_layout,
-                                                AudioCodecContext->GetSampleRate(),
+                                                &AudioEncoder->GetCodecContext()->GetHandle()->ch_layout,
+                                                AudioEncoder->GetCodecContext()->GetSampleRate(),
                                                 nb_samples);
         return 0;
     }
@@ -626,8 +619,8 @@ namespace GMultiMedia
             printf("need global header\n");
             if (VideoEncoder->GetCodecContext())
                 VideoEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
-            if (AudioCodecContext)
-                AudioCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (AudioEncoder->GetCodecContext())
+                AudioEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
         else
             printf("do not need global header\n");
@@ -835,8 +828,8 @@ namespace GMultiMedia
         /* Some formats want stream headers to be separate. */
         if (NeedGlobalHeader())
         {
-            if (AudioCodecContext)
-                AudioCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (AudioEncoder->GetCodecContext())
+                AudioEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
         else
             printf("do not need global header\n");
@@ -863,7 +856,7 @@ namespace GMultiMedia
         VideoTmpFrame->Free();
         SwsContext->Free();
 
-        AudioCodecContext->Free();
+        AudioEncoder->GetCodecContext()->Free();
         AudioFrame->Free();
         AudioPacket->Free();
         AudioTmpFrame->Free();
