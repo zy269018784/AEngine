@@ -17,7 +17,7 @@ namespace GMultiMedia
         GEncoder(GObject* Parent = nullptr);
         ~GEncoder();
         AVCodec *GetHandle() const { return Handle; }
-        GCodecContext *GetEncoderContext() { return CodecContext; }
+        GCodecContext *GetCodecContext() { return CodecContext; }
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback);
         int CodecOpen2(const GCodec *codec, AVDictionary **options);
     private:

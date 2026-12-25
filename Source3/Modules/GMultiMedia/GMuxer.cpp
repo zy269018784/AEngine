@@ -77,7 +77,7 @@ namespace GMultiMedia
 
     GCodecContext *GMuxer::GetVideoCodecContext()
     {
-        return VideoCodecContext;
+        return VideoEncoder->GetCodecContext();
     }
 
     GCodecContext *GMuxer::GetAudioCodecContext()
@@ -96,7 +96,7 @@ namespace GMultiMedia
         if (!AudioEncoder)
             return -1;
 
-        Obj = AudioEncoder->GetEncoderContext();
+        Obj = AudioEncoder->GetCodecContext();
         if (!Obj)
             return -1;
         AudioCodecContext = Obj;
@@ -160,7 +160,7 @@ namespace GMultiMedia
         if (!AudioEncoder)
             return -1;
 
-        Obj = AudioEncoder->GetEncoderContext();
+        Obj = AudioEncoder->GetCodecContext();
         if (!Obj)
             return -1;
         AudioCodecContext = Obj;
@@ -225,7 +225,7 @@ namespace GMultiMedia
         if (!VideoEncoder)
             return -1;
 
-        Obj = VideoEncoder->GetEncoderContext();
+        Obj = VideoEncoder->GetCodecContext();
         if (!Obj)
             return -1;
 
@@ -277,7 +277,7 @@ namespace GMultiMedia
         if (!VideoEncoder)
             return -1;
 
-        Obj = VideoEncoder->GetEncoderContext();
+        Obj = VideoEncoder->GetCodecContext();
         if (!Obj)
             return -1;
 
@@ -314,18 +314,6 @@ namespace GMultiMedia
         return 0;
     }
 #endif
-    // GStream* GMuxer::GetLastStream()
-    // {
-    //     return nullptr;
-    //     //return Streams.Last();
-    // }
-
-    //int GMuxer::WriteVideoFrame(AVFrame *frame)
-    //{
-    //   //if (!frame)
-    //   //    return 0;
-    //    return WriteFrame(FormatContext, VideoCodecContext, VideoStream, frame, VideoPacket);
-    //}
 
     int GMuxer::WriteVideoFrame(GFrame *frame)
     {
@@ -401,17 +389,17 @@ namespace GMultiMedia
 
     int GMuxer::AllocVideoFrame()
     {
-        VideoFrame =  AllocFrame(VideoCodecContext->GetHandle()->pix_fmt,
-                                    VideoCodecContext->GetHandle()->width,
-                                    VideoCodecContext->GetHandle()->height);
+        VideoFrame =  AllocFrame(VideoEncoder->GetCodecContext()->GetHandle()->pix_fmt,
+                                    VideoEncoder->GetCodecContext()->GetHandle()->width,
+                                    VideoEncoder->GetCodecContext()->GetHandle()->height);
         return 0;
     }
 
     int GMuxer::AllocVideoTmpFrame(enum AVPixelFormat PixelFormat)
     {
         VideoTmpFrame =  AllocFrame(PixelFormat,
-                                    VideoCodecContext->GetHandle()->width,
-                                    VideoCodecContext->GetHandle()->height);
+                                    VideoEncoder->GetCodecContext()->GetHandle()->width,
+                                    VideoEncoder->GetCodecContext()->GetHandle()->height);
         return 0;
     }
 
@@ -652,8 +640,8 @@ namespace GMultiMedia
         if (NeedGlobalHeader())
         {
             printf("need global header\n");
-            if (VideoCodecContext)
-                VideoCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (VideoEncoder->GetCodecContext())
+                VideoEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
             if (AudioCodecContext)
                 AudioCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
@@ -876,8 +864,8 @@ namespace GMultiMedia
         if (NeedGlobalHeader())
         {
             printf("need global header\n");
-            if (VideoCodecContext)
-                VideoCodecContext->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (VideoEncoder->GetCodecContext())
+                VideoEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
         else
             printf("do not need global header\n");
@@ -885,7 +873,7 @@ namespace GMultiMedia
 
     void GMuxer::Free()
     {
-        VideoCodecContext->Free();
+        VideoEncoder->GetCodecContext()->Free();
         VideoFrame->Free();
         VideoPacket->Free();
         VideoTmpFrame->Free();
