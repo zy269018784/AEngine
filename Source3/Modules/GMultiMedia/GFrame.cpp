@@ -38,6 +38,16 @@ namespace GMultiMedia
         Handle->height = Height;
     }
 
+    int GFrame::GetWidth() const
+    {
+        return Handle->width;
+    }
+
+    int GFrame::GetHeight() const
+    {
+        return Handle->height;
+    }
+
     void GFrame::SetSampleFormat(AVSampleFormat PixelFormat)
     {
         Handle->format = PixelFormat;

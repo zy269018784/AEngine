@@ -140,11 +140,11 @@ static int write_audio_frame(OutputStream *ost)
  */
 /**************************************************************/
 /* Prepare a dummy image. */
-static void fill_yuv_image(GFrame *frame, int frame_index,
-                           int width, int height)
+static void fill_yuv_image(GFrame *frame, int frame_index)
 {
     int x, y, i;
-
+    int width = frame->GetWidth();
+    int height = frame->GetHeight();
     i = frame_index;
 
     /* Y */
@@ -204,13 +204,13 @@ static GFrame *get_video_frame()
                 return nullptr;
             }
         }
-        fill_yuv_image(Muxer->GetAudioTmpFrame(), Muxer->GetVideoNextPts(), VideoCodecContext->GetHandle()->width, VideoCodecContext->GetHandle()->height);
+        fill_yuv_image(Muxer->GetAudioTmpFrame(), Muxer->GetVideoNextPts());
 
         Muxer->GetSwsContext()->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
               Muxer->GetAudioTmpFrame()->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts(), VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight());
+        fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts());
     }
 
     VideoFrame->SetPTS(Muxer->GetVideoNextPts());
