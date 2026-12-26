@@ -20,7 +20,7 @@ namespace GMultiMedia
         GCodec *GetCodec() const { return Codec; }
         GCodecContext *GetCodecContext() { return CodecContext; }
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback);
-        int CodecOpen2(const GCodec *codec, AVDictionary **options);
+        int CodecOpen2(AVDictionary **options);
     private:
         GCodecContext *CodecContext = nullptr;
         enum AVCodecID CodecID;

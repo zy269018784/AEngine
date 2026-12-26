@@ -18,9 +18,9 @@ namespace GMultiMedia
 
     }
 
-    int GEncoder::CodecOpen2(const GCodec *codec, AVDictionary **options)
+    int GEncoder::CodecOpen2(AVDictionary **options)
     {
-        return CodecContext->CodecOpen2(codec, options);
+        return CodecContext->CodecOpen2(Codec, options);
     }
 
     int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
