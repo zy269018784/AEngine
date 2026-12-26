@@ -6,12 +6,14 @@ namespace GMultiMedia
     {
         VideoCodecContext = new GCodecContext();
         AudioCodecContext = new GCodecContext();
+        FormatContext = new GFormatContext();
     }
 
     GDeMuxer::~GDeMuxer()
     {
         delete VideoCodecContext;
         delete AudioCodecContext;
+        delete FormatContext;
     }
 
     int GDeMuxer::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
@@ -31,5 +33,20 @@ namespace GMultiMedia
     int GDeMuxer::FormatFindStreamInfo(AVDictionary **options)
     {
         return FormatContext->FormatFindStreamInfo(options);
+    }
+
+
+    int GDeMuxer::FindVideoStream()
+    {
+        int StreamIndex = FindBestStream(AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+
+        return StreamIndex;
+    }
+
+    int GDeMuxer::FindAudioStream()
+    {
+        int StreamIndex = FindBestStream(AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+
+        return StreamIndex;
     }
 }

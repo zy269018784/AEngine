@@ -26,6 +26,9 @@ namespace GMultiMedia
                         const struct AVCodec **decoder_ret,
                         int flags);
         int FormatFindStreamInfo(AVDictionary **options);
+
+        int FindVideoStream();
+        int FindAudioStream();
     private:
         AVCodec *Handle;
         GFormatContext *FormatContext = nullptr;

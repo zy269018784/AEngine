@@ -4,6 +4,7 @@
 #include <GCore/GString.h>
 #include <GMultiMedia/GPacket.h>
 #include <GMultiMedia/GCodecContext.h>
+#include <GMultiMedia/GCodec.h>
 #include <functional>
 
 using namespace GCore;
@@ -13,8 +14,9 @@ namespace GMultiMedia
     class GEXPORT GDecoder : public GObject
     {
     public:
-        GDecoder(GObject* Parent = nullptr);
+        GDecoder(enum AVCodecID InCodecID, GObject* Parent = nullptr);
         ~GDecoder();
+        GCodec *GetCodec() const { return Codec; }
         void FindEncoderByName(GString Name);
         const AVCodec *GetHandle() const { return Handle; }
         int FindEncoder(enum AVCodecID id);
@@ -23,6 +25,8 @@ namespace GMultiMedia
         int DecodePacket(GPacket *pkt, EncodedDataHandle Callback);
     private:
         const AVCodec *Handle;
+        GCodec *Codec = nullptr;
+        enum AVCodecID CodecID;
         GCodecContext *CodecContext = nullptr;
     };
 }

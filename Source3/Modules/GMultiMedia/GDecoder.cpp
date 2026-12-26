@@ -1,17 +1,23 @@
 #include <GMultiMedia/GDecoder.h>
+#include <GMultiMedia/GFrame.h>
 
-#include "GFrame.h"
 
 namespace GMultiMedia
 {
-    GDecoder::GDecoder(GObject* Parent) : GObject(Parent)
+    GDecoder::GDecoder(enum AVCodecID InCodecID, GObject* Parent)
+        : CodecID(InCodecID), GObject(Parent)
     {
+        Codec = new GCodec();
+        Codec->FindEncoder(CodecID);
 
+        CodecContext = new GCodecContext();
+        CodecContext->Alloc(Codec);
     }
 
     GDecoder::~GDecoder()
     {
-
+        delete CodecContext;
+        delete Codec;
     }
 
     void GDecoder::FindEncoderByName(GString Name)

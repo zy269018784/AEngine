@@ -221,7 +221,7 @@ static int get_format_from_sample_fmt(const char **fmt,
     return -1;
 }
 
-int TestFFMpeg2(int argc, char **argv)
+int FFmpegDemuxDecode(int argc, char **argv)
 {
     int ret = 0;
 

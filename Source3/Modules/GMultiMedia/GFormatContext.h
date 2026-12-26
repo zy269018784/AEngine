@@ -3,11 +3,11 @@
 #include <GCore/GObject.h>
 #include <GMath/Types/BasicTypes.h>
 extern "C" {
-#include <libavcodec/avcodec.h>
-#include <libavformat/avformat.h>
-#include <libavformat/avio.h>
-#include <libavdevice/avdevice.h>
-#include <libavfilter/avfilter.h>
+    #include <libavcodec/avcodec.h>
+    #include <libavformat/avformat.h>
+    #include <libavformat/avio.h>
+    #include <libavdevice/avdevice.h>
+    #include <libavfilter/avfilter.h>
 }
 using namespace GCore;
 using namespace GMath;
@@ -62,7 +62,7 @@ namespace GMultiMedia
 
         GBool NeedGlobalHeader();
     private:
-        AVFormatContext *Handle;
+        AVFormatContext *Handle = nullptr;
     };
 }
 
