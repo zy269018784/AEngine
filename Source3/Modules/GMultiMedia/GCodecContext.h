@@ -24,6 +24,7 @@ namespace GMultiMedia
 
         void Alloc(GCodec *codec);
         void Alloc(const AVCodec *codec);
+        void Alloc(const GCodec *codec);
         void Free();
         int GetWidth();
         int GetHeight();
