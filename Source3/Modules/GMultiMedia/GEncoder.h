@@ -68,7 +68,9 @@ namespace GMultiMedia
          * 设置audio 样本格式
          */
         void SetSampleFormat(AVSampleFormat Format);
-
+        /*
+         * 设置audio 样本率
+         */
         void SetSampleRate(int Rate);
 
         int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
