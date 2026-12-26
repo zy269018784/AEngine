@@ -84,7 +84,7 @@ namespace GMultiMedia
 
         GUInt8 *GetData();
     private:
-        AVFrame *Handle;
+        AVFrame *Handle = nullptr;
         GUInt32 Flags = 0;
     };
 }
