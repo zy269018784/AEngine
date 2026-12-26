@@ -77,6 +77,8 @@ namespace GMultiMedia
         enum AVSampleFormat GetSampleFormat();
 
         void AddGlobalHeader();
+
+        int CodecParametersToContext(const struct AVCodecParameters *par);
     private:
         AVCodecContext *Handle;
     };

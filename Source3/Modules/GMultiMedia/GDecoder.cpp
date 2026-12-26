@@ -66,4 +66,20 @@ namespace GMultiMedia
 
         return ret;
     }
+
+    int GDecoder::CodecOpen2(AVDictionary **options)
+    {
+        return CodecContext->CodecOpen2(Codec, options);
+    }
+
+    int GDecoder::CodecOpen2()
+    {
+        int ret = 0;
+        AVDictionary *opt_arg = nullptr;
+        AVDictionary *opt = nullptr;
+        av_dict_copy(&opt, opt_arg, 0);
+        ret = CodecContext->CodecOpen2(Codec, &opt);
+        av_dict_free(&opt);
+        return ret;
+    }
 }

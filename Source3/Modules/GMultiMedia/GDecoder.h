@@ -23,11 +23,15 @@ namespace GMultiMedia
         GCodecContext *GetEncoderContext() const { return CodecContext; }
 
         int DecodePacket(GPacket *pkt, EncodedDataHandle Callback);
+
+        int CodecOpen2(AVDictionary **options);
+        int CodecOpen2();
     private:
         const AVCodec *Handle;
         GCodec *Codec = nullptr;
         enum AVCodecID CodecID;
         GCodecContext *CodecContext = nullptr;
+
     };
 }
 

@@ -212,4 +212,9 @@ namespace GMultiMedia
     {
         return Handle->codec_id;
     }
+
+    int GCodecContext::CodecParametersToContext(const struct AVCodecParameters *par)
+    {
+        return avcodec_parameters_to_context(Handle, par);
+    }
 }

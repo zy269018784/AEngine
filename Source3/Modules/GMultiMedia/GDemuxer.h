@@ -17,7 +17,7 @@ namespace GMultiMedia
     public:
         GDeMuxer(GObject* Parent = nullptr);
         ~GDeMuxer();
-        AVCodec *GetHandle() const { return Handle; }
+        //AVCodec *GetHandle() const { return Handle; }
         GFormatContext *GetFormatContext() const { return FormatContext; }
         int OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options);
         int FindBestStream(enum AVMediaType type,
@@ -30,14 +30,14 @@ namespace GMultiMedia
         int FindVideoStream();
         int FindAudioStream();
     private:
-        AVCodec *Handle;
-        GFormatContext *FormatContext = nullptr;
-        GCodecContext *VideoCodecContext = nullptr;
-        GCodecContext *AudioCodecContext = nullptr;
-        GStream *VideoStream = nullptr;
-        GStream *AudioStream = nullptr;
+        //AVCodec *Handle;
+        GFormatContext * FormatContext = nullptr;
+        //GStream *VideoStream = nullptr;
+        //GStream *AudioStream = nullptr;
         GDecoder *VideoDecoder = nullptr;
         GDecoder *AudioDecoder = nullptr;
+        int VideoStreamIndex = 0;
+        int AudioStreamIndex = 0;
     };
 }
 
