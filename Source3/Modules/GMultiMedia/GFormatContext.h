@@ -59,6 +59,8 @@ namespace GMultiMedia
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();
+
+        GBool NeedGlobalHeader();
     private:
         AVFormatContext *Handle;
     };

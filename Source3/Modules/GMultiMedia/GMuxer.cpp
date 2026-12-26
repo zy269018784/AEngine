@@ -476,26 +476,10 @@ namespace GMultiMedia
                          (const uint8_t **)AudioTmpFrame->GetHandle()->data, AudioTmpFrame->GetHandle()->nb_samples);
     }
 
-    void GMuxer::AddGlobalHeader()
-    {
-        /* Some formats want stream headers to be separate. */
-        if (NeedGlobalHeader())
-        {
-            printf("need global header\n");
-            if (VideoEncoder->GetCodecContext())
-                VideoEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
-            if (AudioEncoder->GetCodecContext())
-                AudioEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
-        }
-        else
-            printf("do not need global header\n");
-    }
 
     GBool GMuxer::NeedGlobalHeader()
     {
-        if (FormatContext->GetHandle()->oformat->flags & AVFMT_GLOBALHEADER)
-            return true;
-        return false;
+        return FormatContext->NeedGlobalHeader();
     }
 
     GBool GMuxer::HasVideoCodec()
@@ -690,7 +674,7 @@ namespace GMultiMedia
         if (NeedGlobalHeader())
         {
             if (AudioEncoder->GetCodecContext())
-                AudioEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+                AudioEncoder->GetCodecContext()->AddGlobalHeader();
         }
         else
             printf("do not need global header\n");
@@ -703,7 +687,7 @@ namespace GMultiMedia
         {
             printf("need global header\n");
             if (VideoEncoder->GetCodecContext())
-                VideoEncoder->GetCodecContext()->GetHandle()->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+                VideoEncoder->GetCodecContext()->AddGlobalHeader();
         }
         else
             printf("do not need global header\n");

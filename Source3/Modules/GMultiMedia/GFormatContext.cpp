@@ -95,4 +95,11 @@ namespace GMultiMedia
             return true;
         return false;
     }
+
+    GBool GFormatContext::NeedGlobalHeader()
+    {
+        if (Handle->oformat->flags & AVFMT_GLOBALHEADER)
+            return true;
+        return false;
+    }
 }

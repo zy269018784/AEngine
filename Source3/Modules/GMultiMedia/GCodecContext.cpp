@@ -202,4 +202,9 @@ namespace GMultiMedia
     {
         return Handle->sample_fmt;
     }
+
+    void GCodecContext::AddGlobalHeader()
+    {
+        Handle->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+    }
 }

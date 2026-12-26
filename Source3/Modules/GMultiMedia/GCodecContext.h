@@ -74,6 +74,8 @@ namespace GMultiMedia
         int GetFrameSize();
 
         enum AVSampleFormat GetSampleFormat();
+
+        void AddGlobalHeader();
     private:
         AVCodecContext *Handle;
     };
