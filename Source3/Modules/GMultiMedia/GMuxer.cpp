@@ -161,10 +161,6 @@ namespace GMultiMedia
         if (!VideoEncoder->GetCodecContext()->GetHandle())
             return -1;
 
-        //printf("VideoCodecID %d\n", Obj->GetCodecID());
-        //Obj->SetCodecID(VideoCodecID);
-
-        //Obj->SetBitRate(BitRate);
         /* Resolution must be a multiple of two. */
         VideoEncoder->SetWidth(Width);
         VideoEncoder->SetHeight(Height);
