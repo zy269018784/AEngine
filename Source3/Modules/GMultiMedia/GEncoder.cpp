@@ -34,6 +34,11 @@ namespace GMultiMedia
         return ret;
     }
 
+    void GEncoder::AddGlobalHeader()
+    {
+        CodecContext->AddGlobalHeader();
+    }
+
     void GEncoder::SetPixelFormat(AVPixelFormat Format)
     {
         CodecContext->SetPixelFormat(Format);

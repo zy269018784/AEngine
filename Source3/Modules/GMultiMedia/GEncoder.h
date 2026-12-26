@@ -22,6 +22,7 @@ namespace GMultiMedia
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback);
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();
+        void AddGlobalHeader();
         /*
          *  设置video 像素格式
          *  encoding: Set by user.

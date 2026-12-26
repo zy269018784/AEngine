@@ -232,7 +232,7 @@ namespace GMultiMedia
 
     int GMuxer::AllocVideoFrame()
     {
-        VideoFrame =  AllocFrame(VideoEncoder->GetCodecContext()->GetHandle()->pix_fmt,
+        VideoFrame =  AllocFrame(VideoEncoder->GetPixelFormat(),
                                     VideoEncoder->GetWidth(),
                                     VideoEncoder->GetHeight());
         return 0;
@@ -664,7 +664,7 @@ namespace GMultiMedia
         if (NeedGlobalHeader())
         {
             if (AudioEncoder->GetCodecContext())
-                AudioEncoder->GetCodecContext()->AddGlobalHeader();
+                AudioEncoder->AddGlobalHeader();
         }
         else
             printf("do not need global header\n");
@@ -677,7 +677,7 @@ namespace GMultiMedia
         {
             printf("need global header\n");
             if (VideoEncoder->GetCodecContext())
-                VideoEncoder->GetCodecContext()->AddGlobalHeader();
+                VideoEncoder->AddGlobalHeader();
         }
         else
             printf("do not need global header\n");
