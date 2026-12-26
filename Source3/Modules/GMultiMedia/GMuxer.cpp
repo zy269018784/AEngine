@@ -715,13 +715,14 @@ namespace GMultiMedia
 
     void GMuxer::Free()
     {
-        VideoEncoder->GetCodecContext()->Free();
+        delete VideoEncoder;
+        delete AudioEncoder;
+
         VideoFrame->Free();
         VideoPacket->Free();
         VideoTmpFrame->Free();
         SwsContext->Free();
 
-        AudioEncoder->GetCodecContext()->Free();
         AudioFrame->Free();
         AudioPacket->Free();
         AudioTmpFrame->Free();

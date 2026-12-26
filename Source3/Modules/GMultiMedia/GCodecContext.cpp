@@ -14,7 +14,7 @@ namespace GMultiMedia
 
     GCodecContext::~GCodecContext()
     {
-
+        Free();
     }
 
     void GCodecContext::Alloc(GCodec *codec)
@@ -51,6 +51,7 @@ namespace GMultiMedia
     void GCodecContext::Free()
     {
         avcodec_free_context(&Handle);
+        Handle = nullptr;
     }
 
     void GCodecContext::SetTimeBase(int TimeBase)

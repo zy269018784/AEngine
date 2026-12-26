@@ -15,7 +15,7 @@ namespace GMultiMedia
     GEncoder::~GEncoder()
     {
         delete CodecContext;
-
+        delete Codec;
     }
 
     int GEncoder::CodecOpen2(AVDictionary **options)
