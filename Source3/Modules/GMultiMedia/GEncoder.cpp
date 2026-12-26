@@ -2,14 +2,20 @@
 
 namespace GMultiMedia
 {
-    GEncoder::GEncoder(GObject* Parent) : GObject(Parent)
+    GEncoder::GEncoder(enum AVCodecID InCodecID, GObject* Parent)
+        : CodecID(InCodecID), GObject(Parent)
     {
+        Codec = new GCodec();
+        Codec->FindEncoder(CodecID);
+
         CodecContext = new GCodecContext();
+        CodecContext->Alloc(Codec);
     }
 
     GEncoder::~GEncoder()
     {
         delete CodecContext;
+
     }
 
     int GEncoder::CodecOpen2(const GCodec *codec, AVDictionary **options)

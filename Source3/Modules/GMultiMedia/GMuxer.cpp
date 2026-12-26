@@ -67,12 +67,12 @@ namespace GMultiMedia
 
     GCodec *GMuxer::GetVideoCodec()
     {
-        return VideoCodec;
+        return VideoEncoder->GetCodec();
     }
 
     GCodec *GMuxer::GetAudioCodec()
     {
-        return AudioCodec;
+        return AudioEncoder->GetCodec();
     }
 
     GCodecContext *GMuxer::GetVideoCodecContext()
@@ -89,14 +89,9 @@ namespace GMultiMedia
     int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
-        if (!AudioCodec)
-        {
-            AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
-            AudioCodec = new GCodec();
-            AudioCodec->FindEncoder(AudioCodecID);
-        }
+        AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
 
-        AudioEncoder = new GEncoder();
+        AudioEncoder = new GEncoder(AudioCodecID);
         if (!AudioEncoder)
             return -1;
 
@@ -104,7 +99,7 @@ namespace GMultiMedia
         if (!Obj)
             return -1;
 
-        Obj->Alloc(AudioCodec);
+        //Obj->Alloc(AudioCodec);
 
         if (!Obj->GetHandle())
             return -1;
@@ -152,7 +147,7 @@ namespace GMultiMedia
         Obj->ChannelLayoutCopy(Layout);
         return 0;
     }
-#if 1
+#if 0
     int GMuxer::AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
@@ -160,10 +155,10 @@ namespace GMultiMedia
         if (!AudioCodec)
         {
             AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
-            AudioCodec = new GCodec();
-            AudioCodec->FindEncoder(AudioCodecID);
+            //AudioCodec = new GCodec();
+            //AudioCodec->FindEncoder(AudioCodecID);
         }
-        AudioEncoder = new GEncoder();
+        AudioEncoder = new GEncoder(AudioCodecID);
         if (!AudioEncoder)
             return -1;
 
@@ -171,7 +166,7 @@ namespace GMultiMedia
         if (!Obj)
             return -1;
 
-        Obj->Alloc(Codec);
+        //Obj->Alloc(Codec);
 
         if (!Obj->GetHandle())
             return -1;
@@ -223,14 +218,9 @@ namespace GMultiMedia
     int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
-        if (!VideoCodec)
-        {
-            VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
-            VideoCodec = new GCodec();
-            VideoCodec->FindEncoder(VideoCodecID);
-        }
+        VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
 
-        VideoEncoder = new GEncoder();
+        VideoEncoder = new GEncoder(VideoCodecID);
         if (!VideoEncoder)
             return -1;
 
@@ -238,7 +228,7 @@ namespace GMultiMedia
         if (!Obj)
             return -1;
 
-        Obj->Alloc(VideoCodec->GetHandle());
+        //Obj->Alloc(VideoCodec->GetHandle());
 
         if (!Obj->GetHandle())
             return -1;
@@ -268,7 +258,7 @@ namespace GMultiMedia
 
         return 0;
     }
-#if 1
+#if 0
     int GMuxer::AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
            AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
@@ -279,7 +269,7 @@ namespace GMultiMedia
             VideoCodec->FindEncoder(VideoCodecID);
         }
 
-        VideoEncoder = new GEncoder();
+        VideoEncoder = new GEncoder(VideoCodecID);
         if (!VideoEncoder)
             return -1;
 
@@ -527,7 +517,7 @@ namespace GMultiMedia
         AVDictionary *opt_arg = nullptr;
         AVDictionary *opt = nullptr;
         av_dict_copy(&opt, opt_arg, 0);
-        ret = VideoEncoder->CodecOpen2(VideoCodec, &opt);
+        ret = VideoEncoder->CodecOpen2(VideoEncoder->GetCodec(), &opt);
         av_dict_free(&opt);
         if (ret < 0) {
           //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
@@ -541,7 +531,7 @@ namespace GMultiMedia
         AVDictionary *opt_arg = nullptr;
         AVDictionary *opt = nullptr;
         av_dict_copy(&opt, opt_arg, 0);
-        ret = AudioEncoder->CodecOpen2(AudioCodec, &opt);
+        ret = AudioEncoder->CodecOpen2(AudioEncoder->GetCodec(), &opt);
         av_dict_free(&opt);
         if (ret < 0) {
             //  fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));

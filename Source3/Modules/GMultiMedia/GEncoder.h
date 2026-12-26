@@ -6,6 +6,7 @@
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GFormatContext.h>
 #include <GMultiMedia/GStream.h>
+#include <GMultiMedia/GCodec.h>
 #include <functional>
 using namespace GCore;
 namespace GMultiMedia
@@ -14,15 +15,16 @@ namespace GMultiMedia
     class GEXPORT GEncoder : public GObject
     {
     public:
-        GEncoder(GObject* Parent = nullptr);
+        GEncoder(enum AVCodecID InCodecID, GObject* Parent = nullptr);
         ~GEncoder();
-        AVCodec *GetHandle() const { return Handle; }
+        GCodec *GetCodec() const { return Codec; }
         GCodecContext *GetCodecContext() { return CodecContext; }
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback);
         int CodecOpen2(const GCodec *codec, AVDictionary **options);
     private:
-        AVCodec *Handle;
         GCodecContext *CodecContext = nullptr;
+        enum AVCodecID CodecID;
+        GCodec *Codec = nullptr;
     };
 }
 
