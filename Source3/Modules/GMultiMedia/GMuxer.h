@@ -37,16 +37,11 @@ namespace GMultiMedia
         GCodec *GetAudioCodec();
         GCodecContext *GetVideoCodecContext();
         GCodecContext *GetAudioCodecContext();
-       // void AddCodecContext(GCodecContext* Obj);
-      //  int AddCodecContext(GCodec *Codec);
 
         int AddVideoCodecContext(int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
-        // int AddVideoCodecContext(const AVCodec *Codec, enum AVCodecID codec_id, int BitRate, int Width, int Height,
-        //    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
 
         int AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout);
-       // int AddAudioCodecContext(const AVCodec *Codec, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
         /**
          * @brief Encode one video/audio frame and send it to the muxer.
@@ -144,10 +139,6 @@ namespace GMultiMedia
 
         GStream *VideoStream = nullptr;
         GStream *AudioStream = nullptr;
-        //GCodec* VideoCodec = nullptr;
-        //GCodec* AudioCodec = nullptr;
-        enum AVCodecID AudioCodecID;
-        enum AVCodecID VideoCodecID;
         GFrame *VideoFrame = nullptr;
         GFrame *VideoTmpFrame = nullptr;
         GFrame *AudioFrame = nullptr;
