@@ -39,6 +39,11 @@ namespace GMultiMedia
         CodecContext->AddGlobalHeader();
     }
 
+    AVRational GEncoder::GetTimeBase()
+    {
+        return CodecContext->GetTimeBase();
+    }
+
     void GEncoder::SetPixelFormat(AVPixelFormat Format)
     {
         CodecContext->SetPixelFormat(Format);

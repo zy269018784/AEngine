@@ -23,6 +23,7 @@ namespace GMultiMedia
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();
         void AddGlobalHeader();
+        AVRational GetTimeBase();
         /*
          *  设置video 像素格式
          *  encoding: Set by user.

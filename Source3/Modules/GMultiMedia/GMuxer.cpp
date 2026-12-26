@@ -439,7 +439,7 @@ namespace GMultiMedia
     GBool GMuxer::HasMoreVideoFrames(GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetVideoNextPts(), GetVideoCodecContext()->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetVideoNextPts(), VideoEncoder->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
@@ -447,15 +447,15 @@ namespace GMultiMedia
     GBool GMuxer::HasMoreAudioFrames(GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetAudioNextPts(), GetAudioCodecContext()->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetAudioNextPts(), VideoEncoder->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
 
     GBool GMuxer::IsVideoNext()
     {
-        if (av_compare_ts(GetVideoNextPts(), GetVideoCodecContext()->GetTimeBase(),
-                          GetAudioNextPts(), GetAudioCodecContext()->GetTimeBase()) <= 0)
+        if (av_compare_ts(GetVideoNextPts(), VideoEncoder->GetTimeBase(),
+                          GetAudioNextPts(), VideoEncoder->GetTimeBase()) <= 0)
             return true;
         return false;
     }
@@ -542,7 +542,7 @@ namespace GMultiMedia
         /* If the output format is not YUV420P, then a temporary YUV420P
          * picture is needed too. It is then converted to the required
          * output format. */
-        if (GetVideoCodecContext()->GetPixelFormat() != PixelFormat) {
+        if (VideoEncoder->GetPixelFormat() != PixelFormat) {
             AllocVideoTmpFrame(PixelFormat);
             if (!GetVideoTmpFrame()) {
                 fprintf(stderr, "Could not allocate temporary video frame\n");
@@ -643,12 +643,12 @@ namespace GMultiMedia
         }
 
         /* set options */
-        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "in_chlayout",       &GetAudioCodecContext()->GetHandle()->ch_layout,      0);
-        av_opt_set_int       (GetSwrContext()->GetHandle(), "in_sample_rate",     GetAudioCodecContext()->GetSampleRate(),    0);
+        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "in_chlayout",        AudioEncoder->GetChannelLayout(),      0);
+        av_opt_set_int       (GetSwrContext()->GetHandle(), "in_sample_rate",     AudioEncoder->GetSampleRate(),    0);
         av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
-        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "out_chlayout",       &GetAudioCodecContext()->GetHandle()->ch_layout,      0);
-        av_opt_set_int       (GetSwrContext()->GetHandle(), "out_sample_rate",    GetAudioCodecContext()->GetSampleRate(),    0);
-        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "out_sample_fmt",     GetAudioCodecContext()->GetSampleFormat(),     0);
+        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "out_chlayout",       AudioEncoder->GetChannelLayout(),      0);
+        av_opt_set_int       (GetSwrContext()->GetHandle(), "out_sample_rate",    AudioEncoder->GetSampleRate(),    0);
+        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "out_sample_fmt",     AudioEncoder->GetSampleFormat(),     0);
 
         /* initialize the resampling context */
         if ((ret = GetSwrContext()->Init()) < 0) {
