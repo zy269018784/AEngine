@@ -81,4 +81,18 @@ namespace GMultiMedia
     {
         return av_dump_format(Handle, index, url, is_output);
     }
+
+    GBool GFormatContext::HasVideoCodec()
+    {
+        if (Handle->oformat->video_codec != AV_CODEC_ID_NONE)
+            return true;
+        return false;
+    }
+
+    GBool GFormatContext::HasAudioCodec()
+    {
+        if (Handle->oformat->audio_codec != AV_CODEC_ID_NONE)
+            return true;
+        return false;
+    }
 }

@@ -500,16 +500,12 @@ namespace GMultiMedia
 
     GBool GMuxer::HasVideoCodec()
     {
-       if (FormatContext->GetHandle()->oformat->video_codec != AV_CODEC_ID_NONE)
-           return true;
-        return false;
+        return FormatContext->HasVideoCodec();
     }
 
     GBool GMuxer::HasAudioCodec()
     {
-        if (FormatContext->GetHandle()->oformat->audio_codec != AV_CODEC_ID_NONE)
-            return true;
-        return false;
+        return FormatContext->HasAudioCodec();
     }
 
      int GMuxer::InitVideo(int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)

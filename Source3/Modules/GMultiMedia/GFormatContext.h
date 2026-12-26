@@ -1,7 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
-
+#include <GMath/Types/BasicTypes.h>
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -10,6 +10,7 @@ extern "C" {
 #include <libavfilter/avfilter.h>
 }
 using namespace GCore;
+using namespace GMath;
 namespace GMultiMedia
 {
     class GPacket;
@@ -55,6 +56,9 @@ namespace GMultiMedia
         void DumpFormat(int index,
                             const char *url,
                             int is_output);
+
+        GBool HasVideoCodec();
+        GBool HasAudioCodec();
     private:
         AVFormatContext *Handle;
     };
