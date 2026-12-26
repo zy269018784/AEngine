@@ -98,6 +98,7 @@ namespace GMultiMedia
         int AllocSwrContext();
         int AllocSwsContext();
 
+        GFrame *AllocFrame();
         static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
         static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,

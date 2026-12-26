@@ -250,16 +250,16 @@ namespace GMultiMedia
     int GMuxer::AllocVideoFrame()
     {
         VideoFrame =  AllocFrame(VideoEncoder->GetCodecContext()->GetHandle()->pix_fmt,
-                                    VideoEncoder->GetCodecContext()->GetHandle()->width,
-                                    VideoEncoder->GetCodecContext()->GetHandle()->height);
+                                    VideoEncoder->GetWidth(),
+                                    VideoEncoder->GetHeight());
         return 0;
     }
 
     int GMuxer::AllocVideoTmpFrame(enum AVPixelFormat PixelFormat)
     {
         VideoTmpFrame =  AllocFrame(PixelFormat,
-                                    VideoEncoder->GetCodecContext()->GetHandle()->width,
-                                    VideoEncoder->GetCodecContext()->GetHandle()->height);
+                                    VideoEncoder->GetWidth(),
+                                    VideoEncoder->GetHeight());
         return 0;
     }
 
@@ -332,6 +332,13 @@ namespace GMultiMedia
     GPacket *GMuxer::GetAudioPacket()
     {
         return AudioPacket;
+    }
+
+    GFrame *GMuxer::AllocFrame()
+    {
+        return AllocFrame(VideoEncoder->GetPixelFormat(),
+                          VideoEncoder->GetWidth(),
+                          VideoEncoder->GetHeight());
     }
 
     GFrame *GMuxer::AllocFrame(enum AVPixelFormat pix_fmt, int width, int height)

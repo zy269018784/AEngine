@@ -22,6 +22,9 @@ namespace GMultiMedia
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback);
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();
+        int GetWidth() const;
+        int GetHeight() const;
+        enum AVPixelFormat GetPixelFormat() const;
     private:
         GCodecContext *CodecContext = nullptr;
         enum AVCodecID CodecID;

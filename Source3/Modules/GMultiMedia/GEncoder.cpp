@@ -34,6 +34,21 @@ namespace GMultiMedia
         return ret;
     }
 
+    int GEncoder::GetWidth() const
+    {
+        return CodecContext->GetWidth();
+    }
+
+    int GEncoder::GetHeight() const
+    {
+        return CodecContext->GetHeight();
+    }
+
+    enum AVPixelFormat GEncoder::GetPixelFormat() const
+    {
+        return CodecContext->GetPixelFormat();
+    }
+
 
     int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
     {
