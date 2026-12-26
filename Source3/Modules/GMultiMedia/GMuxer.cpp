@@ -447,7 +447,7 @@ namespace GMultiMedia
     GBool GMuxer::HasMoreAudioFrames(GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetAudioNextPts(), VideoEncoder->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetAudioNextPts(), AudioEncoder->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
