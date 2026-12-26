@@ -34,6 +34,52 @@ namespace GMultiMedia
         return ret;
     }
 
+    void GEncoder::SetPixelFormat(AVPixelFormat Format)
+    {
+        CodecContext->SetPixelFormat(Format);
+    }
+
+    void GEncoder::SetWidth(int Width)
+    {
+        CodecContext->SetWidth(Width);
+    }
+
+    void GEncoder::SetHeight(int Height)
+    {
+        CodecContext->SetHeight(Height);
+    }
+
+    void GEncoder::SetTimeBase(int TimeBase)
+    {
+        CodecContext->SetTimeBase(TimeBase);
+    }
+
+    void GEncoder::SetTimeBase(AVRational TimeBase)
+    {
+        CodecContext->SetTimeBase(TimeBase);
+    }
+
+    void GEncoder::SetMaxBFrames(int Count)
+    {
+        CodecContext->SetMaxBFrames(Count);
+    }
+
+    void GEncoder::SetMaxBDecision(int Count)
+    {
+        CodecContext->SetMaxBDecision(Count);
+    }
+
+    void GEncoder::SetGopSize(int Size)
+    {
+        CodecContext->SetGopSize(Size);
+    }
+
+    enum AVCodecID GEncoder::GetCodecID() const
+    {
+        return CodecContext->GetCodecID();
+    }
+
+
     int GEncoder::GetWidth() const
     {
         return CodecContext->GetWidth();

@@ -26,9 +26,6 @@ namespace GMultiMedia
     public:
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
-        //AVCodec *GetHandle() const { return Handle; }
-        //void AddStream(GStream* Stream);
-        //int AddStream(int TimeBase);
         int AddVideoStream(int TimeBase);
         int AddAudioStream(int TimeBase);
         GStream *GetVideoStream();
@@ -66,9 +63,7 @@ namespace GMultiMedia
         int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
 
         int WriteVideoFrame(GFrame *frame);
-       // int WriteVideoFrame(AVFrame *frame);
         int WriteAudioFrame(GFrame *frame);
-        //int WriteAudioFrame(AVFrame *frame);
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetFormatContext();

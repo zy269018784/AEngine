@@ -207,4 +207,9 @@ namespace GMultiMedia
     {
         Handle->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
     }
+
+    enum AVCodecID GCodecContext::GetCodecID() const
+    {
+        return Handle->codec_id;
+    }
 }

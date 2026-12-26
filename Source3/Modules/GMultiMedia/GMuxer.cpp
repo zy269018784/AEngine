@@ -157,36 +157,32 @@ namespace GMultiMedia
         if (!VideoEncoder)
             return -1;
 
-        GCodecContext *Obj = VideoEncoder->GetCodecContext();
-        if (!Obj)
+
+        if (!VideoEncoder->GetCodecContext()->GetHandle())
             return -1;
 
-        //Obj->Alloc(VideoCodec->GetHandle());
-
-        if (!Obj->GetHandle())
-            return -1;
-
-        Obj->GetHandle()->codec_id = VideoCodecID;
+        //printf("VideoCodecID %d\n", Obj->GetCodecID());
+        //Obj->SetCodecID(VideoCodecID);
 
         //Obj->SetBitRate(BitRate);
         /* Resolution must be a multiple of two. */
-        Obj->SetWidth(Width);
-        Obj->SetHeight(Height);
-        Obj->SetTimeBase(TimeBase);
-        Obj->SetGopSize(GopSize);
+        VideoEncoder->SetWidth(Width);
+        VideoEncoder->SetHeight(Height);
+        VideoEncoder->SetTimeBase(TimeBase);
+        VideoEncoder->SetGopSize(GopSize);
         // 不设置会报错: Invalid video pixel format: -1
-        Obj->SetPixelFormat(PixelFormat);
+        VideoEncoder->SetPixelFormat(PixelFormat);
 
-        if (Obj->GetHandle()->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
+        if (VideoEncoder->GetCodecID() == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
-            Obj->SetMaxBFrames(MaxBFrames);
+            VideoEncoder->SetMaxBFrames(MaxBFrames);
         }
 
-        if (Obj->GetHandle()->codec_id == AV_CODEC_ID_MPEG1VIDEO) {
+        if (VideoEncoder->GetCodecID() == AV_CODEC_ID_MPEG1VIDEO) {
             /* Needed to avoid using macroblocks in which some coeffs overflow.
              * This does not happen with normal video, it just happens here as
              * the motion of the chroma plane does not match the luma plane. */
-            Obj->SetMaxBDecision(MaxBDecision);
+            VideoEncoder->SetMaxBDecision(MaxBDecision);
         }
 
         return 0;

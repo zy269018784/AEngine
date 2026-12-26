@@ -30,6 +30,7 @@ namespace GMultiMedia
         int GetHeight();
         enum AVPixelFormat  GetPixelFormat();
         void SetCodecID( enum AVCodecID codec_id);
+        enum AVCodecID GetCodecID() const;
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);
         AVRational GetTimeBase();
