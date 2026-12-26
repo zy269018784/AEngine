@@ -60,6 +60,22 @@ namespace GMultiMedia
          * 获取audio 通道布局
          */
         AVChannelLayout *GetChannelLayout() const;
+        /*
+         * 设置audio 比特率
+         */
+        void SetBitRate(int Rate);
+        /*
+         * 设置audio 样本格式
+         */
+        void SetSampleFormat(AVSampleFormat Format);
+
+        void SetSampleRate(int Rate);
+
+        int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
+                                 unsigned flags, const void **out_configs,
+                                 int *out_num_configs);
+
+        int ChannelLayoutCopy(const AVChannelLayout *src);
     private:
         GCodecContext *CodecContext = nullptr;
         enum AVCodecID CodecID;

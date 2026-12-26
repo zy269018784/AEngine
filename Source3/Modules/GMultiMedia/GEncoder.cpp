@@ -105,9 +105,36 @@ namespace GMultiMedia
         return CodecContext->GetSampleRate();
     }
 
-    AVChannelLayout*  GEncoder::GetChannelLayout() const
+    AVChannelLayout* GEncoder::GetChannelLayout() const
     {
         return CodecContext->GetChannelLayout();
+    }
+
+    void GEncoder::SetBitRate(int Rate)
+    {
+        CodecContext->SetBitRate(Rate);
+    }
+
+    void GEncoder::SetSampleFormat(AVSampleFormat Format)
+    {
+        CodecContext->SetSampleFormat(Format);
+    }
+
+    void GEncoder::SetSampleRate(int Rate)
+    {
+        CodecContext->SetSampleRate(Rate);
+    }
+
+    int GEncoder::GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
+                                 unsigned flags, const void **out_configs,
+                                 int *out_num_configs)
+    {
+        return CodecContext->GetSupportedConfig(codec, config, flags, out_configs, out_num_configs);
+    }
+
+    int GEncoder::ChannelLayoutCopy(const AVChannelLayout *src)
+    {
+        return CodecContext->ChannelLayoutCopy(src);
     }
 
     int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
