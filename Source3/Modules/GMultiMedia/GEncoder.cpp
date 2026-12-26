@@ -49,6 +49,20 @@ namespace GMultiMedia
         return CodecContext->GetPixelFormat();
     }
 
+    enum AVSampleFormat GEncoder::GetSampleFormat() const
+    {
+        return CodecContext->GetSampleFormat();
+    }
+
+    int GEncoder::GetSampleRate() const
+    {
+        return CodecContext->GetSampleRate();
+    }
+
+    AVChannelLayout*  GEncoder::GetChannelLayout() const
+    {
+        return CodecContext->GetChannelLayout();
+    }
 
     int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
     {

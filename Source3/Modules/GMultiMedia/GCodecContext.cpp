@@ -188,9 +188,9 @@ namespace GMultiMedia
         return av_channel_layout_copy(&Handle->ch_layout, src);
     }
 
-    AVChannelLayout GCodecContext::GetChannelLayout()
+    AVChannelLayout *GCodecContext::GetChannelLayout()
     {
-        return Handle->ch_layout;
+        return &Handle->ch_layout;
     }
 
     int GCodecContext::GetFrameSize()

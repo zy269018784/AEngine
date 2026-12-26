@@ -22,9 +22,30 @@ namespace GMultiMedia
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback);
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();
+        /*
+         * 获取video 宽度
+         */
         int GetWidth() const;
+        /*
+         * 获取video 高度
+         */
         int GetHeight() const;
+        /*
+         * 获取video 像素格式
+         */
         enum AVPixelFormat GetPixelFormat() const;
+        /*
+         * 获取audio 样本格式
+         */
+        enum AVSampleFormat GetSampleFormat() const;
+        /*
+         * 获取audio 样本率
+         */
+        int GetSampleRate() const;
+        /*
+         * 获取audio 通道布局
+         */
+        AVChannelLayout *GetChannelLayout() const;
     private:
         GCodecContext *CodecContext = nullptr;
         enum AVCodecID CodecID;
