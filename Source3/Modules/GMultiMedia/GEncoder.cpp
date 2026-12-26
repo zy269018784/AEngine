@@ -23,6 +23,18 @@ namespace GMultiMedia
         return CodecContext->CodecOpen2(Codec, options);
     }
 
+    int GEncoder::CodecOpen2()
+    {
+        int ret = 0;
+        AVDictionary *opt_arg = nullptr;
+        AVDictionary *opt = nullptr;
+        av_dict_copy(&opt, opt_arg, 0);
+        ret = CodecContext->CodecOpen2(Codec, &opt);
+        av_dict_free(&opt);
+        return ret;
+    }
+
+
     int GEncoder::EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, DecodedDataHandle Callback)
     {
         int ret;
