@@ -1,0 +1,13 @@
+avformat_open_input
+avformat_find_stream_info
+av_find_best_stream
+avcodec_find_decoder
+avcodec_alloc_context3
+avcodec_parameters_to_context
+avcodec_open2
+
+av_frame_alloc
+av_packet_alloc
+
+
+
