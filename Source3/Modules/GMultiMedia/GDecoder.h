@@ -18,7 +18,7 @@ namespace GMultiMedia
         void FindEncoderByName(GString Name);
         const AVCodec *GetHandle() const { return Handle; }
         int FindEncoder(enum AVCodecID id);
-        GCodecContext *GetEncoderContext() { return CodecContext; }
+        GCodecContext *GetEncoderContext() const { return CodecContext; }
 
         int DecodePacket(GPacket *pkt, EncodedDataHandle Callback);
     private:
