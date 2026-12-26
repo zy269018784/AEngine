@@ -37,8 +37,14 @@ namespace GMultiMedia
         VideoStreamIndex = FindBestStream(AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
         auto st = FormatContext->GetHandle()->streams[VideoStreamIndex];
         VideoDecoder = new GDecoder(st->codecpar->codec_id);
-        VideoDecoder->GetEncoderContext()->CodecParametersToContext(st->codecpar);
+
+        /*
+         * 拷贝流的参数到codec context
+         */
+        VideoDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
         VideoDecoder->CodecOpen2();
+        auto cc = VideoDecoder->GetCodecContext();
+        printf("VideoDecoder = %d %d %d\n", cc->GetWidth(), cc->GetHeight(), cc->GetPixelFormat());
         return VideoStreamIndex;
     }
 
@@ -47,8 +53,13 @@ namespace GMultiMedia
         int StreamIndex = FindBestStream(AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
         auto st = FormatContext->GetHandle()->streams[StreamIndex];
         AudioDecoder = new GDecoder(st->codecpar->codec_id);
-        AudioDecoder->GetEncoderContext()->CodecParametersToContext(st->codecpar);
+        /*
+         * 拷贝流的参数到codec context
+         */
+        AudioDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
         AudioDecoder->CodecOpen2();
+        auto cc = AudioDecoder->GetCodecContext();
+        printf("AudioDecoder = %d %d\n", cc->GetSampleRate(), cc->GetSampleFormat());
         return StreamIndex;
     }
 }
