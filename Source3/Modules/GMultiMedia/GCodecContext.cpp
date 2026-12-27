@@ -63,7 +63,6 @@ namespace GMultiMedia
     void GCodecContext::SetTimeBase(AVRational TimeBase)
     {
         Handle->time_base = TimeBase;
-        printf("GCodecContext::SetTimeBase %d %d\n", Handle->time_base.den, Handle->time_base.num);
     }
 
     AVRational GCodecContext::GetTimeBase()

@@ -40,7 +40,6 @@ namespace GMultiMedia
     {
         Handle->time_base.num = 1;
         Handle->time_base.den = TimeBase;
-        printf("GStream time_base %d %d\n", Handle->time_base.den, Handle->time_base.num);
     }
 
     void GStream::SetTimeBase(AVRational TimeBase)

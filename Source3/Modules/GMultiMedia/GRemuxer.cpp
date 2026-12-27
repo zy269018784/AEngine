@@ -56,27 +56,26 @@ namespace GMultiMedia
     {
         printf("InitMuxer start\n");
         Muxer->AllocOutputContext2(NULL, NULL, DstFile.ConstStr());
-
         int Width = Demuxer->GetVideoDecoder()->GetCodecContext()->GetWidth();
         int Height = Demuxer->GetVideoDecoder()->GetCodecContext()->GetHeight();
         int BitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
         int FrameRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetFrameRate().num;
         auto PixelFormat = Demuxer->GetVideoDecoder()->GetCodecContext()->GetPixelFormat();
-        int AudioBitRate = Demuxer->GetAudioDecoder()->GetCodecContext()->GetBitRate();
-        int SampleRate = Demuxer->GetAudioDecoder()->GetCodecContext()->GetSampleRate();
+        int AudioBitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
+        int SampleRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetSampleRate();
         printf("InitMuxer  FrameRate %d\n", FrameRate);
         printf("InitMuxer  AudioBitRate %d\n", AudioBitRate);
         printf("InitMuxer  SampleRate %d\n", SampleRate);
         printf("InitVideo\n");
         if (Muxer->HasVideoCodec()) {
-            //Muxer->InitVideo(BitRate, Width, Height, FrameRate, PixelFormat, 12,  2, 2);
+            Muxer->InitVideo(BitRate, Width, Height, FrameRate, PixelFormat, 12,  2, 2);
             have_video = 1;
             encode_video = 1;
         }
         printf("InitAudio\n");
         if (Muxer->HasAudioCodec()) {
             AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-            //Muxer->InitAudio(AudioBitRate, SampleRate, &CL, FrameRate);
+            Muxer->InitAudio(AudioBitRate, SampleRate, &CL, FrameRate);
             have_audio = 1;
             encode_audio = 1;
         }
@@ -96,7 +95,7 @@ namespace GMultiMedia
         FormatFindStreamInfo(NULL);
 
         InitDemuxer(SrcFile);
-        //InitMuxer(DstFile);
+        InitMuxer(DstFile);
 
         return;
         auto frame = av_frame_alloc();

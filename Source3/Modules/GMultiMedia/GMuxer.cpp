@@ -148,7 +148,6 @@ namespace GMultiMedia
         if (!VideoEncoder)
             return -1;
 
-        printf("AddVideoCodecContext TimeBase = %d %d\n", TimeBase.den, TimeBase.num);
         if (!VideoEncoder->GetCodecContext()->GetHandle())
             return -1;
 
@@ -497,7 +496,6 @@ namespace GMultiMedia
         /*
          * 2. 分配Stream
          */
-        printf("GMuxer::InitVideo FrameRate %d\n", FrameRate);
         if (AddVideoStream(FrameRate))
         {
             fprintf(stderr, "Could not allocate stream\n");
