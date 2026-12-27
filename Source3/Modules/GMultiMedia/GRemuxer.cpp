@@ -109,6 +109,7 @@ namespace GMultiMedia
             Demuxer->ReadFrame(pkt->GetHandle());
             if (pkt->GetHandle()->stream_index == Demuxer->GetVideoStreamIndex())
             {
+               // printf("pkt->pts %ld\n", pkt->GetHandle()->pts);
                 /* select the stream to encode */
                 if (encode_video &&
                     (!encode_audio || Muxer->IsVideoNext())) {
@@ -116,7 +117,7 @@ namespace GMultiMedia
 
                     Demuxer->GetVideoDecoder()->DecodePacket(pkt, {});
                     Muxer->GetVideoFrame2(Demuxer->GetVideoDecoder()->GetFrame());
-                    encode_video = !Muxer->WriteVideoFrame(Demuxer->GetVideoDecoder()->GetFrame());
+                    encode_video = !Muxer->WriteVideoFrame(Muxer->GetVideoFrame());
                     } else {
                         // encode_audio = !write_audio_frame(&audio_st);
                     }

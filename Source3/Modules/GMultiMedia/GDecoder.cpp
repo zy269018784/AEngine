@@ -14,6 +14,7 @@ namespace GMultiMedia
         CodecContext->Alloc(Codec);
 
         Frame = new GFrame();
+        Frame->Alloc();
     }
 
     GDecoder::~GDecoder()
