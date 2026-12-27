@@ -47,7 +47,7 @@ namespace GMultiMedia
         /*
          * 音频流
          */
-        stream_index = FindAudioStream();
+        //stream_index = FindAudioStream();
         printf("audio stream index is %d\n", stream_index);
         return 0;
     }
@@ -62,17 +62,23 @@ namespace GMultiMedia
         int BitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
         int FrameRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetFrameRate().num;
         auto PixelFormat = Demuxer->GetVideoDecoder()->GetCodecContext()->GetPixelFormat();
+        int AudioBitRate = Demuxer->GetAudioDecoder()->GetCodecContext()->GetBitRate();
+        int SampleRate = Demuxer->GetAudioDecoder()->GetCodecContext()->GetSampleRate();
         printf("InitMuxer  FrameRate %d\n", FrameRate);
+        printf("InitMuxer  AudioBitRate %d\n", AudioBitRate);
+        printf("InitMuxer  SampleRate %d\n", SampleRate);
+        printf("InitVideo\n");
         if (Muxer->HasVideoCodec()) {
-            Muxer->InitVideo(BitRate, Width, Height, FrameRate, PixelFormat, 12,  2, 2);
-            //have_video = 1;
-            //encode_video = 1;
+            //Muxer->InitVideo(BitRate, Width, Height, FrameRate, PixelFormat, 12,  2, 2);
+            have_video = 1;
+            encode_video = 1;
         }
+        printf("InitAudio\n");
         if (Muxer->HasAudioCodec()) {
             AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-            Muxer->InitAudio(64000, 44100, &CL, FrameRate);
-            //have_audio = 1;
-           // encode_audio = 1;
+            //Muxer->InitAudio(AudioBitRate, SampleRate, &CL, FrameRate);
+            have_audio = 1;
+            encode_audio = 1;
         }
         printf("InitMuxer end\n");
         return 0;
@@ -81,8 +87,6 @@ namespace GMultiMedia
 
     void GRemuxer::Init(GString SrcFile, GString DstFile)
     {
-
-
         OpenInput(SrcFile.ConstStr(), NULL, NULL);
 
 
@@ -92,7 +96,7 @@ namespace GMultiMedia
         FormatFindStreamInfo(NULL);
 
         InitDemuxer(SrcFile);
-        InitMuxer(DstFile);
+        //InitMuxer(DstFile);
 
         return;
         auto frame = av_frame_alloc();

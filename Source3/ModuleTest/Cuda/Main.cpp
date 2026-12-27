@@ -32,8 +32,8 @@ int main(int argc, char **argv)
     return DemuxMux(argc, argv);
     return FFmpegDemuxDecode(argc, argv);
 
-
     return TestFFMpeg(argc, argv);
+
 
 
 

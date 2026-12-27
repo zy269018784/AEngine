@@ -36,14 +36,22 @@ namespace GMultiMedia
     {
         VideoStreamIndex = FindBestStream(AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
         auto st = FormatContext->GetHandle()->streams[VideoStreamIndex];
+        printf("debug 1\n");
         VideoDecoder = new GDecoder(st->codecpar->codec_id);
 
         /*
          * 拷贝流的参数到codec context
          */
+        printf("debug 1\n");
         VideoDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
+        printf("time base %d %d\n",   VideoDecoder->GetCodecContext()->GetTimeBase().den, VideoDecoder->GetCodecContext()->GetTimeBase().num);
+        printf("FrameRate %d\n",   VideoDecoder->GetCodecContext()->GetFrameRate());
+        VideoDecoder->GetCodecContext()->SetTimeBase(VideoDecoder->GetCodecContext()->GetFrameRate());
+        printf("debug 2\n");
         VideoDecoder->CodecOpen2();
+        printf("debug 3\n");
         auto cc = VideoDecoder->GetCodecContext();
+        printf("debug 4\n");
 
         printf("VideoDecoder = %d %d %d %d %d %d\n",
             cc->GetWidth(), cc->GetHeight(),

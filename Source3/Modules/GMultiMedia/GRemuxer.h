@@ -29,6 +29,11 @@ namespace GMultiMedia
         GMuxer *Muxer = nullptr;
         GFrame *frame = nullptr;
         GPacket *pkt = nullptr;
+
+        int have_video = 0;
+        int have_audio = 0;
+        int encode_video = 0;
+        int encode_audio = 0;
     };
 }
 

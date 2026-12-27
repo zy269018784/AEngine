@@ -111,7 +111,7 @@ namespace GMultiMedia
         for (int i = 0; i < out_num_configs; i++) {
             printf("supported_sampleformats %d\n", supported_sampleformats[i]);
         }
-
+        AudioEncoder->SetTimeBase(25);
         AudioEncoder->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
 
         ret = AudioEncoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
@@ -148,11 +148,10 @@ namespace GMultiMedia
         if (!VideoEncoder)
             return -1;
 
-
+        printf("AddVideoCodecContext TimeBase = %d %d\n", TimeBase.den, TimeBase.num);
         if (!VideoEncoder->GetCodecContext()->GetHandle())
             return -1;
 
-        //VideoEncoder->SetFrameRate(25);
         /* Resolution must be a multiple of two. */
         VideoEncoder->SetWidth(Width);
         VideoEncoder->SetHeight(Height);
@@ -498,6 +497,7 @@ namespace GMultiMedia
         /*
          * 2. 分配Stream
          */
+        printf("GMuxer::InitVideo FrameRate %d\n", FrameRate);
         if (AddVideoStream(FrameRate))
         {
             fprintf(stderr, "Could not allocate stream\n");
@@ -589,7 +589,7 @@ namespace GMultiMedia
          * 3. 分配CodecContext
          */
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        if (AddAudioCodecContext(64000, 44100, &CL))
+        if (AddAudioCodecContext(BitRate, SampleRate, &CL))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
