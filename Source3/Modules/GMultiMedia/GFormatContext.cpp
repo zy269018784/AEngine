@@ -108,4 +108,9 @@ namespace GMultiMedia
     {
         return av_read_frame(Handle, pkt);
     }
+
+    int GFormatContext::GetDuration()
+    {
+        return Handle->duration;
+    }
 }

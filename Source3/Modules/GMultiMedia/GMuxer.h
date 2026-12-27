@@ -129,6 +129,8 @@ namespace GMultiMedia
 
         int AvioOpen(const char *url, int flags);
         int AvioClosep();
+
+        GFrame *GetVideoFrame2(GFrame *frame);
     private:
         GFormatContext *FormatContext = nullptr;
 

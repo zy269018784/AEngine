@@ -27,7 +27,7 @@ namespace GMultiMedia
     private:
         GDeMuxer *Demuxer = nullptr;
         GMuxer *Muxer = nullptr;
-        GFrame *frame = nullptr;
+        //GFrame *frame = nullptr;
         GPacket *pkt = nullptr;
 
         int have_video = 0;

@@ -719,4 +719,32 @@ namespace GMultiMedia
             ret = FormatContext->AvioClosep();
         return ret;
     }
+
+    GFrame *GMuxer::GetVideoFrame2(GFrame *frame)
+    {
+        GFrame *VideoFrame = GetVideoFrame();
+
+        /* check if we want to generate more frames */
+        if (!HasMoreVideoFrames(10))
+        {
+            printf("return NULL;\n");
+            return NULL;
+        }
+
+        /* when we pass a frame to the encoder, it may keep a reference to it
+        * internally; make sure we do not overwrite it here */
+        if (VideoFrame->MakeWritable() < 0)
+        {
+            printf("return nullptr;\n");
+            return nullptr;
+        }
+
+        av_frame_ref(VideoFrame->GetHandle(), frame->GetHandle());
+
+        VideoFrame->SetPTS(GetVideoNextPts());
+
+        AddVideoNextPts(1);
+
+        return VideoFrame;
+    }
 }

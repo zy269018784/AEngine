@@ -5,6 +5,7 @@
 #include <GMultiMedia/GPacket.h>
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GCodec.h>
+#include <GMultiMedia/GFrame.h>
 #include <functional>
 
 using namespace GCore;
@@ -21,7 +22,7 @@ namespace GMultiMedia
         const AVCodec *GetHandle() const { return Handle; }
         int FindEncoder(enum AVCodecID id);
         GCodecContext *GetCodecContext() const { return CodecContext; }
-
+        GFrame *GetFrame() const { return Frame; }
         int DecodePacket(GPacket *pkt, EncodedDataHandle Callback);
 
         int CodecOpen2(AVDictionary **options);
@@ -31,7 +32,7 @@ namespace GMultiMedia
         GCodec *Codec = nullptr;
         enum AVCodecID CodecID;
         GCodecContext *CodecContext = nullptr;
-
+        GFrame *Frame = nullptr;
     };
 }
 

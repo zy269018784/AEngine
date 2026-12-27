@@ -12,6 +12,8 @@ namespace GMultiMedia
 
         CodecContext = new GCodecContext();
         CodecContext->Alloc(Codec);
+
+        Frame = new GFrame();
     }
 
     GDecoder::~GDecoder()
@@ -43,10 +45,10 @@ namespace GMultiMedia
             // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
             return ret;
         }
-        GFrame *frame = nullptr;
+
         // get all the available frames from the decoder
         while (ret >= 0) {
-            ret = CodecContext->ReceiveFrame(frame);
+            ret = CodecContext->ReceiveFrame(Frame);
             if (ret < 0) {
                 // those two return values are special and mean there is no output
                 // frame available, but there were no errors during decoding
@@ -59,9 +61,9 @@ namespace GMultiMedia
             /*
              * 调用回调, 处理解码后的frame
              */
-            ret = Callback(frame);
+            ret = Callback(Frame);
 
-            av_frame_unref(frame->GetHandle());
+            av_frame_unref(Frame->GetHandle());
         }
 
         return ret;

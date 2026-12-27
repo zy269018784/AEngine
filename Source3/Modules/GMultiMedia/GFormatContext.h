@@ -63,6 +63,8 @@ namespace GMultiMedia
         GBool NeedGlobalHeader();
 
         int ReadFrame(AVPacket *pkt);
+
+        int GetDuration();
     private:
         AVFormatContext *Handle = nullptr;
     };

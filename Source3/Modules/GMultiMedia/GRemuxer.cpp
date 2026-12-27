@@ -97,12 +97,43 @@ namespace GMultiMedia
         InitDemuxer(SrcFile);
         InitMuxer(DstFile);
 
-        return;
         auto frame = av_frame_alloc();
-        auto pkt = av_packet_alloc();
-        while (Demuxer->ReadFrame(pkt) >= 0)
-        {
-          //  printf("pkt stream_index = %d\n", pkt->stream_index);
+        GPacket *pkt = new GPacket();
+        pkt->Alloc();
+
+        int ret = 0;
+        AVDictionary *opt = NULL;
+
+        ret = Muxer->AvioOpen(DstFile.ConstStr(), AVIO_FLAG_WRITE);
+        while (encode_video || encode_audio) {
+            Demuxer->ReadFrame(pkt->GetHandle());
+            if (pkt->GetHandle()->stream_index == Demuxer->GetVideoStreamIndex())
+            {
+                /* select the stream to encode */
+                if (encode_video &&
+                    (!encode_audio || Muxer->IsVideoNext())) {
+                    //encode_video = !write_video_frame(&video_st);
+
+                    Demuxer->GetVideoDecoder()->DecodePacket(pkt, {});
+                    Muxer->GetVideoFrame2(Demuxer->GetVideoDecoder()->GetFrame());
+                    encode_video = !Muxer->WriteVideoFrame(Demuxer->GetVideoDecoder()->GetFrame());
+                    } else {
+                        // encode_audio = !write_audio_frame(&audio_st);
+                    }
+            }
         }
+        ret = Muxer->WriteHeader(&opt);
+
+        Muxer->WriteTrailer();
+
+
+
+        //return;
+        //auto frame = av_frame_alloc();
+        //auto pkt = av_packet_alloc();
+        //while (Demuxer->ReadFrame(pkt) >= 0)
+        //{
+        //  //  printf("pkt stream_index = %d\n", pkt->stream_index);
+        //}
     }
 }
