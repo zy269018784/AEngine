@@ -71,8 +71,8 @@ static int output_video_frame(AVFrame *frame)
         return -1;
     }
 
-    printf("video_frame n:%d\n",
-           video_frame_count++);
+   //printf("video_frame n:%d\n",
+   //       video_frame_count++);
 
     /* copy decoded frame to destination buffer:
      * this is required since rawvideo expects non aligned data */
@@ -173,12 +173,15 @@ static int open_codec_context(int *stream_idx,
             return AVERROR(ENOMEM);
         }
 
+
         /* Copy codec parameters from input stream to output codec context */
         if ((ret = avcodec_parameters_to_context(*dec_ctx, st->codecpar)) < 0) {
             fprintf(stderr, "Failed to copy %s codec parameters to decoder context\n",
                     av_get_media_type_string(type));
             return ret;
         }
+        printf("dec_ctx = %d %d %d %d %d\n",
+            dec_ctx[0]->width, dec_ctx[0]->height, dec_ctx[0]->pix_fmt, dec_ctx[0]->time_base.den, dec_ctx[0]->time_base.num);
 
         /* Init the decoders */
         if ((ret = avcodec_open2(*dec_ctx, dec, NULL)) < 0) {

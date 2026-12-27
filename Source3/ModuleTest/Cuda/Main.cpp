@@ -27,10 +27,14 @@ int Remux(int argc, char **argv);
 
 int main(int argc, char **argv)
 {
+
     return Remux(argc, argv);
-    return TestFFMpeg(argc, argv);
     return DemuxMux(argc, argv);
     return FFmpegDemuxDecode(argc, argv);
+
+
+    return TestFFMpeg(argc, argv);
+
 
 
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 10}, {0, 1, 0});

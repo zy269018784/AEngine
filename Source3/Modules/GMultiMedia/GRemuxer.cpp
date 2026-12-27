@@ -33,4 +33,32 @@ namespace GMultiMedia
     {
         return Demuxer->FindAudioStream();
     }
+
+    void GRemuxer::Init()
+    {
+        int stream_index = 0;
+
+        /*
+         * 查找流信息
+         */
+        FormatFindStreamInfo(NULL);
+        /*
+         * 视频流
+         */
+        stream_index = FindVideoStream();
+        printf("video stream index is %d\n", stream_index);
+
+        /*
+         * 音频流
+         */
+        stream_index = FindAudioStream();
+        printf("audio stream index is %d\n", stream_index);
+
+        auto frame = av_frame_alloc();
+        auto pkt = av_packet_alloc();
+        while (Demuxer->GetFormatContext()->ReadFrame(pkt) >= 0)
+        {
+            printf("pkt stream_index = %d\n", pkt->stream_index);
+        }
+    }
 }

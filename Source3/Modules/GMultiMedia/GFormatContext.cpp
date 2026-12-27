@@ -103,4 +103,9 @@ namespace GMultiMedia
             return true;
         return false;
     }
+
+    int GFormatContext::ReadFrame(AVPacket *pkt)
+    {
+        return av_read_frame(Handle, pkt);
+    }
 }

@@ -61,6 +61,8 @@ namespace GMultiMedia
         GBool HasAudioCodec();
 
         GBool NeedGlobalHeader();
+
+        int ReadFrame(AVPacket *pkt);
     private:
         AVFormatContext *Handle = nullptr;
     };

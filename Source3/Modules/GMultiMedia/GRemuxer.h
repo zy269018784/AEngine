@@ -3,6 +3,8 @@
 #include <GCore/GObject.h>
 #include <GMultiMedia/GDemuxer.h>
 #include <GMultiMedia/GMuxer.h>
+#include <GMultiMedia/GFrame.h>
+#include <GMultiMedia/GPacket.h>
 using namespace GCore;
 using namespace GMultiMedia;
 namespace GMultiMedia
@@ -17,9 +19,13 @@ namespace GMultiMedia
         int FormatFindStreamInfo(AVDictionary **options);
         int FindVideoStream();
         int FindAudioStream();
+        void Init();
+
     private:
         GDeMuxer *Demuxer = nullptr;
         GMuxer *Muxer = nullptr;
+        GFrame *frame = nullptr;
+        GPacket *pkt = nullptr;
     };
 }
 
