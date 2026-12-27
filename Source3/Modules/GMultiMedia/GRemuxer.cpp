@@ -34,14 +34,10 @@ namespace GMultiMedia
         return Demuxer->FindAudioStream();
     }
 
-    void GRemuxer::Init()
+    int GRemuxer::InitDemuxer(GString SrcFile)
     {
         int stream_index = 0;
 
-        /*
-         * 查找流信息
-         */
-        FormatFindStreamInfo(NULL);
         /*
          * 视频流
          */
@@ -53,12 +49,57 @@ namespace GMultiMedia
          */
         stream_index = FindAudioStream();
         printf("audio stream index is %d\n", stream_index);
+        return 0;
+    }
 
+    int GRemuxer::InitMuxer(GString DstFile)
+    {
+        printf("InitMuxer start\n");
+        Muxer->AllocOutputContext2(NULL, NULL, DstFile.ConstStr());
+
+        int Width = Demuxer->GetVideoDecoder()->GetCodecContext()->GetWidth();
+        int Height = Demuxer->GetVideoDecoder()->GetCodecContext()->GetHeight();
+        int BitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
+        int FrameRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetFrameRate().num;
+        auto PixelFormat = Demuxer->GetVideoDecoder()->GetCodecContext()->GetPixelFormat();
+        printf("InitMuxer  FrameRate %d\n", FrameRate);
+        if (Muxer->HasVideoCodec()) {
+            Muxer->InitVideo(BitRate, Width, Height, FrameRate, PixelFormat, 12,  2, 2);
+            //have_video = 1;
+            //encode_video = 1;
+        }
+        if (Muxer->HasAudioCodec()) {
+            AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
+            Muxer->InitAudio(64000, 44100, &CL, FrameRate);
+            //have_audio = 1;
+           // encode_audio = 1;
+        }
+        printf("InitMuxer end\n");
+        return 0;
+    }
+
+
+    void GRemuxer::Init(GString SrcFile, GString DstFile)
+    {
+
+
+        OpenInput(SrcFile.ConstStr(), NULL, NULL);
+
+
+        /*
+         * 查找流信息
+         */
+        FormatFindStreamInfo(NULL);
+
+        InitDemuxer(SrcFile);
+        InitMuxer(DstFile);
+
+        return;
         auto frame = av_frame_alloc();
         auto pkt = av_packet_alloc();
-        while (Demuxer->GetFormatContext()->ReadFrame(pkt) >= 0)
+        while (Demuxer->ReadFrame(pkt) >= 0)
         {
-            printf("pkt stream_index = %d\n", pkt->stream_index);
+          //  printf("pkt stream_index = %d\n", pkt->stream_index);
         }
     }
 }

@@ -70,6 +70,11 @@ namespace GMultiMedia
         return Handle->time_base;
     }
 
+    AVRational GCodecContext::GetFrameRate()
+    {
+        return Handle->framerate;
+    }
+
     void GCodecContext::SetFrameRate(int FrameRate)
     {
         Handle->framerate.num = FrameRate;
@@ -79,6 +84,11 @@ namespace GMultiMedia
     void GCodecContext::SetBitRate(int Rate)
     {
         Handle->bit_rate = Rate;
+    }
+
+    int GCodecContext::GetBitRate() const
+    {
+        return Handle->bit_rate;
     }
 
     void GCodecContext::SetSampleRate(int Rate)

@@ -152,6 +152,7 @@ namespace GMultiMedia
         if (!VideoEncoder->GetCodecContext()->GetHandle())
             return -1;
 
+        //VideoEncoder->SetFrameRate(25);
         /* Resolution must be a multiple of two. */
         VideoEncoder->SetWidth(Width);
         VideoEncoder->SetHeight(Height);

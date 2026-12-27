@@ -44,7 +44,12 @@ namespace GMultiMedia
         VideoDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
         VideoDecoder->CodecOpen2();
         auto cc = VideoDecoder->GetCodecContext();
-        printf("VideoDecoder = %d %d %d %d %d\n", cc->GetWidth(), cc->GetHeight(), cc->GetPixelFormat(), cc->GetTimeBase().den, cc->GetTimeBase().num);
+
+        printf("VideoDecoder = %d %d %d %d %d %d\n",
+            cc->GetWidth(), cc->GetHeight(),
+            cc->GetPixelFormat(),
+            cc->GetTimeBase().den, cc->GetTimeBase().num,
+            cc->GetFrameRate());
         return VideoStreamIndex;
     }
 
@@ -61,5 +66,10 @@ namespace GMultiMedia
         auto cc = AudioDecoder->GetCodecContext();
         printf("AudioDecoder = %d %d\n", cc->GetSampleRate(), cc->GetSampleFormat());
         return StreamIndex;
+    }
+
+    int GDeMuxer::ReadFrame(AVPacket *pkt)
+    {
+        return FormatContext->ReadFrame(pkt);
     }
 }

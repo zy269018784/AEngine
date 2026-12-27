@@ -35,6 +35,8 @@ namespace GMultiMedia
          * 获取video 像素格式
          */
         enum AVPixelFormat GetPixelFormat() const;
+
+        void SetFrameRate(int Rate);
         /*
          * 设置video 宽度
          */

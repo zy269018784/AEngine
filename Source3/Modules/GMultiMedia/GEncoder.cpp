@@ -105,6 +105,11 @@ namespace GMultiMedia
         return CodecContext->GetPixelFormat();
     }
 
+    void GEncoder::SetFrameRate(int Rate)
+    {
+        CodecContext->SetFrameRate(Rate);
+    }
+
     enum AVSampleFormat GEncoder::GetSampleFormat() const
     {
         return CodecContext->GetSampleFormat();

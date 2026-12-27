@@ -29,6 +29,11 @@ namespace GMultiMedia
 
         int FindVideoStream();
         int FindAudioStream();
+
+        int ReadFrame(AVPacket *pkt);
+
+        GDecoder *GetVideoDecoder() const { return VideoDecoder; };
+        GDecoder *GetAudioDecoder() const { return AudioDecoder; };
     private:
         //AVCodec *Handle;
         GFormatContext * FormatContext = nullptr;

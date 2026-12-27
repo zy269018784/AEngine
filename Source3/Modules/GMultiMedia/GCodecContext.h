@@ -34,8 +34,10 @@ namespace GMultiMedia
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);
         AVRational GetTimeBase();
+        AVRational GetFrameRate();
         void SetFrameRate(int Rate);
         void SetBitRate(int BitRate);
+        int GetBitRate() const;
         void SetSampleRate(int Rate);
         int GetSampleRate();
         void SetWidth(int Width);

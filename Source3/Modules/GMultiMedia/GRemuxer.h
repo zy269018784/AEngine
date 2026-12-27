@@ -1,6 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
+#include <GCore/GString.h>
 #include <GMultiMedia/GDemuxer.h>
 #include <GMultiMedia/GMuxer.h>
 #include <GMultiMedia/GFrame.h>
@@ -19,7 +20,9 @@ namespace GMultiMedia
         int FormatFindStreamInfo(AVDictionary **options);
         int FindVideoStream();
         int FindAudioStream();
-        void Init();
+        void Init(GString SrcFile, GString DstFile);
+        int InitDemuxer(GString SrcFile);
+        int InitMuxer(GString DstFile);
 
     private:
         GDeMuxer *Demuxer = nullptr;
