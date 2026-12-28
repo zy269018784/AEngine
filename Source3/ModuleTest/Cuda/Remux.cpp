@@ -113,6 +113,8 @@ int Remux(int argc, char **argv)
         goto end;
     }
 
+    Remuxer->Remux();
+#if 0
     while (1) {
         AVStream *in_stream, *out_stream;
 
@@ -145,7 +147,7 @@ int Remux(int argc, char **argv)
             break;
         }
     }
-
+#endif
     av_write_trailer(ofmt_ctx);
 end:
     av_packet_free(&pkt);

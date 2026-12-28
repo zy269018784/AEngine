@@ -146,7 +146,7 @@ namespace GMultiMedia
                 in_codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE) {
                 stream_mapping[i] = -1;
                 continue;
-           }
+                }
             stream_mapping[i] = stream_index++;
 
             GStream *stream = Muxer->NewStream();
@@ -175,6 +175,46 @@ namespace GMultiMedia
         {
             fprintf(stderr, "Init Muxer Failed");
             return -1;
+        }
+        return 0;
+    }
+
+    int GRemuxer::Remux()
+    {
+        int ret = 0;
+        auto pkt = av_packet_alloc();
+        while (1) {
+            AVStream *in_stream, *out_stream;
+
+            ret = Demuxer->ReadFrame(pkt);
+           // ret = av_read_frame(ifmt_ctx, pkt);
+            if (ret < 0)
+                break;
+
+            in_stream  = Demuxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
+            if (pkt->stream_index >= stream_mapping_size ||
+                stream_mapping[pkt->stream_index] < 0) {
+                av_packet_unref(pkt);
+                continue;
+                }
+
+            pkt->stream_index = stream_mapping[pkt->stream_index];
+            out_stream = Muxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
+          //  log_packet(ifmt_ctx, pkt, "in");
+
+            /* copy packet */
+            av_packet_rescale_ts(pkt, in_stream->time_base, out_stream->time_base);
+            pkt->pos = -1;
+          //  log_packet(ofmt_ctx, pkt, "out");
+            ret = Muxer->GetFormatContext()->InterleavedWriteFrame(pkt);
+          //  ret = av_interleaved_write_frame(ofmt_ctx, pkt);
+            /* pkt is now blank (av_interleaved_write_frame() takes ownership of
+             * its contents and resets pkt), so that no unreferencing is necessary.
+             * This would be different if one used av_write_frame(). */
+            if (ret < 0) {
+                fprintf(stderr, "Error muxing packet\n");
+                break;
+            }
         }
         return 0;
     }
