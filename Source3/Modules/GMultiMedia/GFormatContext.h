@@ -351,6 +351,7 @@ namespace GMultiMedia
          */
         int FormatFindStreamInfo(AVDictionary **options);
 
+        int QueryCodec(enum AVCodecID codec_id,  int std_compliance);
         /**
          * 获取当前 FormatContext 中的流数量。
          *

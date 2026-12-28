@@ -55,6 +55,10 @@ namespace GMultiMedia
         return avformat_find_stream_info(Handle, options);
     }
 
+    int GFormatContext::QueryCodec(enum AVCodecID codec_id,  int std_compliance)
+    {
+        return avformat_query_codec(Handle->oformat, codec_id, std_compliance);
+    }
 
     int GFormatContext::WriteHeader(AVDictionary **options)
     {

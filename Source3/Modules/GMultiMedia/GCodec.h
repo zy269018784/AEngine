@@ -10,6 +10,30 @@ extern "C" {
     #include <libavfilter/avfilter.h>
 }
 using namespace GCore;
+
+/*
+ *  音频编码:
+ *      AAC
+ *      MP3
+ *      Opus
+ *      Vorbis
+ *  视频编码:
+ *      H264  AVC
+ *      H265  HEVC
+ *  MP4支持的编码:
+ *      AAC
+ *      MP3
+ *      MP2
+ *      MP1
+ *      FLAC
+ *      OPUS
+ *      ALAC
+ *
+ *      H264
+ *      H265
+ *
+ *
+ */
 namespace GMultiMedia
 {
     class GEXPORT GCodec : public GObject

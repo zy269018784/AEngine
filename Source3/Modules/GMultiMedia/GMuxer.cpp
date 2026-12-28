@@ -6,7 +6,7 @@
 #include <GMultiMedia/GCodec.h>
 #include <GMultiMedia/GFrame.h>
 
-#include "GMath/Types/GTransform.h"
+#include <GMath/Types/GTransform.h>
 
 
 
@@ -86,12 +86,24 @@ namespace GMultiMedia
     }
 
 
-    int GMuxer::AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout)
+    int GMuxer::AddAudioCodecContext(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
-        auto AudioCodecID = FormatContext->GetHandle()->oformat->audio_codec;
 
-        AudioEncoder = new GEncoder(AudioCodecID);
+        if (AV_CODEC_ID_NONE == CodecID)
+        {
+            CodecID = FormatContext->GetHandle()->oformat->audio_codec;
+        }
+        /*
+         * 不支持编码
+         */
+        if (0 == FormatContext->QueryCodec(CodecID, 0))
+        {
+            printf("Unsupported audio codec %d\n", CodecID);
+            return -1;
+        }
+
+        AudioEncoder = new GEncoder(CodecID);
         if (!AudioEncoder)
             return -1;
 
@@ -139,10 +151,23 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::AddVideoCodecContext(int BitRate, int Width, int Height,
+    int GMuxer::AddVideoCodecContext(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
         auto VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
+
+        if (AV_CODEC_ID_NONE == CodecID)
+        {
+            CodecID = FormatContext->GetHandle()->oformat->audio_codec;
+        }
+        /*
+         * 不支持编码
+         */
+        if (0 == FormatContext->QueryCodec(CodecID, 0))
+        {
+            printf("Unsupported video codec %d\n", CodecID);
+            return -1;
+        }
 
         VideoEncoder = new GEncoder(VideoCodecID);
         if (!VideoEncoder)
@@ -214,6 +239,9 @@ namespace GMultiMedia
             {
                 printf("codec_id = %d\n", FormatContext->GetHandle()->streams[i]->codecpar->codec_id);
             }
+
+           //int su = avformat_query_codec(FormatContext->GetHandle()->oformat, AV_CODEC_ID_MP3, 0);
+           //printf("support mp3 %d\n", su);
             return ret;
         }
         return ret;
@@ -486,7 +514,7 @@ namespace GMultiMedia
         return FormatContext->HasAudioCodec();
     }
 
-    int GMuxer::InitVideo(int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    int GMuxer::InitVideo(enum AVCodecID CodecID, int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
         int ret = 0;
         /*
@@ -510,7 +538,7 @@ namespace GMultiMedia
         /*
          * 3. 分配CodecContext
          */
-        if (AddVideoCodecContext(BitRate, Width, Height, GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
+        if (AddVideoCodecContext(CodecID, BitRate, Width, Height, GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -565,7 +593,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate)
+    int GMuxer::InitAudio(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate)
     {
         int ret = 0;
         int nb_samples = 0;
@@ -592,7 +620,7 @@ namespace GMultiMedia
          * 3. 分配CodecContext
          */
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        if (AddAudioCodecContext(BitRate, SampleRate, &CL))
+        if (AddAudioCodecContext(CodecID, BitRate, SampleRate, &CL))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;

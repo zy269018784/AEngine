@@ -35,10 +35,10 @@ namespace GMultiMedia
         GCodecContext *GetVideoCodecContext();
         GCodecContext *GetAudioCodecContext();
 
-        int AddVideoCodecContext(int BitRate, int Width, int Height,
+        int AddVideoCodecContext(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
 
-        int AddAudioCodecContext(int BitRate, int SampleRate, AVChannelLayout *Layout);
+        int AddAudioCodecContext(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
         /**
          * @brief Encode one video/audio frame and send it to the muxer.
@@ -121,9 +121,9 @@ namespace GMultiMedia
         GBool HasVideoCodec();
         GBool HasAudioCodec();
 
-        int InitVideo(int BitRate, int Width, int Height,
+        int InitVideo(enum AVCodecID CodecID, int BitRate, int Width, int Height,
            int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
-        int InitAudio(int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
+        int InitAudio(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
 
         void Free();
 
