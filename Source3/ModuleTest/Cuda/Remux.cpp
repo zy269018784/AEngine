@@ -107,7 +107,7 @@ int Remux(int argc, char **argv)
         }
     }
 
-    ret = avformat_write_header(ofmt_ctx, NULL);
+    //ret = avformat_write_header(ofmt_ctx, NULL);
     if (ret < 0) {
         fprintf(stderr, "Error occurred when opening output file\n");
         goto end;
@@ -147,8 +147,10 @@ int Remux(int argc, char **argv)
             break;
         }
     }
-#endif
+
     av_write_trailer(ofmt_ctx);
+#endif
+
 end:
     av_packet_free(&pkt);
 

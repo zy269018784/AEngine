@@ -183,6 +183,9 @@ namespace GMultiMedia
     {
         int ret = 0;
         auto pkt = av_packet_alloc();
+
+        Muxer->WriteHeader(nullptr);
+
         while (1) {
             AVStream *in_stream, *out_stream;
 
@@ -216,6 +219,9 @@ namespace GMultiMedia
                 break;
             }
         }
+
+        Muxer->WriteTrailer();
+
         return 0;
     }
 }
