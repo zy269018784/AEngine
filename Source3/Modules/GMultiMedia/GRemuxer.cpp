@@ -132,7 +132,8 @@ namespace GMultiMedia
     int GRemuxer::Remux()
     {
         int ret = 0;
-        //auto pkt = av_packet_alloc();
+
+        av_dump_format(Muxer->GetFormatContext()->GetHandle(), 0, DstFile.ConstStr(), 1);
 
         GPacket *pkt = new GPacket();
 
@@ -157,18 +158,16 @@ namespace GMultiMedia
 
             in_stream  = Demuxer->GetStream(pkt->GetHandle()->stream_index);
             if (pkt->GetHandle()->stream_index >= stream_mapping_size ||
-                stream_mapping[pkt->GetHandle()->stream_index] < 0) {
-               //av_packet_unref(pkt);
+                stream_mapping[pkt->GetHandle()->stream_index] < 0)
+            {
                 pkt->Unref();
                 continue;
-                }
+            }
 
             pkt->GetHandle()->stream_index = stream_mapping[pkt->GetHandle()->stream_index];
             out_stream = Muxer->GetStream(pkt->GetHandle()->stream_index);
 
             /* copy packet */
-           // av_packet_rescale_ts(pkt, in_stream->time_base, out_stream->time_base);
-
             pkt->RescaleTs(in_stream->time_base, out_stream->time_base);
 
             pkt->SetPos(-1);
@@ -184,6 +183,8 @@ namespace GMultiMedia
         }
 
         ret = Muxer->WriteTrailer();
+
+        Muxer->AvioClosep();
 
         return 0;
     }

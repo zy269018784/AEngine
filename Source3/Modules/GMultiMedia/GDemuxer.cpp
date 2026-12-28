@@ -9,12 +9,18 @@ namespace GMultiMedia
 
     GDeMuxer::~GDeMuxer()
     {
+        CloseInput();
         delete FormatContext;
     }
 
     int GDeMuxer::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
     {
         return FormatContext->OpenInput(url, fmt, options);
+    }
+
+    void GDeMuxer::CloseInput()
+    {
+        return FormatContext->CloseInput();
     }
 
     int GDeMuxer::FindBestStream(enum AVMediaType type,

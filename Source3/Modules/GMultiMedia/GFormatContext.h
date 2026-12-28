@@ -26,6 +26,7 @@ namespace GMultiMedia
 
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         int OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options);
+        void CloseInput();
         int FindBestStream(enum AVMediaType type,
                         int wanted_stream_nb,
                         int related_stream,

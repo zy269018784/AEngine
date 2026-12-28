@@ -1,35 +1,11 @@
 #include <GMultiMedia/GRemuxer.h>
 
-extern "C" {
-#include <libavutil/mem.h>
-#include <libavutil/timestamp.h>
-#include <libavformat/avformat.h>
-}
-
-static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt, const char *tag)
-{
-    AVRational *time_base = &fmt_ctx->streams[pkt->stream_index]->time_base;
-
-    //printf("%s: pts:%s pts_time:%s dts:%s dts_time:%s duration:%s duration_time:%s stream_index:%d\n",
-    //       tag,
-    //       av_ts2str(pkt->pts), av_ts2timestr(pkt->pts, time_base),
-    //       av_ts2str(pkt->dts), av_ts2timestr(pkt->dts, time_base),
-    //       av_ts2str(pkt->duration), av_ts2timestr(pkt->duration, time_base),
-    //       pkt->stream_index);
-}
-
 int Remux(int argc, char **argv)
 {
     GRemuxer *Remuxer = new GRemuxer();
 
-    const AVOutputFormat *ofmt = NULL;
-    AVFormatContext *ifmt_ctx = NULL, *ofmt_ctx = NULL;
-    AVPacket *pkt = NULL;
     const char *in_filename, *out_filename;
-    int ret, i;
-    int stream_index = 0;
-    //int *stream_mapping = NULL;
-    //int stream_mapping_size = 0;
+    int ret;
 
     if (argc < 3) {
         printf("usage: %s input output\n"
@@ -42,53 +18,15 @@ int Remux(int argc, char **argv)
     in_filename  = argv[1];
     out_filename = argv[2];
 
-    pkt = av_packet_alloc();
-    if (!pkt) {
-        fprintf(stderr, "Could not allocate AVPacket\n");
-        return 1;
-    }
-
     ret = Remuxer->Init(in_filename, out_filename);
     if (ret < 0)
     {
         fprintf(stderr, "Init Remuxer Failed");
     }
-    ifmt_ctx = Remuxer->Demuxer->GetFormatContext()->GetHandle();
-    ofmt_ctx = Remuxer->Muxer->GetFormatContext()->GetHandle();
-
-
-    ofmt = ofmt_ctx->oformat;
 
     Remuxer->InitStream();
 
-    av_dump_format(ofmt_ctx, 0, out_filename, 1);
-
-    //if (!(ofmt->flags & AVFMT_NOFILE)) {
-    //    ret = avio_open(&ofmt_ctx->pb, out_filename, AVIO_FLAG_WRITE);
-    //    if (ret < 0) {
-    //        fprintf(stderr, "Could not open output file '%s'", out_filename);
-    //        goto end;
-    //    }
-    //}
-
     Remuxer->Remux();
-
-end:
-    av_packet_free(&pkt);
-
-    avformat_close_input(&ifmt_ctx);
-
-    /* close output */
-    if (ofmt_ctx && !(ofmt->flags & AVFMT_NOFILE))
-        avio_closep(&ofmt_ctx->pb);
-    avformat_free_context(ofmt_ctx);
-
-    //av_freep(&stream_mapping);
-
-    if (ret < 0 && ret != AVERROR_EOF) {
-       // fprintf(stderr, "Error occurred: %s\n", av_err2str(ret));
-        return 1;
-    }
 
     return 0;
 }

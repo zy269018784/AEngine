@@ -20,8 +20,12 @@ namespace GMultiMedia
 
     int GFormatContext::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
     {
-        // return avformat_open_input(&Handle, url, NULL, NULL);
         return avformat_open_input(&Handle, url, fmt, options);
+    }
+
+    void GFormatContext::CloseInput()
+    {
+        avformat_close_input(&Handle);
     }
 
     int GFormatContext::FindBestStream(enum AVMediaType type,
