@@ -10,12 +10,17 @@ namespace GMultiMedia
 
     GFormatContext::~GFormatContext()
     {
-
+        FreeContext();
     }
 
     int GFormatContext::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
     {
-        return avformat_alloc_output_context2(&Handle, NULL, NULL, filename);
+        return avformat_alloc_output_context2(&Handle, oformat, format_name, filename);
+    }
+
+    void GFormatContext::FreeContext()
+    {
+        return avformat_free_context(Handle);
     }
 
     int GFormatContext::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
