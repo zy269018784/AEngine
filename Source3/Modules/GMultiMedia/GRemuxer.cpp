@@ -188,4 +188,47 @@ namespace GMultiMedia
 
         return 0;
     }
+
+    int GRemuxer::Remux(GString DstFile)
+    {
+        if (Muxer)
+        {
+            delete Muxer;
+            Muxer = nullptr;
+        }
+        Muxer = new GMuxer(this);
+
+        InitMuxer(DstFile);
+
+        return Remux();
+
+        return 0;
+    }
+
+    int GRemuxer::Begin(GString SrcFile)
+    {
+        if (Demuxer)
+        {
+            delete Demuxer;
+            Demuxer = nullptr;
+        }
+
+        Demuxer = new GDeMuxer(this);
+
+        int Ret = 0;
+        Ret = InitDemuxer(SrcFile);
+        if (Ret < 0)
+        {
+            fprintf(stderr, "Init Demuxer Failed");
+            return -1;
+        }
+        return 0;
+    }
+
+    int GRemuxer::End()
+    {
+        delete Demuxer;
+        Demuxer = nullptr;
+        return 0;
+    }
 }

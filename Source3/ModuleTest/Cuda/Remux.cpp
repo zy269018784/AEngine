@@ -17,7 +17,7 @@ int Remux(int argc, char **argv)
 
     in_filename  = argv[1];
     out_filename = argv[2];
-
+#if 1
     ret = Remuxer->Init(in_filename, out_filename);
     if (ret < 0)
     {
@@ -28,5 +28,16 @@ int Remux(int argc, char **argv)
 
     Remuxer->Remux();
 
+#else
+
+    Remuxer->Begin(in_filename);
+
+    Remuxer->InitStream();
+
+    Remuxer->Remux(out_filename);
+
+    Remuxer->End();
+
+#endif
     return 0;
 }

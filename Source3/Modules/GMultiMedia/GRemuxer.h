@@ -30,6 +30,12 @@ namespace GMultiMedia
         int InitMuxer(GString DstFile);
         int InitStream();
         int Remux();
+
+        int Remux(GString DstFile);
+
+        int Begin(GString SrcFile);
+
+        int End();
     private:
     public:
         GDeMuxer *Demuxer = nullptr;
