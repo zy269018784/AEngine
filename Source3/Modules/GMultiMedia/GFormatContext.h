@@ -20,9 +20,28 @@ namespace GMultiMedia
     class GEXPORT GFormatContext : public GObject
     {
     public:
+        /**
+         * 构造函数：创建一个 GFormatContext 对象。
+         * 此时 Handle 为 nullptr，尚未关联任何 AVFormatContext。
+         *
+         * @param Parent  父对象指针，用于 GObject 树形管理，可为 nullptr
+         */
         GFormatContext(GObject* Parent = nullptr);
+
+        /**
+         * 析构函数：释放 GFormatContext 持有的资源。
+         * 实现中应调用 Free() / CloseInput() / FreeContext() 等清理 Handle，
+         * 避免内存泄漏。
+         */
         ~GFormatContext();
+
+        /**
+         * 获取底层的 AVFormatContext 句柄。
+         *
+         * @return 指向 AVFormatContext 的指针，可能为 nullptr
+         */
         AVFormatContext *GetHandle() const { return Handle; }
+
         /**
          * Allocate an AVFormatContext for an output format.
          * FreeContext() can be used to free the context and everything allocated by the framework within it.
@@ -39,11 +58,22 @@ namespace GMultiMedia
          *          failure
          */
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
+
         /**
          * Free AVFormatContext and all its streams.
+         * 释放 Handle 所指向的 AVFormatContext 及其内部所有流，
+         * 并将 Handle 置为 nullptr。
+         * 适用于由 AllocOutputContext2 创建的输出上下文。
          */
         void FreeContext();
+
+        /**
+         * 释放当前对象持有的 FormatContext 资源。
+         * 根据上下文的打开方式（输入/输出）选择正确的关闭路径，
+         * 并将 Handle 置空，防止悬空指针。
+         */
         void Free();
+
         /**
          * Open an input stream and read the header. The codecs are not opened.
          * The stream must be closed with avformat_close_input().
@@ -62,11 +92,13 @@ namespace GMultiMedia
          * @note If you want to use custom IO, preallocate the format context and set its pb field.
          */
         int OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options);
+
         /**
-         * Close an opened input FormatContext. Free it and all its contents
-         * and set Handle to NULL.
+         * Close an opened input AVFormatContext. Free it and all its contents
+         * and set *s to NULL.
          */
         void CloseInput();
+
         /**
          * Create and initialize a AVIOContext for accessing the
          * resource indicated by url.
@@ -82,6 +114,7 @@ namespace GMultiMedia
          * AVERROR code in case of failure
          */
         int AvioOpen(const char *url, int flags);
+
         /**
          * Close the resource accessed by the AVIOContext *s, free it
          * and set the pointer pointing to it to NULL.
@@ -94,6 +127,7 @@ namespace GMultiMedia
          * @see avio_close
          */
         int AvioClosep();
+
         /**
          * Seek to the keyframe at timestamp.
          * 'timestamp' in 'stream_index'.
@@ -109,6 +143,7 @@ namespace GMultiMedia
          * @return >= 0 on success
          */
         int SeekFrame(int stream_index, int64_t timestamp, int flags);
+
         /**
          * Seek to timestamp ts.
          * Seeking will be done so that the point from which all active streams
@@ -136,6 +171,7 @@ namespace GMultiMedia
          * @note This is part of the new seek API which is still under construction.
          */
         int SeekFile(int stream_index, int64_t min_ts, int64_t ts, int64_t max_ts, int flags);
+
         /**
          * Allocate the stream private data and write the stream header to
          * an output media file.
@@ -160,6 +196,7 @@ namespace GMultiMedia
          * @see av_opt_find, av_dict_set, avio_open, av_oformat_next, avformat_init_output.
          */
         int WriteHeader(AVDictionary **options);
+
         /**
          * Write the stream trailer to an output media file and free the
          * file private data.
@@ -170,6 +207,7 @@ namespace GMultiMedia
          * @return 0 if OK, AVERROR_xxx on error
          */
         int WriteTrailer();
+
         /**
          * Write a packet to an output media file ensuring correct interleaving.
          *
@@ -214,6 +252,7 @@ namespace GMultiMedia
          */
         int InterleavedWriteFrame(AVPacket *pkt);
         int InterleavedWriteFrame(GPacket *pkt);
+
         /**
          * Return the next frame of a stream.
          * This function returns what is stored in the file, and does not validate
@@ -243,6 +282,7 @@ namespace GMultiMedia
          */
         int ReadFrame(AVPacket *pkt);
         int ReadFrame(GPacket *pkt);
+
         /**
          * Print detailed information about the input or output format, such as
          * duration, bitrate, streams, container, programs, metadata, side data,
@@ -257,28 +297,87 @@ namespace GMultiMedia
                             const char *url,
                             int is_output);
 
+        /**
+         * 查找指定媒体类型的最佳流。
+         * 内部调用 av_find_best_stream，用于在输入文件中为指定类型
+         * （视频、音频、字幕等）选择最合适的流索引。
+         *
+         * @param type             媒体类型（AVMEDIA_TYPE_VIDEO/AUDIO/SUBTITLE 等）
+         * @param wanted_stream_nb 期望的流索引，-1 表示自动选择
+         * @param related_stream   关联流索引，通常用于选择与某条流对应的翻译/字幕流
+         * @param decoder_ret      输出参数，返回所选流对应的解码器（可为 nullptr）
+         * @param flags            保留标志，通常传 0
+         * @return >= 0 表示最佳流索引，负值表示未找到或出错
+         */
         int FindBestStream(enum AVMediaType type,
                         int wanted_stream_nb,
                         int related_stream,
                         const struct AVCodec **decoder_ret,
                         int flags);
+
+        /**
+         * 读取输入文件的头信息并探测流信息。
+         * 内部调用 avformat_find_stream_info，用于获取各流的编码参数、
+         * 时长、帧率等信息，必须在 OpenInput 之后、读取数据之前调用。
+         *
+         * @param options  可选字典，用于传递 demuxer 私有选项，可为 nullptr
+         * @return >= 0 表示成功，负 AVERROR 表示失败
+         */
         int FormatFindStreamInfo(AVDictionary **options);
 
-
+        /**
+         * 获取当前 FormatContext 中的流数量。
+         *
+         * @return 流数量（AVFormatContext::nb_streams）
+         */
         unsigned int GetNBStreams();
 
-
+        /**
+         * 判断当前上下文是否包含视频流。
+         *
+         * @return GBool，true 表示存在视频流
+         */
         GBool HasVideoCodec();
+
+        /**
+         * 判断当前上下文是否包含音频流。
+         *
+         * @return GBool，true 表示存在音频流
+         */
         GBool HasAudioCodec();
 
+        /**
+         * 判断当前封装格式是否需要全局头（global header）。
+         * 通常用于判断编码器是否需要在第一个数据包之前写入
+         * 额外的全局头信息（如 H.264 的 extradata）。
+         *
+         * @return GBool，true 表示需要全局头
+         */
         GBool NeedGlobalHeader();
 
-
-
+        /**
+         * 获取当前媒体文件的时长。
+         * 通常读取 AVFormatContext::duration，并换算为以毫秒或
+         * 项目约定的时间单位表示的值。
+         *
+         * @return 时长值；若无法获取可能返回 0 或负值
+         */
         int GetDuration();
 
+        /**
+         * 在当前 FormatContext 中新建一条流。
+         * 内部调用 avformat_new_stream，并将其封装为 GStream 返回。
+         *
+         * @return 新建的 GStream 指针；失败时返回 nullptr
+         */
         GStream *NewStream();
 
+        /**
+         * 获取指定索引的流。
+         *
+         * @param Index  流索引，范围 [0, nb_streams)
+         * @return 指向 AVStream 的指针；索引非法时返回 nullptr
+         */
         AVStream *GetStream(int Index) const;
 
 
@@ -286,4 +385,3 @@ namespace GMultiMedia
         AVFormatContext *Handle = nullptr;
     };
 }
-
