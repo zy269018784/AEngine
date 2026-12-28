@@ -67,6 +67,8 @@ namespace GMultiMedia
 
         int ReadFrame(AVPacket *pkt);
 
+        int ReadFrame(GPacket *pkt);
+
         int GetDuration();
 
         GStream *NewStream();

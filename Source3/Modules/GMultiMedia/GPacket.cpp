@@ -4,17 +4,18 @@ namespace GMultiMedia
 {
     GPacket::GPacket(GObject* Parent) : GObject(Parent)
     {
-
+        Alloc();
     }
 
     GPacket::~GPacket()
     {
-
+        Free();
     }
 
     void GPacket::Alloc()
     {
-        Handle = av_packet_alloc();
+        if (!Handle)
+            Handle = av_packet_alloc();
     }
 
     void GPacket::Free()
@@ -30,5 +31,15 @@ namespace GMultiMedia
     void GPacket::SetStreamIndex(int index)
     {
         Handle->stream_index = index;
+    }
+
+    void GPacket::Unref()
+    {
+        av_packet_unref(Handle);
+    }
+
+    void GPacket::SetPos(int Pos)
+    {
+        Handle->pos = Pos;
     }
 }

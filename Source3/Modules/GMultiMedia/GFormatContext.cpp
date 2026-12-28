@@ -65,6 +65,8 @@ namespace GMultiMedia
 
     int GFormatContext::InterleavedWriteFrame(GPacket *pkt)
     {
+        if (!pkt)
+            return av_interleaved_write_frame(Handle, nullptr);
         return av_interleaved_write_frame(Handle, pkt->GetHandle());
     }
 
@@ -107,6 +109,13 @@ namespace GMultiMedia
     int GFormatContext::ReadFrame(AVPacket *pkt)
     {
         return av_read_frame(Handle, pkt);
+    }
+
+    int GFormatContext::ReadFrame(GPacket *pkt)
+    {
+        if (!pkt)
+            return -1;
+        return av_read_frame(Handle, pkt->GetHandle());
     }
 
     int GFormatContext::GetDuration()

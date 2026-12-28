@@ -22,8 +22,10 @@ namespace GMultiMedia
         void Free();
         void RescaleTs(AVRational tb_src, AVRational tb_dst);
         void SetStreamIndex(int index);
+        void Unref();
+        void SetPos(int Pos);
     private:
-        AVPacket *Handle;
+        AVPacket *Handle = nullptr;
     };
 }
 

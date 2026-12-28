@@ -132,7 +132,9 @@ namespace GMultiMedia
     int GRemuxer::Remux()
     {
         int ret = 0;
-        auto pkt = av_packet_alloc();
+        //auto pkt = av_packet_alloc();
+
+        GPacket *pkt = new GPacket();
 
         ret = Muxer->AvioOpen(this->DstFile.ConstStr(), 1);
         if (ret < 0) {
@@ -149,25 +151,29 @@ namespace GMultiMedia
         while (1) {
             AVStream *in_stream, *out_stream;
 
-            ret = Demuxer->ReadFrame(pkt);
+            ret = Demuxer->ReadFrame(pkt->GetHandle());
             if (ret < 0)
                 break;
 
-            in_stream  = Demuxer->GetStream(pkt->stream_index);
-            if (pkt->stream_index >= stream_mapping_size ||
-                stream_mapping[pkt->stream_index] < 0) {
-                av_packet_unref(pkt);
+            in_stream  = Demuxer->GetStream(pkt->GetHandle()->stream_index);
+            if (pkt->GetHandle()->stream_index >= stream_mapping_size ||
+                stream_mapping[pkt->GetHandle()->stream_index] < 0) {
+               //av_packet_unref(pkt);
+                pkt->Unref();
                 continue;
                 }
 
-            pkt->stream_index = stream_mapping[pkt->stream_index];
-            out_stream = Muxer->GetStream(pkt->stream_index);
+            pkt->GetHandle()->stream_index = stream_mapping[pkt->GetHandle()->stream_index];
+            out_stream = Muxer->GetStream(pkt->GetHandle()->stream_index);
 
             /* copy packet */
-            av_packet_rescale_ts(pkt, in_stream->time_base, out_stream->time_base);
-            pkt->pos = -1;
+           // av_packet_rescale_ts(pkt, in_stream->time_base, out_stream->time_base);
 
-            ret = Muxer->InterleavedWriteFrame(pkt);
+            pkt->RescaleTs(in_stream->time_base, out_stream->time_base);
+
+            pkt->SetPos(-1);
+
+            ret = Muxer->InterleavedWriteFrame(pkt->GetHandle());
             /* pkt is now blank (av_interleaved_write_frame() takes ownership of
              * its contents and resets pkt), so that no unreferencing is necessary.
              * This would be different if one used av_write_frame(). */
