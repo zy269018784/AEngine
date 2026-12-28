@@ -19,6 +19,13 @@ extern "C" {
     #include <libavutil/error.h>
 }
 using namespace GCore;
+/*
+ * 支持的容器:
+ *  mp4
+ *  flv
+ *  mkv
+ *  avi
+ */
 namespace GMultiMedia
 {
     class GEXPORT GMuxer : public GObject

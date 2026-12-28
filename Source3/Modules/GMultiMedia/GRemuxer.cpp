@@ -65,6 +65,14 @@ namespace GMultiMedia
             fprintf(stderr, "'%s' Could not found stream", DstFile.ConstStr());
             return -1;
         }
+        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_H264, 0);
+        printf("support H264 %d\n", Ret);
+        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_H265, 0);
+        printf("support H265 %d\n", Ret);
+        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_AAC, 0);
+        printf("support AAC %d\n", Ret);
+        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_MP3, 0);
+        printf("support MP3 %d\n", Ret);
         return 0;
     }
 

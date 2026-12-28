@@ -355,7 +355,7 @@ int Mux(int argc, char **argv)
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
-        Muxer->InitVideo(AV_CODEC_ID_HEVC, 400000, 800, 800, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
+        Muxer->InitVideo(AV_CODEC_ID_H264, 400000, 800, 800, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         have_video = 1;
         encode_video = 1;
     }

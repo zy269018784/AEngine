@@ -27,9 +27,9 @@ int Remux(int argc, char **argv);
 int FFMpegRemux(int argc, char **argv);
 int main(int argc, char **argv)
 {
-    return Mux(argc, argv);
-    return Remux(argc, argv);
 
+    return Remux(argc, argv);
+    return Mux(argc, argv);
     return FFMpegRemux(argc, argv);
     return DemuxMux(argc, argv);
     return FFmpegDemuxDecode(argc, argv);
