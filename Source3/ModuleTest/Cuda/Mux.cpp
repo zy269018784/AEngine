@@ -232,7 +232,7 @@ static int write_video_frame(OutputStream *ost)
 /**************************************************************/
 /* media file output */
  
-int TestFFMpeg(int argc, char **argv)
+int Mux(int argc, char **argv)
 {
     GHostMemoryResource *HMR = new GHostMemoryResource();
     GPolymorphicAllocator *Allocator = new GPolymorphicAllocator(HMR);

@@ -20,7 +20,7 @@ using namespace GCore;
 using namespace GMath;
 using namespace GMultiMedia;
 void launchHello();
-int TestFFMpeg(int argc, char **argv);
+int Mux(int argc, char **argv);
 int FFmpegDemuxDecode(int argc, char **argv);
 int DemuxMux(int argc, char **argv);
 int Remux(int argc, char **argv);
@@ -28,9 +28,8 @@ int FFMpegRemux(int argc, char **argv);
 int main(int argc, char **argv)
 {
     return Remux(argc, argv);
-    return TestFFMpeg(argc, argv);
+    return Mux(argc, argv);
     return FFMpegRemux(argc, argv);
-
     return DemuxMux(argc, argv);
     return FFmpegDemuxDecode(argc, argv);
 

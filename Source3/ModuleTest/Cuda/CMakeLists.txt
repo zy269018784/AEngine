@@ -72,7 +72,7 @@ set_source_files_properties (
 add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/Main.cpp
         ${PROJECT_SOURCE_DIR}/Cuda.cpp
-        ${PROJECT_SOURCE_DIR}/TestFFMpeg.cpp
+        ${PROJECT_SOURCE_DIR}/Mux.cpp
         ${PROJECT_SOURCE_DIR}/FFmpegDemuxDecode.cpp
         ${PROJECT_SOURCE_DIR}/DemuxMux.cpp
         ${PROJECT_SOURCE_DIR}/Remux.cpp
