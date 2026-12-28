@@ -121,6 +121,15 @@ namespace GMultiMedia
         return 0;
     }
 
+    int GRemuxer::InitStream()
+    {
+        for (int i = 0; i < Demuxer->GetFormatContext()->GetHandle()->nb_streams; i++)
+        {
+            AVStream *in_stream = Demuxer->GetFormatContext()->GetHandle()->streams[i];
+            printf("stream index = %d\n", in_stream->index);
+        }
+        return 0;
+    }
 
     int GRemuxer::Init(GString SrcFile, GString DstFile)
     {

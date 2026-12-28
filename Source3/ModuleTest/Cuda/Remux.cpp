@@ -48,35 +48,6 @@ int Remux(int argc, char **argv)
         return 1;
     }
 
-    //if ((ret = avformat_open_input(&ifmt_ctx, in_filename, 0, 0)) < 0) {
-    //    fprintf(stderr, "Could not open input file '%s'", in_filename);
-    //    goto end;
-    //}
-#if 0
-   if ((ret =  Remuxer->OpenInput(in_filename, 0, 0)) < 0)
-   {
-       fprintf(stderr, "Could not open input file '%s'", in_filename);
-       goto end;
-   }
-    ifmt_ctx = Remuxer->Demuxer->GetFormatContext()->GetHandle();
-
-    if ((ret = Remuxer->FormatFindStreamInfo(0)) < 0) {
-        fprintf(stderr, "Failed to retrieve input stream information");
-        goto end;
-    }
-
-
-    av_dump_format(ifmt_ctx, 0, in_filename, 0);
-
-    Remuxer->AllocOutputContext2(NULL, NULL, out_filename);
-    ofmt_ctx = Remuxer->Muxer->GetFormatContext()->GetHandle();
-   // avformat_alloc_output_context2(&ofmt_ctx, NULL, NULL, out_filename);
-    if (!ofmt_ctx) {
-        fprintf(stderr, "Could not create output context\n");
-        ret = AVERROR_UNKNOWN;
-        goto end;
-    }
-#endif
     ret = Remuxer->Init(in_filename, out_filename);
     if (ret < 0)
     {
@@ -93,6 +64,8 @@ int Remux(int argc, char **argv)
     }
 
     ofmt = ofmt_ctx->oformat;
+
+    Remuxer->InitStream();
 
     for (i = 0; i < ifmt_ctx->nb_streams; i++) {
         AVStream *out_stream;
@@ -114,6 +87,7 @@ int Remux(int argc, char **argv)
             ret = AVERROR_UNKNOWN;
             goto end;
         }
+        printf("nb_streams %d\n", ofmt_ctx->nb_streams);
 
         ret = avcodec_parameters_copy(out_stream->codecpar, in_codecpar);
         if (ret < 0) {

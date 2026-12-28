@@ -30,7 +30,7 @@ namespace GMultiMedia
         int Init(GString SrcFile, GString DstFile);
         int InitDemuxer(GString SrcFile);
         int InitMuxer(GString DstFile);
-
+        int InitStream();
 
     private:
     public:
@@ -43,6 +43,9 @@ namespace GMultiMedia
         int have_audio = 0;
         int encode_video = 0;
         int encode_audio = 0;
+
+        int *stream_mapping = NULL;
+        int stream_mapping_size = 0;
     };
 }
 
