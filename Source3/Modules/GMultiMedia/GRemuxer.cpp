@@ -114,7 +114,9 @@ namespace GMultiMedia
 
         av_dump_format(Muxer->GetFormatContext()->GetHandle(), 0, DstFile.ConstStr(), 1);
 
-        GPacket *pkt = new GPacket();
+       // GPacket *pkt = new GPacket();
+
+        std::unique_ptr<GPacket> pkt(new GPacket());
 
         ret = Muxer->AvioOpen(this->DstFile.ConstStr(), 1);
         if (ret < 0) {
@@ -133,7 +135,7 @@ namespace GMultiMedia
         while (1) {
             AVStream *in_stream, *out_stream;
 
-            ret = Demuxer->ReadFrame(pkt);
+            ret = Demuxer->ReadFrame(pkt.get());
             if (AVERROR_EOF == ret)
             {
                 printf("end of file\n");
@@ -160,7 +162,7 @@ namespace GMultiMedia
 
             pkt->SetPos(-1);
 
-            ret = Muxer->InterleavedWriteFrame(pkt);
+            ret = Muxer->InterleavedWriteFrame(pkt.get());
             /* pkt is now blank (av_interleaved_write_frame() takes ownership of
              * its contents and resets pkt), so that no unreferencing is necessary.
              * This would be different if one used av_write_frame(). */
@@ -173,6 +175,8 @@ namespace GMultiMedia
         ret = Muxer->WriteTrailer();
 
         Muxer->AvioClosep();
+
+    //    delete pkt;
 
         return 0;
     }
