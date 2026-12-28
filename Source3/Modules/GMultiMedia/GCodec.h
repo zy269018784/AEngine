@@ -31,7 +31,7 @@ using namespace GCore;
  *
  *      H264
  *      H265
- *
+ * aac容器支持的编码
  *
  */
 namespace GMultiMedia

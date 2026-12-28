@@ -70,6 +70,26 @@ static int open_output_file(const char *filename, AVFormatContext *ifmt_ctx,
     avformat_alloc_output_context2(ofmt_ctx, NULL, NULL, filename);
     if (!*ofmt_ctx) return AVERROR_UNKNOWN;
     printf("(*ofmt_ctx)->oformat->name %s\n", (*ofmt_ctx)->oformat->name);
+    enum AVCodecID codec_id[] = {
+        AV_CODEC_ID_H263,
+        AV_CODEC_ID_H264,
+        AV_CODEC_ID_H265,
+        AV_CODEC_ID_VP6,
+        AV_CODEC_ID_FLASHSV,
+        AV_CODEC_ID_FLASHSV2,
+        AV_CODEC_ID_AAC,
+    };
+    size_t len = sizeof(codec_id) / sizeof(codec_id[0]);
+
+
+    for (size_t i = 0; i < len; i++) {
+        int ret = avformat_query_codec((*ofmt_ctx)->oformat, codec_id[i], FF_COMPLIANCE_NORMAL);
+        const char *name = avcodec_get_name(codec_id[i]);
+        printf("%s (%s): %s\n",
+               name ? name : "unknown",
+               av_get_media_type_string(AVMEDIA_TYPE_VIDEO),
+               ret == 1 ? "supported" : "not supported");
+    }
     for (i = 0; i < (int)ifmt_ctx->nb_streams; i++) {
         in_stream = ifmt_ctx->streams[i];
         dec_ctx = stream_ctx[i].dec_ctx;
@@ -211,6 +231,8 @@ static int encode_and_write(AVFormatContext *ofmt_ctx,
     AVPacket *enc_pkt = av_packet_alloc();
     if (!enc_pkt) return AVERROR(ENOMEM);
 
+
+    //  Supply a raw video or audio frame to the encoder
     int ret = avcodec_send_frame(enc_ctx, frame);
     if (ret < 0) {
         av_packet_free(&enc_pkt);
@@ -408,10 +430,12 @@ int FFmpegTranscode(int argc, char **argv)
 
         if (!enc_ctx) { av_packet_unref(pkt); continue; }
 
+        // Supply raw packet data as input to a decoder.
         ret = avcodec_send_packet(dec_ctx, pkt);
         av_packet_unref(pkt);
         if (ret < 0) continue;
 
+        // Return decoded output data from a decoder or encoder
         while (avcodec_receive_frame(dec_ctx, frame) >= 0) {
             if (dec_ctx->codec_type == AVMEDIA_TYPE_AUDIO) {
                 process_audio_frame(ofmt_ctx, stream_index, frame);
