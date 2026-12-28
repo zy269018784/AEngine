@@ -44,6 +44,9 @@ namespace GMultiMedia
 
         int *stream_mapping = NULL;
         int stream_mapping_size = 0;
+
+        GString SrcFile;
+        GString DstFile;
     };
 }
 

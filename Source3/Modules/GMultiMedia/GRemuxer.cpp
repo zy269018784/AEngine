@@ -110,6 +110,9 @@ namespace GMultiMedia
 
     int GRemuxer::Init(GString SrcFile, GString DstFile)
     {
+        this->SrcFile = SrcFile;
+        this->DstFile = DstFile;
+
         int Ret = 0;
         Ret = InitDemuxer(SrcFile);
         if (Ret < 0)
@@ -130,6 +133,12 @@ namespace GMultiMedia
     {
         int ret = 0;
         auto pkt = av_packet_alloc();
+
+        ret = Muxer->AvioOpen(this->DstFile.ConstStr(), 1);
+        if (ret < 0) {
+            fprintf(stderr, "AvioOpen filed\n");
+            return -1;
+        }
 
         ret = Muxer->WriteHeader(nullptr);
         if (ret < 0) {

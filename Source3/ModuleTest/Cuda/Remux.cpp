@@ -56,100 +56,22 @@ int Remux(int argc, char **argv)
     ifmt_ctx = Remuxer->Demuxer->GetFormatContext()->GetHandle();
     ofmt_ctx = Remuxer->Muxer->GetFormatContext()->GetHandle();
 
-   // stream_mapping_size = ifmt_ctx->nb_streams;
-   // stream_mapping = (int *)av_calloc(stream_mapping_size, sizeof(*stream_mapping));
-   // if (!stream_mapping) {
-   //     ret = AVERROR(ENOMEM);
-   //     goto end;
-   // }
 
     ofmt = ofmt_ctx->oformat;
 
     Remuxer->InitStream();
-#if 0
-    for (i = 0; i < ifmt_ctx->nb_streams; i++) {
-        AVStream *out_stream;
-        AVStream *in_stream = ifmt_ctx->streams[i];
-        AVCodecParameters *in_codecpar = in_stream->codecpar;
 
-        if (in_codecpar->codec_type != AVMEDIA_TYPE_AUDIO &&
-            in_codecpar->codec_type != AVMEDIA_TYPE_VIDEO &&
-            in_codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE) {
-            Remuxer->stream_mapping[i] = -1;
-            continue;
-        }
-
-        Remuxer->stream_mapping[i] = stream_index++;
-
-        out_stream = avformat_new_stream(ofmt_ctx, NULL);
-        if (!out_stream) {
-            fprintf(stderr, "Failed allocating output stream\n");
-            ret = AVERROR_UNKNOWN;
-            goto end;
-        }
-        printf("nb_streams %d %d\n", ofmt_ctx->nb_streams, out_stream->index);
-
-        ret = avcodec_parameters_copy(out_stream->codecpar, in_codecpar);
-        if (ret < 0) {
-            fprintf(stderr, "Failed to copy codec parameters\n");
-            goto end;
-        }
-        out_stream->codecpar->codec_tag = 0;
-    }
-#endif
     av_dump_format(ofmt_ctx, 0, out_filename, 1);
 
-    if (!(ofmt->flags & AVFMT_NOFILE)) {
-        ret = avio_open(&ofmt_ctx->pb, out_filename, AVIO_FLAG_WRITE);
-        if (ret < 0) {
-            fprintf(stderr, "Could not open output file '%s'", out_filename);
-            goto end;
-        }
-    }
-
-    //ret = avformat_write_header(ofmt_ctx, NULL);
-    if (ret < 0) {
-        fprintf(stderr, "Error occurred when opening output file\n");
-        goto end;
-    }
+    //if (!(ofmt->flags & AVFMT_NOFILE)) {
+    //    ret = avio_open(&ofmt_ctx->pb, out_filename, AVIO_FLAG_WRITE);
+    //    if (ret < 0) {
+    //        fprintf(stderr, "Could not open output file '%s'", out_filename);
+    //        goto end;
+    //    }
+    //}
 
     Remuxer->Remux();
-#if 0
-    while (1) {
-        AVStream *in_stream, *out_stream;
-
-        ret = av_read_frame(ifmt_ctx, pkt);
-        if (ret < 0)
-            break;
-
-        in_stream  = ifmt_ctx->streams[pkt->stream_index];
-        if (pkt->stream_index >= Remuxer->stream_mapping_size ||
-            Remuxer->stream_mapping[pkt->stream_index] < 0) {
-            av_packet_unref(pkt);
-            continue;
-        }
-
-        pkt->stream_index = Remuxer->stream_mapping[pkt->stream_index];
-        out_stream = ofmt_ctx->streams[pkt->stream_index];
-        log_packet(ifmt_ctx, pkt, "in");
-
-        /* copy packet */
-        av_packet_rescale_ts(pkt, in_stream->time_base, out_stream->time_base);
-        pkt->pos = -1;
-        log_packet(ofmt_ctx, pkt, "out");
-
-        ret = av_interleaved_write_frame(ofmt_ctx, pkt);
-        /* pkt is now blank (av_interleaved_write_frame() takes ownership of
-         * its contents and resets pkt), so that no unreferencing is necessary.
-         * This would be different if one used av_write_frame(). */
-        if (ret < 0) {
-            fprintf(stderr, "Error muxing packet\n");
-            break;
-        }
-    }
-
-    av_write_trailer(ofmt_ctx);
-#endif
 
 end:
     av_packet_free(&pkt);
