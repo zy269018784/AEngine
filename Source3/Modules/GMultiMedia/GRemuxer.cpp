@@ -191,6 +191,7 @@ namespace GMultiMedia
 
     int GRemuxer::Remux(GString DstFile)
     {
+        this->DstFile = DstFile;
         if (Muxer)
         {
             delete Muxer;
@@ -200,7 +201,12 @@ namespace GMultiMedia
 
         InitMuxer(DstFile);
 
-        return Remux();
+        InitStream();
+
+        Remux();
+
+        delete Muxer;
+        Muxer = nullptr;
 
         return 0;
     }

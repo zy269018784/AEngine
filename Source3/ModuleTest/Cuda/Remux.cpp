@@ -17,27 +17,24 @@ int Remux(int argc, char **argv)
 
     in_filename  = argv[1];
     out_filename = argv[2];
-#if 1
+#if 0
     ret = Remuxer->Init(in_filename, out_filename);
     if (ret < 0)
     {
         fprintf(stderr, "Init Remuxer Failed");
     }
 
-    Remuxer->InitStream();
+   Remuxer->InitStream();
 
-    Remuxer->Remux();
-
-#else
-
+   Remuxer->Remux();
+#elif 1
     Remuxer->Begin(in_filename);
-
-    Remuxer->InitStream();
 
     Remuxer->Remux(out_filename);
 
-    Remuxer->End();
+    //Remuxer->Remux("out3.mp4");
 
+    Remuxer->End();
 #endif
     return 0;
 }
