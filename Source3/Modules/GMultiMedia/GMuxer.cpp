@@ -111,7 +111,7 @@ namespace GMultiMedia
         for (int i = 0; i < out_num_configs; i++) {
             printf("supported_sampleformats %d\n", supported_sampleformats[i]);
         }
-        AudioEncoder->SetTimeBase(25);
+        //AudioEncoder->SetTimeBase(25);
         AudioEncoder->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
 
         ret = AudioEncoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
