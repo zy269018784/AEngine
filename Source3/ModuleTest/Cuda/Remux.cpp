@@ -2,11 +2,6 @@
 
 int Remux(int argc, char **argv)
 {
-    GRemuxer *Remuxer = new GRemuxer();
-
-    const char *in_filename, *out_filename;
-    int ret;
-
     if (argc < 3) {
         printf("usage: %s input output\n"
                "API example program to remux a media file with libavformat and libavcodec.\n"
@@ -15,8 +10,12 @@ int Remux(int argc, char **argv)
         return 1;
     }
 
+    const char *in_filename, *out_filename;
+    int ret;
     in_filename  = argv[1];
     out_filename = argv[2];
+
+    GRemuxer *Remuxer = new GRemuxer();
 #if 0
     ret = Remuxer->Init(in_filename, out_filename);
     if (ret < 0)
