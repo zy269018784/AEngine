@@ -83,7 +83,7 @@ namespace GMultiMedia
 
         for (int i = 0; i < Demuxer->GetFormatContext()->GetHandle()->nb_streams; i++)
         {
-            AVStream *in_stream = Demuxer->GetFormatContext()->GetHandle()->streams[i];
+            AVStream *in_stream = Demuxer->GetStream(i);
             printf("stream index = %d\n", in_stream->index);
 
             AVCodecParameters *in_codecpar = in_stream->codecpar;
