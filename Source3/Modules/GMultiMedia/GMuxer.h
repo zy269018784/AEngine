@@ -136,7 +136,9 @@ namespace GMultiMedia
 
         AVStream *GetStream(int Index) const;
 
-        int InterleavedWriteFrame(AVPacket *pkt);
+      //  int InterleavedWriteFrame(AVPacket *pkt);
+
+        int InterleavedWriteFrame(GPacket *pkt);
     private:
         GFormatContext *FormatContext = nullptr;
 

@@ -70,12 +70,12 @@ namespace GMultiMedia
     {
         return Handle->nb_streams;
     }
-
+#if 0
     int GFormatContext::InterleavedWriteFrame(AVPacket *pkt)
     {
         return av_interleaved_write_frame(Handle, pkt);
     }
-
+#endif
     int GFormatContext::InterleavedWriteFrame(GPacket *pkt)
     {
         if (!pkt)

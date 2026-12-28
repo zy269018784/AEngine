@@ -160,7 +160,7 @@ namespace GMultiMedia
 
             pkt->SetPos(-1);
 
-            ret = Muxer->InterleavedWriteFrame(pkt->GetHandle());
+            ret = Muxer->InterleavedWriteFrame(pkt);
             /* pkt is now blank (av_interleaved_write_frame() takes ownership of
              * its contents and resets pkt), so that no unreferencing is necessary.
              * This would be different if one used av_write_frame(). */

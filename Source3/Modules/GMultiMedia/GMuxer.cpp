@@ -762,7 +762,7 @@ namespace GMultiMedia
         return FormatContext->GetStream(Index);
     }
 
-    int GMuxer::InterleavedWriteFrame(AVPacket *pkt)
+    int GMuxer::InterleavedWriteFrame(GPacket *pkt)
     {
         return FormatContext->InterleavedWriteFrame(pkt);
     }

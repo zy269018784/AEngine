@@ -250,7 +250,7 @@ namespace GMultiMedia
          *
          * @see av_write_frame(), AVFormatContext.max_interleave_delta
          */
-        int InterleavedWriteFrame(AVPacket *pkt);
+        //int InterleavedWriteFrame(AVPacket *pkt);
         int InterleavedWriteFrame(GPacket *pkt);
 
         /**
