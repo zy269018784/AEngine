@@ -29,16 +29,6 @@ namespace GMultiMedia
         return Demuxer->FormatFindStreamInfo(options);
     }
 
-    int GRemuxer::FindVideoStream()
-    {
-        return Demuxer->FindVideoStream();
-    }
-
-    int GRemuxer::FindAudioStream()
-    {
-        return Demuxer->FindAudioStream();
-    }
-
     int GRemuxer::InitDemuxer(GString SrcFile)
     {
         int Ret = 0;
@@ -61,21 +51,6 @@ namespace GMultiMedia
         }
 
         Demuxer->DumpFormat(0, SrcFile.ConstStr(), 0);
-#if 0
-        int stream_index = 0;
-
-        /*
-         * 视频流
-         */
-        stream_index = FindVideoStream();
-        printf("video stream index is %d\n", stream_index);
-
-        /*
-         * 音频流
-         */
-        //stream_index = FindAudioStream();
-        printf("audio stream index is %d\n", stream_index);
-#endif
 
         return 0;
     }
@@ -90,34 +65,6 @@ namespace GMultiMedia
             fprintf(stderr, "'%s' Could not found stream", DstFile.ConstStr());
             return -1;
         }
-#if 0
-        printf("InitMuxer start\n");
-        Muxer->AllocOutputContext2(nullptr, nullptr, DstFile.ConstStr());
-        int Width = Demuxer->GetVideoDecoder()->GetCodecContext()->GetWidth();
-        int Height = Demuxer->GetVideoDecoder()->GetCodecContext()->GetHeight();
-        int BitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
-        int FrameRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetFrameRate().num;
-        auto PixelFormat = Demuxer->GetVideoDecoder()->GetCodecContext()->GetPixelFormat();
-        int AudioBitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
-        int SampleRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetSampleRate();
-        printf("InitMuxer  FrameRate %d\n", FrameRate);
-        printf("InitMuxer  AudioBitRate %d\n", AudioBitRate);
-        printf("InitMuxer  SampleRate %d\n", SampleRate);
-        printf("InitVideo\n");
-        if (Muxer->HasVideoCodec()) {
-            Muxer->InitVideo(BitRate, Width, Height, FrameRate, PixelFormat, 12,  2, 2);
-            have_video = 1;
-            encode_video = 1;
-        }
-        printf("InitAudio\n");
-        if (Muxer->HasAudioCodec()) {
-            AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-            Muxer->InitAudio(AudioBitRate, SampleRate, &CL, FrameRate);
-            have_audio = 1;
-            encode_audio = 1;
-        }
-        printf("InitMuxer end\n");
-#endif
         return 0;
     }
 
@@ -184,17 +131,19 @@ namespace GMultiMedia
         int ret = 0;
         auto pkt = av_packet_alloc();
 
-        Muxer->WriteHeader(nullptr);
+        ret = Muxer->WriteHeader(nullptr);
+        if (ret < 0) {
+            fprintf(stderr, "Error occurred when opening output file\n");
+            return -1;
+        }
 
         while (1) {
             AVStream *in_stream, *out_stream;
 
             ret = Demuxer->ReadFrame(pkt);
-           // ret = av_read_frame(ifmt_ctx, pkt);
             if (ret < 0)
                 break;
 
-           // in_stream  = Demuxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
             in_stream  = Demuxer->GetStream(pkt->stream_index);
             if (pkt->stream_index >= stream_mapping_size ||
                 stream_mapping[pkt->stream_index] < 0) {
@@ -203,16 +152,13 @@ namespace GMultiMedia
                 }
 
             pkt->stream_index = stream_mapping[pkt->stream_index];
-            //out_stream = Muxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
             out_stream = Muxer->GetStream(pkt->stream_index);
-          //  log_packet(ifmt_ctx, pkt, "in");
 
             /* copy packet */
             av_packet_rescale_ts(pkt, in_stream->time_base, out_stream->time_base);
             pkt->pos = -1;
-          //  log_packet(ofmt_ctx, pkt, "out");
-            ret = Muxer->GetFormatContext()->InterleavedWriteFrame(pkt);
-          //  ret = av_interleaved_write_frame(ofmt_ctx, pkt);
+
+            ret = Muxer->InterleavedWriteFrame(pkt);
             /* pkt is now blank (av_interleaved_write_frame() takes ownership of
              * its contents and resets pkt), so that no unreferencing is necessary.
              * This would be different if one used av_write_frame(). */
@@ -222,7 +168,7 @@ namespace GMultiMedia
             }
         }
 
-        Muxer->WriteTrailer();
+        ret = Muxer->WriteTrailer();
 
         return 0;
     }

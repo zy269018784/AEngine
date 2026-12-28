@@ -481,7 +481,7 @@ namespace GMultiMedia
         return FormatContext->HasAudioCodec();
     }
 
-     int GMuxer::InitVideo(int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    int GMuxer::InitVideo(int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
         int ret = 0;
         /*
@@ -760,5 +760,10 @@ namespace GMultiMedia
     AVStream *GMuxer::GetStream(int Index) const
     {
         return FormatContext->GetStream(Index);
+    }
+
+    int GMuxer::InterleavedWriteFrame(AVPacket *pkt)
+    {
+        return FormatContext->InterleavedWriteFrame(pkt);
     }
 }

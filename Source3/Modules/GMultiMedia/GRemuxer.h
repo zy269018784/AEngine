@@ -25,8 +25,6 @@ namespace GMultiMedia
          */
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         int FormatFindStreamInfo(AVDictionary **options);
-        int FindVideoStream();
-        int FindAudioStream();
         int Init(GString SrcFile, GString DstFile);
         int InitDemuxer(GString SrcFile);
         int InitMuxer(GString DstFile);
