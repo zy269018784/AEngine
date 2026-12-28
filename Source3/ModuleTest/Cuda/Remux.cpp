@@ -31,7 +31,7 @@ int Remux(int argc, char **argv)
 
     Remuxer->Remux(out_filename);
 
-    //Remuxer->Remux("out3.mp4");
+    Remuxer->Remux("out3.mp4");
 
     Remuxer->End();
 #endif

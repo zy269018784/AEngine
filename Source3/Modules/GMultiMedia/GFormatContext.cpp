@@ -140,4 +140,14 @@ namespace GMultiMedia
     {
         return Handle->streams[Index];
     }
+
+    int GFormatContext::SeekFrame(int stream_index, int64_t timestamp, int flags)
+    {
+        return av_seek_frame(Handle, stream_index, timestamp, flags);
+    }
+
+    int GFormatContext::SeekFile(int stream_index, int64_t min_ts, int64_t ts, int64_t max_ts, int flags)
+    {
+        return avformat_seek_file(Handle, stream_index, min_ts, ts, max_ts, flags);
+    }
 }

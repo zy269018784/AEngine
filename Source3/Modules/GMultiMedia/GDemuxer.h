@@ -32,6 +32,8 @@ namespace GMultiMedia
         int FindAudioStream();
 
         int ReadFrame(AVPacket *pkt);
+        int SeekFrame(int stream_index, int64_t timestamp, int flags);
+        int SeekFile(int stream_index, int64_t min_ts, int64_t ts, int64_t max_ts, int flags);
 
         GDecoder *GetVideoDecoder() const { return VideoDecoder; };
         GDecoder *GetAudioDecoder() const { return AudioDecoder; };

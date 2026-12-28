@@ -148,14 +148,23 @@ namespace GMultiMedia
             fprintf(stderr, "Error occurred when opening output file\n");
             return -1;
         }
-
+        Demuxer->SeekFile(0, INT64_MIN, 0, INT64_MAX, 0);
+        Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
+       // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
         while (1) {
             AVStream *in_stream, *out_stream;
 
             ret = Demuxer->ReadFrame(pkt->GetHandle());
-            if (ret < 0)
+            if (AVERROR_EOF == ret)
+            {
+                printf("end of file\n");
                 break;
-
+            }
+            else if (ret < 0)
+            {
+                fprintf(stderr, "Error Read Frame: %d\n", ret);
+                break;
+            }
             in_stream  = Demuxer->GetStream(pkt->GetHandle()->stream_index);
             if (pkt->GetHandle()->stream_index >= stream_mapping_size ||
                 stream_mapping[pkt->GetHandle()->stream_index] < 0)

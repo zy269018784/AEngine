@@ -91,8 +91,18 @@ namespace GMultiMedia
         return FormatContext->ReadFrame(pkt);
     }
 
+    int GDeMuxer::SeekFrame(int stream_index, int64_t timestamp, int flags)
+    {
+        return FormatContext->SeekFrame(stream_index, timestamp, flags);
+    }
+
     AVStream *GDeMuxer::GetStream(int Index) const
     {
         return FormatContext->GetStream(Index);
+    }
+
+    int GDeMuxer::SeekFile(int stream_index, int64_t min_ts, int64_t ts, int64_t max_ts, int flags)
+    {
+        return FormatContext->SeekFile(stream_index, min_ts, ts, max_ts, flags);
     }
 }
