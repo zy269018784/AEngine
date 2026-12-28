@@ -16,17 +16,7 @@ int Remux(int argc, char **argv)
     out_filename = argv[2];
 
     GRemuxer *Remuxer = new GRemuxer();
-#if 0
-    ret = Remuxer->Init(in_filename, out_filename);
-    if (ret < 0)
-    {
-        fprintf(stderr, "Init Remuxer Failed");
-    }
-
-   Remuxer->InitStream();
-
-   Remuxer->Remux();
-#elif 1
+#if 1
     Remuxer->Begin(in_filename);
 
     Remuxer->Remux(out_filename);

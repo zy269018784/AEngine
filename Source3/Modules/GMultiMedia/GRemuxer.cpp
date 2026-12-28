@@ -108,27 +108,6 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GRemuxer::Init(GString SrcFile, GString DstFile)
-    {
-        this->SrcFile = SrcFile;
-        this->DstFile = DstFile;
-
-        int Ret = 0;
-        Ret = InitDemuxer(SrcFile);
-        if (Ret < 0)
-        {
-            fprintf(stderr, "Init Demuxer Failed");
-            return -1;
-        }
-        Ret = InitMuxer(DstFile);
-        if (Ret < 0)
-        {
-            fprintf(stderr, "Init Muxer Failed");
-            return -1;
-        }
-        return 0;
-    }
-
     int GRemuxer::Remux()
     {
         int ret = 0;

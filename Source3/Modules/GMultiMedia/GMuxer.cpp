@@ -19,7 +19,7 @@ namespace GMultiMedia
 
     GMuxer::~GMuxer()
     {
-
+        delete FormatContext;
     }
 
 

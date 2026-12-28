@@ -16,6 +16,12 @@ namespace GMultiMedia
     public:
         GRemuxer(GObject* Parent = nullptr);
         ~GRemuxer();
+        int Remux(GString DstFile);
+
+        int Begin(GString SrcFile);
+
+        int End();
+    private:
         /*
          * 打开输出文件
          */
@@ -25,19 +31,11 @@ namespace GMultiMedia
          */
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         int FormatFindStreamInfo(AVDictionary **options);
-        int Init(GString SrcFile, GString DstFile);
         int InitDemuxer(GString SrcFile);
         int InitMuxer(GString DstFile);
         int InitStream();
         int Remux();
-
-        int Remux(GString DstFile);
-
-        int Begin(GString SrcFile);
-
-        int End();
     private:
-    public:
         GDeMuxer *Demuxer = nullptr;
         GMuxer *Muxer = nullptr;
         //GFrame *frame = nullptr;
