@@ -55,7 +55,7 @@ namespace GMultiMedia
         printf("debug 1\n");
         VideoDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
         printf("time base %d %d\n",   VideoDecoder->GetCodecContext()->GetTimeBase().den, VideoDecoder->GetCodecContext()->GetTimeBase().num);
-        printf("FrameRate %d\n",   VideoDecoder->GetCodecContext()->GetFrameRate());
+       // printf("FrameRate %d\n",   VideoDecoder->GetCodecContext()->GetFrameRate());
         VideoDecoder->GetCodecContext()->SetTimeBase(VideoDecoder->GetCodecContext()->GetFrameRate());
         printf("debug 2\n");
         VideoDecoder->CodecOpen2();
@@ -63,11 +63,11 @@ namespace GMultiMedia
         auto cc = VideoDecoder->GetCodecContext();
         printf("debug 4\n");
 
-        printf("VideoDecoder = %d %d %d %d %d %d\n",
-            cc->GetWidth(), cc->GetHeight(),
-            cc->GetPixelFormat(),
-            cc->GetTimeBase().den, cc->GetTimeBase().num,
-            cc->GetFrameRate());
+       // printf("VideoDecoder = %d %d %d %d %d %d\n",
+       //     cc->GetWidth(), cc->GetHeight(),
+       //     cc->GetPixelFormat(),
+       //     cc->GetTimeBase().den, cc->GetTimeBase().num,
+       //     cc->GetFrameRate());
         return VideoStreamIndex;
     }
 
@@ -86,7 +86,7 @@ namespace GMultiMedia
         return StreamIndex;
     }
 
-    int GDeMuxer::ReadFrame(AVPacket *pkt)
+    int GDeMuxer::ReadFrame(GPacket *pkt)
     {
         return FormatContext->ReadFrame(pkt);
     }

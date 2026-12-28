@@ -250,7 +250,6 @@ namespace GMultiMedia
          *
          * @see av_write_frame(), AVFormatContext.max_interleave_delta
          */
-        //int InterleavedWriteFrame(AVPacket *pkt);
         int InterleavedWriteFrame(GPacket *pkt);
 
         /**
@@ -280,7 +279,7 @@ namespace GMultiMedia
          * @note pkt will be initialized, so it may be uninitialized, but it must not
          *       contain data that needs to be freed.
          */
-        int ReadFrame(AVPacket *pkt);
+       // int ReadFrame(AVPacket *pkt);
         int ReadFrame(GPacket *pkt);
 
         /**

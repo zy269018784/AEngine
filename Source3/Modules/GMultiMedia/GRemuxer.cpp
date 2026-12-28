@@ -133,7 +133,7 @@ namespace GMultiMedia
         while (1) {
             AVStream *in_stream, *out_stream;
 
-            ret = Demuxer->ReadFrame(pkt->GetHandle());
+            ret = Demuxer->ReadFrame(pkt);
             if (AVERROR_EOF == ret)
             {
                 printf("end of file\n");

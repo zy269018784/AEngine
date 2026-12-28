@@ -118,12 +118,12 @@ namespace GMultiMedia
             return true;
         return false;
     }
-
+#if 0
     int GFormatContext::ReadFrame(AVPacket *pkt)
     {
         return av_read_frame(Handle, pkt);
     }
-
+#endif
     int GFormatContext::ReadFrame(GPacket *pkt)
     {
         if (!pkt)
