@@ -131,6 +131,8 @@ namespace GMultiMedia
         int AvioClosep();
 
         GFrame *GetVideoFrame2(GFrame *frame);
+
+        GStream *NewStream();
     private:
         GFormatContext *FormatContext = nullptr;
 
@@ -152,6 +154,8 @@ namespace GMultiMedia
 
         GEncoder *VideoEncoder = nullptr;
         GEncoder *AudioEncoder = nullptr;
+
+        GVector<GStream *> Streams;
     };
 }
 

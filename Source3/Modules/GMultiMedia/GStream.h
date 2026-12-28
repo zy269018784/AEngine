@@ -31,6 +31,8 @@ namespace GMultiMedia
         int GetIndex();
         AVRational GetTimeBase();
         int GetTimeBase2();
+
+        int CodecParametersCopy(const AVCodecParameters *src);
     private:
         AVStream *Handle = nullptr;
         int TimeBase = 0;

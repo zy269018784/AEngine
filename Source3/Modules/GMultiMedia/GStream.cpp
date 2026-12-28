@@ -71,4 +71,9 @@ namespace GMultiMedia
     {
         return TimeBase;
     }
+
+    int GStream::CodecParametersCopy(const AVCodecParameters *src)
+    {
+        return avcodec_parameters_copy(Handle->codecpar, src);
+    }
 }

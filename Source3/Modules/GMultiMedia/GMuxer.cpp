@@ -747,4 +747,13 @@ namespace GMultiMedia
 
         return VideoFrame;
     }
+
+    GStream *GMuxer::NewStream()
+    {
+        GStream *stream = FormatContext->NewStream();
+
+        Streams.Append(stream);
+
+        return stream;
+    }
 }

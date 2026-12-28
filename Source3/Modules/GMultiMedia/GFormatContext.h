@@ -2,6 +2,9 @@
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
 #include <GMath/Types/BasicTypes.h>
+
+#include "GStream.h"
+
 extern "C" {
     #include <libavcodec/avcodec.h>
     #include <libavformat/avformat.h>
@@ -65,6 +68,8 @@ namespace GMultiMedia
         int ReadFrame(AVPacket *pkt);
 
         int GetDuration();
+
+        GStream *NewStream();
     private:
         AVFormatContext *Handle = nullptr;
     };

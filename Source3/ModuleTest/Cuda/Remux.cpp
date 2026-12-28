@@ -28,8 +28,8 @@ int Remux(int argc, char **argv)
     const char *in_filename, *out_filename;
     int ret, i;
     int stream_index = 0;
-    int *stream_mapping = NULL;
-    int stream_mapping_size = 0;
+    //int *stream_mapping = NULL;
+    //int stream_mapping_size = 0;
 
     if (argc < 3) {
         printf("usage: %s input output\n"
@@ -56,17 +56,17 @@ int Remux(int argc, char **argv)
     ifmt_ctx = Remuxer->Demuxer->GetFormatContext()->GetHandle();
     ofmt_ctx = Remuxer->Muxer->GetFormatContext()->GetHandle();
 
-    stream_mapping_size = ifmt_ctx->nb_streams;
-    stream_mapping = (int *)av_calloc(stream_mapping_size, sizeof(*stream_mapping));
-    if (!stream_mapping) {
-        ret = AVERROR(ENOMEM);
-        goto end;
-    }
+   // stream_mapping_size = ifmt_ctx->nb_streams;
+   // stream_mapping = (int *)av_calloc(stream_mapping_size, sizeof(*stream_mapping));
+   // if (!stream_mapping) {
+   //     ret = AVERROR(ENOMEM);
+   //     goto end;
+   // }
 
     ofmt = ofmt_ctx->oformat;
 
     Remuxer->InitStream();
-
+#if 0
     for (i = 0; i < ifmt_ctx->nb_streams; i++) {
         AVStream *out_stream;
         AVStream *in_stream = ifmt_ctx->streams[i];
@@ -75,11 +75,11 @@ int Remux(int argc, char **argv)
         if (in_codecpar->codec_type != AVMEDIA_TYPE_AUDIO &&
             in_codecpar->codec_type != AVMEDIA_TYPE_VIDEO &&
             in_codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE) {
-            stream_mapping[i] = -1;
+            Remuxer->stream_mapping[i] = -1;
             continue;
         }
 
-        stream_mapping[i] = stream_index++;
+        Remuxer->stream_mapping[i] = stream_index++;
 
         out_stream = avformat_new_stream(ofmt_ctx, NULL);
         if (!out_stream) {
@@ -87,7 +87,7 @@ int Remux(int argc, char **argv)
             ret = AVERROR_UNKNOWN;
             goto end;
         }
-        printf("nb_streams %d\n", ofmt_ctx->nb_streams);
+        printf("nb_streams %d %d\n", ofmt_ctx->nb_streams, out_stream->index);
 
         ret = avcodec_parameters_copy(out_stream->codecpar, in_codecpar);
         if (ret < 0) {
@@ -96,6 +96,7 @@ int Remux(int argc, char **argv)
         }
         out_stream->codecpar->codec_tag = 0;
     }
+#endif
     av_dump_format(ofmt_ctx, 0, out_filename, 1);
 
     if (!(ofmt->flags & AVFMT_NOFILE)) {
@@ -120,13 +121,13 @@ int Remux(int argc, char **argv)
             break;
 
         in_stream  = ifmt_ctx->streams[pkt->stream_index];
-        if (pkt->stream_index >= stream_mapping_size ||
-            stream_mapping[pkt->stream_index] < 0) {
+        if (pkt->stream_index >= Remuxer->stream_mapping_size ||
+            Remuxer->stream_mapping[pkt->stream_index] < 0) {
             av_packet_unref(pkt);
             continue;
         }
 
-        pkt->stream_index = stream_mapping[pkt->stream_index];
+        pkt->stream_index = Remuxer->stream_mapping[pkt->stream_index];
         out_stream = ofmt_ctx->streams[pkt->stream_index];
         log_packet(ifmt_ctx, pkt, "in");
 
@@ -156,7 +157,7 @@ end:
         avio_closep(&ofmt_ctx->pb);
     avformat_free_context(ofmt_ctx);
 
-    av_freep(&stream_mapping);
+    //av_freep(&stream_mapping);
 
     if (ret < 0 && ret != AVERROR_EOF) {
        // fprintf(stderr, "Error occurred: %s\n", av_err2str(ret));

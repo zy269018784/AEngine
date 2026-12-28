@@ -123,10 +123,40 @@ namespace GMultiMedia
 
     int GRemuxer::InitStream()
     {
+        int Ret = 0;
+        int stream_index = 0;
+
+        stream_mapping_size = Demuxer->GetFormatContext()->GetHandle()->nb_streams;
+        stream_mapping = (int *)av_calloc(stream_mapping_size, sizeof(*stream_mapping));
+        if (!stream_mapping)
+        {
+            return -1;
+        }
+
+
         for (int i = 0; i < Demuxer->GetFormatContext()->GetHandle()->nb_streams; i++)
         {
             AVStream *in_stream = Demuxer->GetFormatContext()->GetHandle()->streams[i];
             printf("stream index = %d\n", in_stream->index);
+
+            AVCodecParameters *in_codecpar = in_stream->codecpar;
+
+            if (in_codecpar->codec_type != AVMEDIA_TYPE_AUDIO &&
+                in_codecpar->codec_type != AVMEDIA_TYPE_VIDEO &&
+                in_codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE) {
+                stream_mapping[i] = -1;
+                continue;
+           }
+            stream_mapping[i] = stream_index++;
+
+            GStream *stream = Muxer->NewStream();
+            if (!stream) {
+                fprintf(stderr, "Failed allocating output stream\n");
+                return AVERROR_UNKNOWN;
+            }
+            stream->CodecParametersCopy(in_codecpar);
+
+            stream->GetHandle()->codecpar->codec_tag = 0;
         }
         return 0;
     }

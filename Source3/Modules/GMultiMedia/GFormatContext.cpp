@@ -113,4 +113,13 @@ namespace GMultiMedia
     {
         return Handle->duration;
     }
+
+    GStream *GFormatContext::NewStream()
+    {
+        GStream *Stream = new GStream();
+
+        Stream->NewStream(this);
+
+        return Stream;
+    }
 }
