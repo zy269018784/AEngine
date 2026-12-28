@@ -21,6 +21,7 @@ namespace GMultiMedia
     void GPacket::Free()
     {
         av_packet_free(&Handle);
+        Handle = nullptr;
     }
 
     void GPacket::RescaleTs(AVRational tb_src, AVRational tb_dst)
