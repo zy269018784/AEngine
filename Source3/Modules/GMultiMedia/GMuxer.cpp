@@ -209,6 +209,11 @@ namespace GMultiMedia
         {
             FormatContext = new GFormatContext();
             ret = FormatContext->AllocOutputContext2(oformat, format_name, filename);
+            printf("muxer AllocOutputContext2 %d codec = %d\n", FormatContext->GetHandle()->nb_streams, FormatContext->GetHandle()->oformat->audio_codec);
+            for (int i = 0; i < FormatContext->GetHandle()->nb_streams; i++)
+            {
+                printf("codec_id = %d\n", FormatContext->GetHandle()->streams[i]->codecpar->codec_id);
+            }
             return ret;
         }
         return ret;

@@ -1,5 +1,5 @@
 #include <GMultiMedia/GRemuxer.h>
-
+#include <GMultiMedia/GDecoder.h>
 namespace GMultiMedia
 {
     GRemuxer::GRemuxer(GObject* Parent) : GObject(Parent)
@@ -90,10 +90,19 @@ namespace GMultiMedia
 
             if (in_codecpar->codec_type != AVMEDIA_TYPE_AUDIO &&
                 in_codecpar->codec_type != AVMEDIA_TYPE_VIDEO &&
-                in_codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE) {
+                in_codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE)
+            {
+                    stream_mapping[i] = -1;
+                    continue;
+            }
+
+            if (AVMEDIA_TYPE_VIDEO == in_codecpar->codec_type && Muxer->HasVideoCodec())
+            {
+                printf("skip video\n");
                 stream_mapping[i] = -1;
                 continue;
-                }
+            }
+
             stream_mapping[i] = stream_index++;
 
             GStream *stream = Muxer->NewStream();

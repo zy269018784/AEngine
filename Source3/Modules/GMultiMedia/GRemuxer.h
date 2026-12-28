@@ -38,14 +38,7 @@ namespace GMultiMedia
     private:
         GDeMuxer *Demuxer = nullptr;
         GMuxer *Muxer = nullptr;
-        //GFrame *frame = nullptr;
         GPacket *pkt = nullptr;
-
-        int have_video = 0;
-        int have_audio = 0;
-        int encode_video = 0;
-        int encode_audio = 0;
-
         int *stream_mapping = NULL;
         int stream_mapping_size = 0;
 
