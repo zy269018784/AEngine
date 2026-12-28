@@ -20,11 +20,17 @@ extern "C" {
 }
 using namespace GCore;
 /*
- * 支持的容器:
+ * 视频容器:
  *  mp4
  *  flv
  *  mkv
  *  avi
+ * 音频容器:
+ *  mp3
+ *  ogg
+ *  flac
+ *  aac
+ *  Opus
  */
 namespace GMultiMedia
 {

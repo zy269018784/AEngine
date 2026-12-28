@@ -69,7 +69,7 @@ static int open_output_file(const char *filename, AVFormatContext *ifmt_ctx,
 
     avformat_alloc_output_context2(ofmt_ctx, NULL, NULL, filename);
     if (!*ofmt_ctx) return AVERROR_UNKNOWN;
-
+    printf("(*ofmt_ctx)->oformat->name %s\n", (*ofmt_ctx)->oformat->name);
     for (i = 0; i < (int)ifmt_ctx->nb_streams; i++) {
         in_stream = ifmt_ctx->streams[i];
         dec_ctx = stream_ctx[i].dec_ctx;
@@ -90,8 +90,9 @@ static int open_output_file(const char *filename, AVFormatContext *ifmt_ctx,
             if (!encoder) encoder = avcodec_find_encoder(AV_CODEC_ID_VP8);
         } else {
             if ((*ofmt_ctx)->oformat->name &&
-                strcmp((*ofmt_ctx)->oformat->name, "ogg") == 0)
-                encoder = avcodec_find_encoder(AV_CODEC_ID_OPUS);
+                (strcmp((*ofmt_ctx)->oformat->name, "ogg") == 0 ||
+                 strcmp((*ofmt_ctx)->oformat->name, "adts") == 0))
+                encoder = avcodec_find_encoder(AV_CODEC_ID_AAC);
             else
                 encoder = avcodec_find_encoder(dec_ctx->codec_id);
             if (!encoder) encoder = avcodec_find_encoder(AV_CODEC_ID_VORBIS);
