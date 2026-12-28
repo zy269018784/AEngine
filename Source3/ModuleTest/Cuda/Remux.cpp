@@ -19,7 +19,7 @@ int Remux(int argc, char **argv)
 #if 1
     Remuxer->Begin(in_filename);
 
-    Remuxer->Remux(out_filename);
+    Remuxer->Remux(out_filename, AV_CODEC_ID_H264,  AV_CODEC_ID_MP3);
 
    // Remuxer->Remux("out3.mp4");
 

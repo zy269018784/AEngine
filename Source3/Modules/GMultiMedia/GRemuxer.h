@@ -16,7 +16,7 @@ namespace GMultiMedia
     public:
         GRemuxer(GObject* Parent = nullptr);
         ~GRemuxer();
-        int Remux(GString DstFile);
+        int Remux(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID);
 
         int Begin(GString SrcFile);
 

@@ -198,7 +198,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GRemuxer::Remux(GString DstFile)
+    int GRemuxer::Remux(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID)
     {
         this->DstFile = DstFile;
         if (Muxer)
