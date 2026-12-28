@@ -243,16 +243,6 @@ namespace GMultiMedia
          */
         int ReadFrame(AVPacket *pkt);
         int ReadFrame(GPacket *pkt);
-
-        int FindBestStream(enum AVMediaType type,
-                        int wanted_stream_nb,
-                        int related_stream,
-                        const struct AVCodec **decoder_ret,
-                        int flags);
-        int FormatFindStreamInfo(AVDictionary **options);
-
-
-        unsigned int GetNBStreams();
         /**
          * Print detailed information about the input or output format, such as
          * duration, bitrate, streams, container, programs, metadata, side data,
@@ -266,6 +256,17 @@ namespace GMultiMedia
         void DumpFormat(int index,
                             const char *url,
                             int is_output);
+
+        int FindBestStream(enum AVMediaType type,
+                        int wanted_stream_nb,
+                        int related_stream,
+                        const struct AVCodec **decoder_ret,
+                        int flags);
+        int FormatFindStreamInfo(AVDictionary **options);
+
+
+        unsigned int GetNBStreams();
+
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();
