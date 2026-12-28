@@ -20,8 +20,16 @@ namespace GMultiMedia
 
     void GFormatContext::FreeContext()
     {
-        return avformat_free_context(Handle);
+        avformat_free_context(Handle);
+        Handle = nullptr;
     }
+
+    void GFormatContext::Free()
+    {
+        avformat_free_context(Handle);
+        Handle = nullptr;
+    }
+
 
     int GFormatContext::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
     {
@@ -47,10 +55,6 @@ namespace GMultiMedia
         return avformat_find_stream_info(Handle, options);
     }
 
-    void GFormatContext::Free()
-    {
-        avformat_free_context(Handle);
-    }
 
     int GFormatContext::WriteHeader(AVDictionary **options)
     {
