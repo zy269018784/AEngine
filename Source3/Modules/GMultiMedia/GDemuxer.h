@@ -36,6 +36,8 @@ namespace GMultiMedia
         GDecoder *GetAudioDecoder() const { return AudioDecoder; };
         int GetVideoStreamIndex() const { return VideoStreamIndex; };
         int GetAudioStreamIndex() const { return AudioStreamIndex; };
+
+        void DumpFormat(int index, const char *url, int is_output);
     private:
         //AVCodec *Handle;
         GFormatContext * FormatContext = nullptr;

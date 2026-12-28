@@ -31,6 +31,10 @@ namespace GMultiMedia
         return FormatContext->FormatFindStreamInfo(options);
     }
 
+    void GDeMuxer::DumpFormat(int index, const char *url, int is_output)
+    {
+        return FormatContext->DumpFormat(index, url, is_output);
+    }
 
     int GDeMuxer::FindVideoStream()
     {

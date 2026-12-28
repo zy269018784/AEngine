@@ -19,6 +19,11 @@ namespace GMultiMedia
         return Demuxer->OpenInput(url, fmt, options);
     }
 
+    int GRemuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
+    {
+        return Muxer->AllocOutputContext2(oformat, format_name, filename);
+    }
+
     int GRemuxer::FormatFindStreamInfo(AVDictionary **options)
     {
         return Demuxer->FormatFindStreamInfo(options);
@@ -36,6 +41,27 @@ namespace GMultiMedia
 
     int GRemuxer::InitDemuxer(GString SrcFile)
     {
+        int Ret = 0;
+
+        Ret = OpenInput(SrcFile.ConstStr(), nullptr, nullptr);
+        if (Ret < 0)
+        {
+            fprintf(stderr, "Could not open input file '%s'", SrcFile.ConstStr());
+            return -1;
+        }
+
+        /*
+         * 查找流信息
+         */
+        Ret = FormatFindStreamInfo(nullptr);
+        if (Ret < 0)
+        {
+            fprintf(stderr, "'%s' Could not found stream", SrcFile.ConstStr());
+            return -1;
+        }
+
+        Demuxer->DumpFormat(0, SrcFile.ConstStr(), 0);
+#if 0
         int stream_index = 0;
 
         /*
@@ -49,13 +75,24 @@ namespace GMultiMedia
          */
         //stream_index = FindAudioStream();
         printf("audio stream index is %d\n", stream_index);
+#endif
+
         return 0;
     }
 
     int GRemuxer::InitMuxer(GString DstFile)
     {
+        int Ret = 0;
+
+        Ret = AllocOutputContext2(nullptr, nullptr, DstFile.ConstStr());
+        if (Ret < 0)
+        {
+            fprintf(stderr, "'%s' Could not found stream", DstFile.ConstStr());
+            return -1;
+        }
+#if 0
         printf("InitMuxer start\n");
-        Muxer->AllocOutputContext2(NULL, NULL, DstFile.ConstStr());
+        Muxer->AllocOutputContext2(nullptr, nullptr, DstFile.ConstStr());
         int Width = Demuxer->GetVideoDecoder()->GetCodecContext()->GetWidth();
         int Height = Demuxer->GetVideoDecoder()->GetCodecContext()->GetHeight();
         int BitRate = Demuxer->GetVideoDecoder()->GetCodecContext()->GetBitRate();
@@ -80,61 +117,26 @@ namespace GMultiMedia
             encode_audio = 1;
         }
         printf("InitMuxer end\n");
+#endif
         return 0;
     }
 
 
-    void GRemuxer::Init(GString SrcFile, GString DstFile)
+    int GRemuxer::Init(GString SrcFile, GString DstFile)
     {
-        OpenInput(SrcFile.ConstStr(), NULL, NULL);
-
-
-        /*
-         * 查找流信息
-         */
-        FormatFindStreamInfo(NULL);
-
-        InitDemuxer(SrcFile);
-        InitMuxer(DstFile);
-
-        auto frame = av_frame_alloc();
-        GPacket *pkt = new GPacket();
-        pkt->Alloc();
-
-        int ret = 0;
-        AVDictionary *opt = NULL;
-
-        ret = Muxer->AvioOpen(DstFile.ConstStr(), AVIO_FLAG_WRITE);
-        while (encode_video || encode_audio) {
-            Demuxer->ReadFrame(pkt->GetHandle());
-            if (pkt->GetHandle()->stream_index == Demuxer->GetVideoStreamIndex())
-            {
-               // printf("pkt->pts %ld\n", pkt->GetHandle()->pts);
-                /* select the stream to encode */
-                if (encode_video &&
-                    (!encode_audio || Muxer->IsVideoNext())) {
-                    //encode_video = !write_video_frame(&video_st);
-
-                    Demuxer->GetVideoDecoder()->DecodePacket(pkt, {});
-                    Muxer->GetVideoFrame2(Demuxer->GetVideoDecoder()->GetFrame());
-                    encode_video = !Muxer->WriteVideoFrame(Muxer->GetVideoFrame());
-                    } else {
-                        // encode_audio = !write_audio_frame(&audio_st);
-                    }
-            }
+        int Ret = 0;
+        Ret = InitDemuxer(SrcFile);
+        if (Ret < 0)
+        {
+            fprintf(stderr, "Init Demuxer Failed");
+            return -1;
         }
-        ret = Muxer->WriteHeader(&opt);
-
-        Muxer->WriteTrailer();
-
-
-
-        //return;
-        //auto frame = av_frame_alloc();
-        //auto pkt = av_packet_alloc();
-        //while (Demuxer->ReadFrame(pkt) >= 0)
-        //{
-        //  //  printf("pkt stream_index = %d\n", pkt->stream_index);
-        //}
+        Ret = InitMuxer(DstFile);
+        if (Ret < 0)
+        {
+            fprintf(stderr, "Init Muxer Failed");
+            return -1;
+        }
+        return 0;
     }
 }
