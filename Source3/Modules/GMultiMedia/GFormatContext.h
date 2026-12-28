@@ -298,16 +298,30 @@ namespace GMultiMedia
                             int is_output);
 
         /**
-         * 查找指定媒体类型的最佳流。
-         * 内部调用 av_find_best_stream，用于在输入文件中为指定类型
-         * （视频、音频、字幕等）选择最合适的流索引。
+         * Find the "best" stream in the file.
+         * The best stream is determined according to various heuristics as the most
+         * likely to be what the user expects.
+         * If the decoder parameter is non-NULL, av_find_best_stream will find the
+         * default decoder for the stream's codec; streams for which no decoder can
+         * be found are ignored.
          *
-         * @param type             媒体类型（AVMEDIA_TYPE_VIDEO/AUDIO/SUBTITLE 等）
-         * @param wanted_stream_nb 期望的流索引，-1 表示自动选择
-         * @param related_stream   关联流索引，通常用于选择与某条流对应的翻译/字幕流
-         * @param decoder_ret      输出参数，返回所选流对应的解码器（可为 nullptr）
-         * @param flags            保留标志，通常传 0
-         * @return >= 0 表示最佳流索引，负值表示未找到或出错
+         * @param ic                media file handle
+         * @param type              stream type: video, audio, subtitles, etc.
+         * @param wanted_stream_nb  user-requested stream number,
+         *                          or -1 for automatic selection
+         * @param related_stream    try to find a stream related (eg. in the same
+         *                          program) to this one, or -1 if none
+         * @param decoder_ret       if non-NULL, returns the decoder for the
+         *                          selected stream
+         * @param flags             flags; none are currently defined
+         *
+         * @return  the non-negative stream number in case of success,
+         *          AVERROR_STREAM_NOT_FOUND if no stream with the requested type
+         *          could be found,
+         *          AVERROR_DECODER_NOT_FOUND if streams were found but no decoder
+         *
+         * @note  If av_find_best_stream returns successfully and decoder_ret is not
+         *        NULL, then *decoder_ret is guaranteed to be set to a valid AVCodec.
          */
         int FindBestStream(enum AVMediaType type,
                         int wanted_stream_nb,
@@ -316,12 +330,25 @@ namespace GMultiMedia
                         int flags);
 
         /**
-         * 读取输入文件的头信息并探测流信息。
-         * 内部调用 avformat_find_stream_info，用于获取各流的编码参数、
-         * 时长、帧率等信息，必须在 OpenInput 之后、读取数据之前调用。
+         * Read packets of a media file to get stream information. This
+         * is useful for file formats with no headers such as MPEG. This
+         * function also computes the real framerate in case of MPEG-2 repeat
+         * frame mode.
+         * The logical file position is not changed by this function;
+         * examined packets may be buffered for later processing.
          *
-         * @param options  可选字典，用于传递 demuxer 私有选项，可为 nullptr
-         * @return >= 0 表示成功，负 AVERROR 表示失败
+         * @param ic media file handle
+         * @param options  If non-NULL, an ic.nb_streams long array of pointers to
+         *                 dictionaries, where i-th member contains options for
+         *                 codec corresponding to i-th stream.
+         *                 On return each dictionary will be filled with options that were not found.
+         * @return >=0 if OK, AVERROR_xxx on error
+         *
+         * @note this function isn't guaranteed to open all the codecs, so
+         *       options being non-empty at return is a perfectly normal behavior.
+         *
+         * @todo Let the user decide somehow what information is needed so that
+         *       we do not waste time getting stuff the user does not need.
          */
         int FormatFindStreamInfo(AVDictionary **options);
 
