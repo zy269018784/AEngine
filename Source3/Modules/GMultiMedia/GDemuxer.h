@@ -38,6 +38,8 @@ namespace GMultiMedia
         int GetAudioStreamIndex() const { return AudioStreamIndex; };
 
         void DumpFormat(int index, const char *url, int is_output);
+
+        AVStream *GetStream(int Index) const;
     private:
         //AVCodec *Handle;
         GFormatContext * FormatContext = nullptr;

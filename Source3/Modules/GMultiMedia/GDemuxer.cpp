@@ -84,4 +84,9 @@ namespace GMultiMedia
     {
         return FormatContext->ReadFrame(pkt);
     }
+
+    AVStream *GDeMuxer::GetStream(int Index) const
+    {
+        return FormatContext->GetStream(Index);
+    }
 }

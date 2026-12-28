@@ -194,7 +194,8 @@ namespace GMultiMedia
             if (ret < 0)
                 break;
 
-            in_stream  = Demuxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
+           // in_stream  = Demuxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
+            in_stream  = Demuxer->GetStream(pkt->stream_index);
             if (pkt->stream_index >= stream_mapping_size ||
                 stream_mapping[pkt->stream_index] < 0) {
                 av_packet_unref(pkt);
@@ -202,7 +203,8 @@ namespace GMultiMedia
                 }
 
             pkt->stream_index = stream_mapping[pkt->stream_index];
-            out_stream = Muxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
+            //out_stream = Muxer->GetFormatContext()->GetHandle()->streams[pkt->stream_index];
+            out_stream = Muxer->GetStream(pkt->stream_index);
           //  log_packet(ifmt_ctx, pkt, "in");
 
             /* copy packet */

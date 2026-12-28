@@ -70,6 +70,8 @@ namespace GMultiMedia
         int GetDuration();
 
         GStream *NewStream();
+
+        AVStream *GetStream(int Index) const;
     private:
         AVFormatContext *Handle = nullptr;
     };

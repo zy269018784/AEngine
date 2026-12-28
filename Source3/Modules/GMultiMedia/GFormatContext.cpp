@@ -20,7 +20,7 @@ namespace GMultiMedia
 
     int GFormatContext::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
     {
-       // return avformat_open_input(&Handle, url, NULL, NULL);
+        // return avformat_open_input(&Handle, url, NULL, NULL);
         return avformat_open_input(&Handle, url, fmt, options);
     }
 
@@ -121,5 +121,10 @@ namespace GMultiMedia
         Stream->NewStream(this);
 
         return Stream;
+    }
+
+    AVStream *GFormatContext::GetStream(int Index) const
+    {
+        return Handle->streams[Index];
     }
 }

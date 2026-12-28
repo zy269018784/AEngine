@@ -756,4 +756,9 @@ namespace GMultiMedia
 
         return stream;
     }
+
+    AVStream *GMuxer::GetStream(int Index) const
+    {
+        return FormatContext->GetStream(Index);
+    }
 }

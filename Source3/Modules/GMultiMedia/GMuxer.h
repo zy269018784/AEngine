@@ -133,6 +133,8 @@ namespace GMultiMedia
         GFrame *GetVideoFrame2(GFrame *frame);
 
         GStream *NewStream();
+
+        AVStream *GetStream(int Index) const;
     private:
         GFormatContext *FormatContext = nullptr;
 
