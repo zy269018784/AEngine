@@ -141,6 +141,9 @@ namespace GMultiMedia
         GCodec *Codec = nullptr;
         enum AVCodecID CodecID;
         GCodecContext *CodecContext = nullptr;
+        /*
+         * 保存解码后的原始数据
+         */
         GFrame *Frame = nullptr;
     };
 }

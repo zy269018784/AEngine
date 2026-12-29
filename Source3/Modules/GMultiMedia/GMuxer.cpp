@@ -21,7 +21,7 @@ namespace GMultiMedia
     {
         delete FormatContext;
     }
-
+#if 0
 
     int GMuxer::AddVideoStream(int TimeBase)
     {
@@ -38,7 +38,7 @@ namespace GMultiMedia
         }
         return 0;
     }
-
+#endif
     int GMuxer::AddAudioStream(int TimeBase)
     {
         GStream** Stream = &AudioStream;
@@ -55,10 +55,10 @@ namespace GMultiMedia
         return 0;
     }
 
-    GStream *GMuxer::GetVideoStream()
-    {
-        return VideoStream;
-    }
+    //GStream *GMuxer::GetVideoStream()
+    //{
+    //    return VideoStream;
+    //}
 
     GStream *GMuxer::GetAudioStream()
     {
@@ -200,17 +200,17 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::WriteVideoFrame(GFrame *frame)
+    int GMuxer::WriteVideoFrame(int StreamIndex, GFrame *frame)
     {
         /*
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(VideoEncoder, FormatContext, VideoStream, nullptr, VideoEncoder->GetPacket());
-        return WriteFrame(VideoEncoder, FormatContext, VideoStream, frame, VideoEncoder->GetPacket());
+            return WriteFrame(VideoEncoder, FormatContext, GetGStream(StreamIndex), nullptr, VideoEncoder->GetPacket());
+        return WriteFrame(VideoEncoder, FormatContext, GetGStream(StreamIndex), frame, VideoEncoder->GetPacket());
     }
 
-    int GMuxer::WriteAudioFrame(GFrame *frame)
+    int GMuxer::WriteAudioFrame(int StreamIndex, GFrame *frame)
     {
         /*
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
@@ -487,27 +487,26 @@ namespace GMultiMedia
     {
         int ret = 0;
         /*
-         * 1. 分配Packet
-         */
-        //AllocVideoPacket();
-        //if (!GetVideoPacket()) {
-        //    fprintf(stderr, "Could not allocate AVPacket\n");
-        //    return -1;
-        //}
-
-        /*
          * 2. 分配Stream
          */
-        if (AddVideoStream(FrameRate))
+        //if (AddVideoStream(FrameRate))
+        //{
+        //    fprintf(stderr, "Could not allocate stream\n");
+        //    return -1;
+        //}
+        GStream *Stream = NewStream();
+        if (!Stream)
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
 
+        Stream->SetTimeBase(FrameRate);
+
         /*
          * 3. 分配CodecContext
          */
-        if (AddVideoCodecContext(CodecID, BitRate, Width, Height, GetVideoStream()->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
+        if (AddVideoCodecContext(CodecID, BitRate, Width, Height, Stream->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
@@ -554,7 +553,7 @@ namespace GMultiMedia
         /*
          * 7. 拷贝流参数到muxer
          */
-        ret = GetVideoStream()->CodecParametersFromContext(GetVideoCodecContext());
+        ret = Stream->CodecParametersFromContext(GetVideoCodecContext());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
             return -1;
@@ -753,6 +752,8 @@ namespace GMultiMedia
         GStream *stream = FormatContext->NewStream();
 
         Streams.Append(stream);
+
+        printf("NewStream %d\n", stream->GetIndex());
 
         return stream;
     }

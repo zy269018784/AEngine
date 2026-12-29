@@ -130,7 +130,7 @@ static int write_audio_frame(OutputStream *ost)
         ost->samples_count += dst_nb_samples;
     }
 
-    return Muxer->WriteAudioFrame(frame);
+    return Muxer->WriteAudioFrame(1, frame);
 }
 /*
  *
@@ -226,7 +226,7 @@ static GFrame *get_video_frame()
 static int write_video_frame(OutputStream *ost)
 {
     auto frame = get_video_frame();
-    return Muxer->WriteVideoFrame(frame);
+    return Muxer->WriteVideoFrame(0, frame);
 }
 
 /**************************************************************/
