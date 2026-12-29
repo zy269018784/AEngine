@@ -50,6 +50,11 @@ namespace GMultiMedia
          * 编码从 src 转到 dst
          */
         GVector<std::pair<enum AVCodecID, enum AVCodecID>> Transcodes;
+        /*
+         * first:  源流的索引
+         * second: 目标编码ID
+         */
+        GMap<int, enum AVCodecID> SrcStreamIndex2DstCodecID;
     };
 }
 

@@ -88,7 +88,10 @@ namespace GMultiMedia
             AVStream *stream = Demuxer->GetStream(i);
             int StreamIndex = stream->index;
             auto CodecID = stream->codecpar->codec_id;
-
+            /*
+             * 默认为NONE, 说明StreamIndex这个流不需要转码.
+             */
+            SrcStreamIndex2DstCodecID[StreamIndex] = AV_CODEC_ID_NONE;
             if (AVMEDIA_TYPE_AUDIO == stream->codecpar->codec_type)
             {
                 if (AudioCodecID != stream->codecpar->codec_id)
@@ -101,6 +104,8 @@ namespace GMultiMedia
                         stream->codecpar->bit_rate,
                         stream->codecpar->sample_rate,
                         &stream->codecpar->ch_layout);
+
+                    SrcStreamIndex2DstCodecID[StreamIndex] = AudioCodecID;
 
                 }
                 if (Transcodes.GetSize() > 0)
@@ -125,6 +130,8 @@ namespace GMultiMedia
                     printf("video stream frame rate %d %d, %d %d\n", stream->codecpar->framerate.den,
                         stream->codecpar->framerate.num,
                         stream->time_base.den, stream->time_base.num);
+
+                    SrcStreamIndex2DstCodecID[StreamIndex] = VideoCodecID;
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Video Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
@@ -278,19 +285,29 @@ namespace GMultiMedia
             fprintf(stderr, "AvioOpen filed\n");
             return -1;
         }
+        Demuxer->SeekFile(0, INT64_MIN, 0, INT64_MAX, 0);
+        Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
+       // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
+
+        EncodedDataHandle EncodedDataCallback = [](GFrame* Frame) -> int {
+            if (!Frame)
+                return -1;
+            // 处理编码数据
+            return 0;
+        };
 
         ret = Muxer->WriteHeader(nullptr);
         if (ret < 0) {
             fprintf(stderr, "Error occurred when opening output file\n");
             return -1;
         }
-        Demuxer->SeekFile(0, INT64_MIN, 0, INT64_MAX, 0);
-        Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
-       // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
         while (1) {
             AVStream *InStream, *OutStream;
             int SrcStreamIndex = -1;
             int DstStreamIndex = -1;
+            GDecoder *Decoder = nullptr;
+            GEncoder *Encoder = nullptr;
+            enum AVCodecID DstCodecID = AV_CODEC_ID_NONE;
 
             ret = Demuxer->ReadFrame(pkt.get());
             if (AVERROR_EOF == ret)
@@ -312,24 +329,55 @@ namespace GMultiMedia
                 pkt->Unref();
                 continue;
             }
+            /*
+             * 获取目标编码ID
+             */
+            DstCodecID = SrcStreamIndex2DstCodecID[SrcStreamIndex];
+            /*
+             * 需要转码
+             */
+            if (AV_CODEC_ID_NONE != DstCodecID)
+            {
+                printf("need transcode\n");
+                /*
+                 * 获取流的解码器
+                 */
+                Decoder = Demuxer->GetDecoder(SrcStreamIndex);
+                /*
+                 * 解码
+                 */
+                Decoder->DecodePacket(pkt.get(), EncodedDataCallback);
+                /*
+                 * 目标流索引
+                 */
+                DstStreamIndex = stream_mapping[SrcStreamIndex];
 
-            DstStreamIndex = stream_mapping[SrcStreamIndex];
-            pkt->SetStreamIndex(DstStreamIndex);
+               // Encoder = Muxer->GetEncoder(DstStreamIndex);
+            }
+            /*
+             * 不需要转码直接写
+             */
+            else
+            {
+                printf("not need transcode\n");
+                DstStreamIndex = stream_mapping[SrcStreamIndex];
+                pkt->SetStreamIndex(DstStreamIndex);
 
-            OutStream = Muxer->GetStream(DstStreamIndex);
+                OutStream = Muxer->GetStream(DstStreamIndex);
 
-            /* copy packet */
-            pkt->RescaleTs(InStream->time_base, OutStream->time_base);
+                /* copy packet */
+                pkt->RescaleTs(InStream->time_base, OutStream->time_base);
 
-            pkt->SetPos(-1);
+                pkt->SetPos(-1);
 
-            ret = Muxer->InterleavedWriteFrame(pkt.get());
-            /* pkt is now blank (av_interleaved_write_frame() takes ownership of
-             * its contents and resets pkt), so that no unreferencing is necessary.
-             * This would be different if one used av_write_frame(). */
-            if (ret < 0) {
-                fprintf(stderr, "Error muxing packet\n");
-                break;
+                ret = Muxer->InterleavedWriteFrame(pkt.get());
+                /* pkt is now blank (av_interleaved_write_frame() takes ownership of
+                 * its contents and resets pkt), so that no unreferencing is necessary.
+                 * This would be different if one used av_write_frame(). */
+                if (ret < 0) {
+                    fprintf(stderr, "Error muxing packet\n");
+                    break;
+                }
             }
         }
 
@@ -354,7 +402,7 @@ namespace GMultiMedia
 
         InitStream();
 
-        //Remux();
+       // Remux();
         RemuxTranscode();
 
         delete Muxer;

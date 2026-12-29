@@ -128,6 +128,7 @@ namespace GMultiMedia
                     fprintf(stderr, "GDecoder::CodecOpen2() failed\n");
                 }
 
+                Decoders[StreamIndex] = new GDecoder(CodecID);
                 VideoDecoders[StreamIndex] = new GDecoder(CodecID);
             }
         }
@@ -164,6 +165,7 @@ namespace GMultiMedia
                 }
 
                 AudioDecoders[StreamIndex] = new GDecoder(CodecID);
+                Decoders[StreamIndex] = new GDecoder(CodecID);
             }
         }
         return 0;
@@ -177,5 +179,10 @@ namespace GMultiMedia
     GDecoder *GDeMuxer::GetAudioDecoder(int StreamIndex) const
     {
         return AudioDecoders[StreamIndex];
+    }
+
+    GDecoder *GDeMuxer::GetDecoder(int StreamIndex) const
+    {
+        return Decoders[StreamIndex];
     }
 }

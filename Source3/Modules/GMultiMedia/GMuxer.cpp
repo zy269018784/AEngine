@@ -240,8 +240,8 @@ namespace GMultiMedia
                 printf("codec_id = %d\n", FormatContext->GetHandle()->streams[i]->codecpar->codec_id);
             }
 
-           //int su = avformat_query_codec(FormatContext->GetHandle()->oformat, AV_CODEC_ID_MP3, 0);
-           //printf("support mp3 %d\n", su);
+            //int su = avformat_query_codec(FormatContext->GetHandle()->oformat, AV_CODEC_ID_MP3, 0);
+            //printf("support mp3 %d\n", su);
             return ret;
         }
         return ret;
@@ -885,5 +885,15 @@ namespace GMultiMedia
         Encoder->CodecOpen2();
         AudioEncoders[CodecID] = Encoder;
         return 0;
+    }
+
+    GEncoder *GMuxer::GetVideoEncoder(enum AVCodecID CodecID)
+    {
+        return VideoEncoders[CodecID];
+    }
+
+    GEncoder* GMuxer::GetAudioEncoder(enum AVCodecID CodecID)
+    {
+        return AudioEncoders[CodecID];
     }
 }

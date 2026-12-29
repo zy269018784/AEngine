@@ -49,6 +49,8 @@ namespace GMultiMedia
         int AddAudioDecoder();
         GDecoder *GetVideoDecoder(int StreamIndex) const;
         GDecoder *GetAudioDecoder(int StreamIndex) const;
+        GDecoder *GetDecoder(int StreamIndex) const;
+       // int AddDecoder();
     private:
         //AVCodec *Handle;
         GFormatContext * FormatContext = nullptr;
@@ -66,6 +68,7 @@ namespace GMultiMedia
 
         GMap<int, GDecoder *> VideoDecoders;
         GMap<int, GDecoder *> AudioDecoders;
+        GMap<int, GDecoder *> Decoders;
         int VideoStreamIndex = 0;
         int AudioStreamIndex = 0;
     };

@@ -159,6 +159,9 @@ namespace GMultiMedia
         int AddVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize);
         int AddAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
+        GEncoder *GetVideoEncoder(enum AVCodecID CodecID);
+        GEncoder *GetAudioEncoder(enum AVCodecID CodecID);
+
     private:
         GFormatContext *FormatContext = nullptr;
 
