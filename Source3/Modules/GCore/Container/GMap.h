@@ -5,6 +5,8 @@
 #include <utility>
 #include <stdexcept>
 #include <cstddef>
+#include <algorithm>
+#include <cassert>
 
 namespace GCore
 {
@@ -38,28 +40,31 @@ namespace GCore
             return Hasher_(K) & (Capacity_ - 1);
         }
 
-        // 查找槽位：返回第一个匹配的槽位；若不存在，返回应插入的位置
         size_t FindSlot(const Key& K) const {
+            if (Capacity_ == 0) return 0;
             size_t Idx = HashKey(K);
-            size_t FirstTombstone = static_cast<size_t>(-1);
+            size_t FirstTombstone = Capacity_;
             for (size_t i = 0; i < Capacity_; ++i) {
                 const Entry& E = Slots_[(Idx + i) & (Capacity_ - 1)];
                 if (!E.Occupied && !E.Tombstone) {
-                    return FirstTombstone != static_cast<size_t>(-1)
+                    return FirstTombstone != Capacity_
                                ? FirstTombstone
                                : ((Idx + i) & (Capacity_ - 1));
                 }
                 if (E.Occupied && Equals_(E.Key_, K)) {
                     return (Idx + i) & (Capacity_ - 1);
                 }
-                if (E.Tombstone && FirstTombstone == static_cast<size_t>(-1)) {
+                if (E.Tombstone && FirstTombstone == Capacity_) {
                     FirstTombstone = (Idx + i) & (Capacity_ - 1);
                 }
             }
-            return FirstTombstone; // 表满且无匹配（有墓碑时返回可复用槽位）
+            return FirstTombstone;
         }
 
         void Rehash(size_t NewCapacity) {
+            NewCapacity = NextPowerOfTwo(NewCapacity);
+            if (NewCapacity < DEFAULT_CAPACITY) NewCapacity = DEFAULT_CAPACITY;
+
             Entry* OldSlots = Slots_;
             size_t OldCapacity = Capacity_;
 
@@ -71,37 +76,42 @@ namespace GCore
             Size_ = 0;
             Tombstones_ = 0;
 
-            for (size_t i = 0; i < OldCapacity; ++i) {
-                Entry& E = OldSlots[i];
-                if (E.Occupied) {
-                    size_t Idx = HashKey(E.Key_);
-                    while (Slots_[Idx].Occupied) {
-                        Idx = (Idx + 1) & (Capacity_ - 1);
+            if (OldSlots) {
+                for (size_t i = 0; i < OldCapacity; ++i) {
+                    Entry& E = OldSlots[i];
+                    if (E.Occupied) {
+                        size_t Idx = HashKey(E.Key_);
+                        while (Slots_[Idx].Occupied) {
+                            Idx = (Idx + 1) & (Capacity_ - 1);
+                        }
+                        new (&Slots_[Idx].Key_)   Key(std::move(E.Key_));
+                        new (&Slots_[Idx].Value_) Value(std::move(E.Value_));
+                        Slots_[Idx].Occupied = true;
+                        ++Size_;
                     }
-                    new (&Slots_[Idx].Key_)   Key(std::move(E.Key_));
-                    new (&Slots_[Idx].Value_) Value(std::move(E.Value_));
-                    Slots_[Idx].Occupied = true;
-                    ++Size_;
+                    E.Key_.~Key();
+                    E.Value_.~Value();
+                    E.~Entry();
                 }
-                E.Key_.~Key();
-                E.Value_.~Value();
-                E.~Entry();
+                operator delete(OldSlots);
             }
-            operator delete(OldSlots);
         }
 
         void EnsureCapacity() {
-            // 负载因子 > 0.7 或墓碑过多时重哈希
+            if (Capacity_ == 0) {
+                InitSlots(DEFAULT_CAPACITY);
+                return;
+            }
             if ((Size_ + Tombstones_ + 1) * 10 >= Capacity_ * 7) {
-                size_t NewCap = (Size_ + 1) * 2 > Capacity_ * 2
-                                    ? NextPowerOfTwo(Size_ + 1)
-                                    : Capacity_ * 2;
+                size_t NewCap = Capacity_ * 2;
+                while (NewCap < (Size_ + 1) * 2) NewCap <<= 1;
                 Rehash(NewCap);
             }
         }
 
         void InsertRaw(const Key& K, const Value& V) {
             size_t Idx = FindSlot(K);
+            assert(Idx < Capacity_ && "GMap full");
             if (Slots_[Idx].Occupied) {
                 Slots_[Idx].Value_ = V;
                 return;
@@ -116,6 +126,7 @@ namespace GCore
 
         void InsertRaw(Key&& K, Value&& V) {
             size_t Idx = FindSlot(K);
+            assert(Idx < Capacity_ && "GMap full");
             if (Slots_[Idx].Occupied) {
                 Slots_[Idx].Value_ = std::move(V);
                 return;
@@ -129,6 +140,7 @@ namespace GCore
         }
 
         void InitSlots(size_t Capacity) {
+            Capacity = NextPowerOfTwo(std::max(Capacity, DEFAULT_CAPACITY));
             Slots_ = static_cast<Entry*>(operator new(Capacity * sizeof(Entry)));
             for (size_t i = 0; i < Capacity; ++i) {
                 new (&Slots_[i]) Entry();
@@ -155,7 +167,6 @@ namespace GCore
         }
 
     public:
-        // ========== 迭代器 ==========
         template<bool IsConst>
         class IteratorBase {
         private:
@@ -192,7 +203,6 @@ namespace GCore
         using iterator = IteratorBase<false>;
         using const_iterator = IteratorBase<true>;
 
-        // ========== 构造与析构 ==========
         GMap() : Slots_(nullptr), Size_(0), Capacity_(0), Tombstones_(0) {}
 
         explicit GMap(size_t ReserveCount) : GMap() {
@@ -224,7 +234,6 @@ namespace GCore
 
         ~GMap() { DestroyAll(); }
 
-        // ========== 赋值操作 ==========
         GMap& operator=(const GMap& Other) {
             if (this != &Other) {
                 GMap Tmp(Other);
@@ -248,7 +257,6 @@ namespace GCore
             return *this;
         }
 
-        // ========== 容量 ==========
         size_t GetSize() const { return Size_; }
         size_t GetCapacity() const { return Capacity_; }
         bool IsEmpty() const { return Size_ == 0; }
@@ -260,21 +268,25 @@ namespace GCore
             }
         }
 
-        // ========== 元素访问 ==========
         Value& At(const Key& K) {
+            if (Capacity_ == 0) throw std::out_of_range("GMap::At(): key not found");
             size_t Idx = FindSlot(K);
-            if (!Slots_[Idx].Occupied) throw std::out_of_range("GMap::At(): key not found");
+            if (Idx >= Capacity_ || !Slots_[Idx].Occupied)
+                throw std::out_of_range("GMap::At(): key not found");
             return Slots_[Idx].Value_;
         }
         const Value& At(const Key& K) const {
+            if (Capacity_ == 0) throw std::out_of_range("GMap::At(): key not found");
             size_t Idx = FindSlot(K);
-            if (!Slots_[Idx].Occupied) throw std::out_of_range("GMap::At(): key not found");
+            if (Idx >= Capacity_ || !Slots_[Idx].Occupied)
+                throw std::out_of_range("GMap::At(): key not found");
             return Slots_[Idx].Value_;
         }
 
         Value& operator[](const Key& K) {
             EnsureCapacity();
             size_t Idx = FindSlot(K);
+            assert(Idx < Capacity_ && "GMap full");
             if (!Slots_[Idx].Occupied) {
                 if (Slots_[Idx].Tombstone) --Tombstones_;
                 new (&Slots_[Idx].Key_)   Key(K);
@@ -289,6 +301,7 @@ namespace GCore
         Value& operator[](Key&& K) {
             EnsureCapacity();
             size_t Idx = FindSlot(K);
+            assert(Idx < Capacity_ && "GMap full");
             if (!Slots_[Idx].Occupied) {
                 if (Slots_[Idx].Tombstone) --Tombstones_;
                 new (&Slots_[Idx].Key_)   Key(std::move(K));
@@ -300,26 +313,36 @@ namespace GCore
             return Slots_[Idx].Value_;
         }
 
-        // ========== 插入与移除 ==========
+        const Value& operator[](const Key& K) const {
+            if (Capacity_ == 0) throw std::out_of_range("GMap::operator[](): key not found");
+            size_t Idx = FindSlot(K);
+            if (Idx >= Capacity_ || !Slots_[Idx].Occupied)
+                throw std::out_of_range("GMap::operator[](): key not found");
+            return Slots_[Idx].Value_;
+        }
+
         bool Insert(const Key& K, const Value& V) {
             EnsureCapacity();
             size_t Idx = FindSlot(K);
+            assert(Idx < Capacity_ && "GMap full");
             bool Existed = Slots_[Idx].Occupied;
             InsertRaw(K, V);
-            return !Existed; // 返回 true 表示新增
+            return !Existed;
         }
 
         bool Insert(Key&& K, Value&& V) {
             EnsureCapacity();
             size_t Idx = FindSlot(K);
+            assert(Idx < Capacity_ && "GMap full");
             bool Existed = Slots_[Idx].Occupied;
             InsertRaw(std::move(K), std::move(V));
             return !Existed;
         }
 
         bool Remove(const Key& K) {
+            if (Capacity_ == 0) return false;
             size_t Idx = FindSlot(K);
-            if (!Slots_[Idx].Occupied) return false;
+            if (Idx >= Capacity_ || !Slots_[Idx].Occupied) return false;
             Slots_[Idx].Key_.~Key();
             Slots_[Idx].Value_.~Value();
             Slots_[Idx].Occupied  = false;
@@ -342,18 +365,17 @@ namespace GCore
             Tombstones_ = 0;
         }
 
-        // ========== 查找 ==========
         iterator Find(const Key& K) {
             if (Capacity_ == 0) return End();
             size_t Idx = FindSlot(K);
-            if (!Slots_[Idx].Occupied) return End();
+            if (Idx >= Capacity_ || !Slots_[Idx].Occupied) return End();
             return iterator(&Slots_[Idx], &Slots_[Capacity_]);
         }
 
         const_iterator Find(const Key& K) const {
             if (Capacity_ == 0) return End();
             size_t Idx = FindSlot(K);
-            if (!Slots_[Idx].Occupied) return End();
+            if (Idx >= Capacity_ || !Slots_[Idx].Occupied) return End();
             return const_iterator(const_cast<Entry*>(&Slots_[Idx]),
                                   const_cast<Entry*>(&Slots_[Capacity_]));
         }
@@ -362,7 +384,6 @@ namespace GCore
             return Find(K) != End();
         }
 
-        // ========== 其他 ==========
         void Swap(GMap& Other) noexcept {
             std::swap(Slots_, Other.Slots_);
             std::swap(Size_, Other.Size_);
@@ -370,7 +391,6 @@ namespace GCore
             std::swap(Tombstones_, Other.Tombstones_);
         }
 
-        // ========== 迭代器支持 ==========
         iterator Begin() { return iterator(Slots_, Slots_ + Capacity_); }
         iterator End()   { return iterator(Slots_ + Capacity_, Slots_ + Capacity_); }
         const_iterator Begin() const { return const_iterator(Slots_, Slots_ + Capacity_); }
