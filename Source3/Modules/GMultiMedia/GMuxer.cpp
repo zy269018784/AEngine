@@ -838,7 +838,7 @@ namespace GMultiMedia
         int ret = 0;
         GEncoder *Encoder = new GEncoder(CodecID);
 
-        printf("CodecID=%d, BitRate=%d, SampleRate=%d, nb_channels=%d\n", (int)CodecID, BitRate, SampleRate, Layout->nb_channels);
+        printf("AddAudioEncoder CodecID=%d, BitRate=%d, SampleRate=%d, nb_channels=%d\n", (int)CodecID, BitRate, SampleRate, Layout->nb_channels);
 
         Encoder->SetBitRate(BitRate);
 
