@@ -339,10 +339,6 @@ namespace GMultiMedia
         return frame;
     }
 
-    int GMuxer::OpenAudioCodec()
-    {
-        return AudioEncoder->CodecOpen2();
-    }
 
     GSwrContext *GMuxer::GetSwrContext()
     {

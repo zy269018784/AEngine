@@ -87,8 +87,6 @@ namespace GMultiMedia
         GFrame* GetVideoTmpFrame();
         GFrame* GetAudioTmpFrame();
 
-        int OpenAudioCodec();
-
         GSwrContext *GetSwrContext();
         GSwsContext *GetSwsContext();
 
