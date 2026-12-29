@@ -104,12 +104,12 @@ namespace GMultiMedia
                     continue;
             }
 
-            if (AVMEDIA_TYPE_VIDEO == in_codecpar->codec_type && Muxer->HasVideoCodec())
-            {
-                printf("skip video\n");
-                stream_mapping[i] = -1;
-                continue;
-            }
+           //if (AVMEDIA_TYPE_VIDEO == in_codecpar->codec_type && Muxer->HasVideoCodec())
+           //{
+           //    printf("skip video\n");
+           //    stream_mapping[i] = -1;
+           //    continue;
+           //}
 
             stream_mapping[i] = stream_index++;
 
