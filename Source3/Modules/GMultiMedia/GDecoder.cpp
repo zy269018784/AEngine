@@ -85,4 +85,29 @@ namespace GMultiMedia
         av_dict_free(&opt);
         return ret;
     }
+
+    void GDecoder::SetTimeBase(int TimeBase)
+    {
+        CodecContext->SetTimeBase(TimeBase);
+    }
+
+    void GDecoder::SetTimeBase(AVRational TimeBase)
+    {
+        CodecContext->SetTimeBase(TimeBase);
+    }
+
+    AVRational GDecoder::GetTimeBase()
+    {
+        return CodecContext->GetTimeBase();
+    }
+
+    AVRational GDecoder::GetFrameRate()
+    {
+        return CodecContext->GetFrameRate();
+    }
+
+    int GDecoder::CodecParametersToContext(const struct AVCodecParameters *par)
+    {
+        return CodecContext->CodecParametersToContext(par);
+    }
 }

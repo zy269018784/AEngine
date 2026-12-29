@@ -30,12 +30,15 @@ int FFmpegTranscode2(int argc, char **argv);
 int GMultiMediaTranscode(int argc, char **argv);
 int main(int argc, char **argv)
 {
+
     return FFmpegTranscode2(argc, argv);
-    return GMultiMediaTranscode(argc, argv);
     return Remux(argc, argv);
 
+    return GMultiMediaTranscode(argc, argv);
 
     return Mux(argc, argv);
+
+
     return FFMpegRemux(argc, argv);
     return DemuxMux(argc, argv);
     return FFmpegDemuxDecode(argc, argv);

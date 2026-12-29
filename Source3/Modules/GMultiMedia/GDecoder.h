@@ -27,6 +27,13 @@ namespace GMultiMedia
 
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();
+
+        void SetTimeBase(int TimeBase);
+        void SetTimeBase(AVRational TimeBase);
+        AVRational GetTimeBase();
+        AVRational GetFrameRate();
+
+        int CodecParametersToContext(const struct AVCodecParameters *par);
     private:
         const AVCodec *Handle;
         GCodec *Codec = nullptr;

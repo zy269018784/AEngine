@@ -57,10 +57,10 @@ namespace GMultiMedia
         /*
          * 拷贝流的参数到codec context
          */
-        VideoDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
-        printf("time base %d %d\n",   VideoDecoder->GetCodecContext()->GetTimeBase().den, VideoDecoder->GetCodecContext()->GetTimeBase().num);
+        VideoDecoder->CodecParametersToContext(st->codecpar);
+        printf("time base %d %d\n",   VideoDecoder->GetTimeBase().den, VideoDecoder->GetTimeBase().num);
         // printf("FrameRate %d\n",   VideoDecoder->GetCodecContext()->GetFrameRate());
-        VideoDecoder->GetCodecContext()->SetTimeBase(VideoDecoder->GetCodecContext()->GetFrameRate());
+        VideoDecoder->SetTimeBase(VideoDecoder->GetFrameRate());
         VideoDecoder->CodecOpen2();
         return VideoStreamIndex;
     }
@@ -119,7 +119,7 @@ namespace GMultiMedia
                  * 拷贝流的参数到codec context
                  */
                 Decoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
-                Decoder->GetCodecContext()->SetTimeBase(Decoder->GetCodecContext()->GetFrameRate());
+                Decoder->SetTimeBase(Decoder->GetFrameRate());
                 /*
                  * 打开编码器
                  */
@@ -155,7 +155,7 @@ namespace GMultiMedia
                 /*
                  * 拷贝流的参数到codec context
                  */
-                Decoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
+                Decoder->CodecParametersToContext(st->codecpar);
                 /*
                  * 打开编码器
                  */
