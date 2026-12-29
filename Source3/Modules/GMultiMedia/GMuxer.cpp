@@ -23,16 +23,6 @@ namespace GMultiMedia
     }
 
 
-    GCodec *GMuxer::GetVideoCodec()
-    {
-        return nullptr;
-    }
-
-    GCodec *GMuxer::GetAudioCodec()
-    {
-        return AudioEncoder->GetCodec();
-    }
-
     GCodecContext *GMuxer::GetAudioCodecContext()
     {
         return AudioEncoder->GetCodecContext();

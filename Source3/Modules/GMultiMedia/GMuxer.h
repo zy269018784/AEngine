@@ -42,10 +42,9 @@ namespace GMultiMedia
     public:
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
-        GCodec *GetVideoCodec();
-        GCodec *GetAudioCodec();
         GCodecContext *GetAudioCodecContext();
-
+        int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
+        GFormatContext *GetFormatContext();
         int CreateVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
 
@@ -75,8 +74,7 @@ namespace GMultiMedia
 
         int WriteFrame(int StreamIndex, GFrame *frame);
 
-        int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
-        GFormatContext *GetFormatContext();
+
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();
 
