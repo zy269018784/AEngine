@@ -32,7 +32,7 @@ namespace GMultiMedia
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         int FormatFindStreamInfo(AVDictionary **options);
         int InitDemuxer(GString SrcFile);
-        int InitMuxer(GString DstFile);
+        int InitMuxer(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID);
         int InitStream();
         int Remux();
     private:
@@ -44,6 +44,8 @@ namespace GMultiMedia
 
         GString SrcFile;
         GString DstFile;
+
+        GVector<std::pair<enum AVCodecID, enum AVCodecID>> Transcodes;
     };
 }
 

@@ -55,7 +55,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GRemuxer::InitMuxer(GString DstFile)
+    int GRemuxer::InitMuxer(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID)
     {
         int Ret = 0;
 
@@ -73,6 +73,33 @@ namespace GMultiMedia
         printf("support AAC %d\n", Ret);
         Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_MP3, 0);
         printf("support MP3 %d\n", Ret);
+
+        for (int i = 0; i < Demuxer->GetFormatContext()->GetHandle()->nb_streams; i++)
+        {
+            AVStream *stream = Demuxer->GetStream(i);
+            int StreamIndex = stream->index;
+            auto CodecID = stream->codecpar->codec_id;
+            //  printf("stream index = %d, CodecID = %d\n", StreamIndex, CodecID);
+
+            if (AVMEDIA_TYPE_AUDIO == stream->codecpar->codec_type)
+            {
+                if (AudioCodecID != stream->codecpar->codec_id)
+                {
+                    Transcodes.Append(std::make_pair(stream->codecpar->codec_id, AudioCodecID));
+                }
+                if (Transcodes.GetSize() > 0)
+                    printf("Audio Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
+            }
+            else if (AVMEDIA_TYPE_VIDEO == stream->codecpar->codec_type)
+            {
+                if (VideoCodecID != stream->codecpar->codec_id)
+                {
+                    Transcodes.Append(std::make_pair(stream->codecpar->codec_id, VideoCodecID));
+                }
+                if (Transcodes.GetSize() > 0)
+                    printf("Video Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
+            }
+        }
         return 0;
     }
 
@@ -208,7 +235,7 @@ namespace GMultiMedia
         }
         Muxer = new GMuxer(this);
 
-        InitMuxer(DstFile);
+        InitMuxer(DstFile, VideoCodecID, AudioCodecID);
 
         InitStream();
 
