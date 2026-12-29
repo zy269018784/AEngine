@@ -117,7 +117,6 @@ namespace GMultiMedia
         int SwrConvertAudio(int out_count);
 
         GBool NeedGlobalHeader();
-        void AudioAddGlobalHeader();
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();

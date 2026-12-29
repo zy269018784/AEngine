@@ -102,6 +102,22 @@ namespace GMultiMedia
          */
         Encoder->ChannelLayoutCopy(Layout);
 
+        /*
+         * 添加 global header
+         */
+        if (NeedGlobalHeader())
+        {
+            Encoder->AddGlobalHeader();
+        }
+
+        /*
+         * 打开编码器
+         */
+        if (Encoder->CodecOpen2())
+        {
+            return -1;
+        }
+
         Encoders.Append(Encoder);
 
         AudioEncoder = Encoder;
@@ -486,20 +502,6 @@ namespace GMultiMedia
             return -1;
         }
 
-        /*
-         * 4. global header
-         */
-        AudioAddGlobalHeader();
-
-        /*
-         * 5. 打开codec
-         */
-        ret = OpenAudioCodec();
-        if (ret < 0) {
-            //fprintf(stderr, "Could not open audio codec: %s\n", av_err2str(ret));
-            return -1;
-        }
-
         //根据编码器是否支持可变帧大小走不同分支。
         if (GetAudioCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
             nb_samples = 10000;
@@ -548,18 +550,6 @@ namespace GMultiMedia
             return -1;
         }
         return 0;
-    }
-
-    void GMuxer::AudioAddGlobalHeader()
-    {
-        /* Some formats want stream headers to be separate. */
-        if (NeedGlobalHeader())
-        {
-            if (AudioEncoder->GetCodecContext())
-                AudioEncoder->AddGlobalHeader();
-        }
-        else
-            printf("do not need global header\n");
     }
 
     void GMuxer::Free()
