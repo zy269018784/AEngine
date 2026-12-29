@@ -114,13 +114,17 @@ namespace GMultiMedia
                     /*
                      * 添加视频编码器
                      */
+                    AVRational TimeBase = { 1, stream->codecpar->framerate.num };
                     Muxer->AddVideoEncoder(VideoCodecID,
                         stream->codecpar->bit_rate,
                         stream->codecpar->width,
                         stream->codecpar->height,
-                        stream->time_base,
+                        TimeBase,
                         (AVPixelFormat)stream->codecpar->format,
                         12);
+                    printf("video stream frame rate %d %d, %d %d\n", stream->codecpar->framerate.den,
+                        stream->codecpar->framerate.num,
+                        stream->time_base.den, stream->time_base.num);
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Video Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
