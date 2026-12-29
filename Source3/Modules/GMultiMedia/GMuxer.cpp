@@ -190,8 +190,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(AudioEncoder, FormatContext, GetGStream(StreamIndex), nullptr, AudioEncoder->GetPacket());
-        return WriteFrame(AudioEncoder, FormatContext, GetGStream(StreamIndex), frame, AudioEncoder->GetPacket());
+            return WriteFrame(Encoders[StreamIndex], FormatContext, GetGStream(StreamIndex), nullptr, Encoders[StreamIndex]->GetPacket());
+        return WriteFrame(Encoders[StreamIndex], FormatContext, GetGStream(StreamIndex), frame, Encoders[StreamIndex]->GetPacket());
     }
 
     int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx,  GStream *st, GFrame *frame, GPacket *pkt)
