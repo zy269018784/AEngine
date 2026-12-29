@@ -289,8 +289,15 @@ namespace GMultiMedia
         Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
        // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
 
-        EncodedDataHandle EncodedDataCallback = [](GFrame* Frame) -> int {
+        DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
             if (!Frame)
+                return -1;
+            // 处理编码数据
+            return 0;
+        };
+
+        EncodedDataHandle EncodedDataCallback= [](GPacket* Pkt) -> int {
+            if (!Pkt)
                 return -1;
             // 处理编码数据
             return 0;
@@ -307,6 +314,7 @@ namespace GMultiMedia
             int DstStreamIndex = -1;
             GDecoder *Decoder = nullptr;
             GEncoder *Encoder = nullptr;
+            GFrame *Frame = nullptr;
             enum AVCodecID DstCodecID = AV_CODEC_ID_NONE;
 
             ret = Demuxer->ReadFrame(pkt.get());
@@ -338,7 +346,7 @@ namespace GMultiMedia
              */
             if (AV_CODEC_ID_NONE != DstCodecID)
             {
-                printf("need transcode\n");
+                //printf("need transcode\n");
                 /*
                  * 获取流的解码器
                  */
@@ -346,20 +354,59 @@ namespace GMultiMedia
                 /*
                  * 解码
                  */
-                Decoder->DecodePacket(pkt.get(), EncodedDataCallback);
+                Decoder->DecodePacket(pkt.get(), DecodedDataCallback);
                 /*
                  * 目标流索引
                  */
                 DstStreamIndex = stream_mapping[SrcStreamIndex];
+                /*
+                 * 获取目标流
+                 */
+                OutStream = Muxer->GetStream(DstStreamIndex);
 
-               // Encoder = Muxer->GetEncoder(DstStreamIndex);
+                if (InStream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
+                {
+                    Encoder = Muxer->GetVideoEncoder(DstCodecID);
+                } else if (InStream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO)
+                {
+                    Encoder = Muxer->GetAudioEncoder(DstCodecID);
+                }
+
+                if (Encoder)
+                {
+                    /*
+                     * Frame是解码后的数据
+                     */
+                    Frame = Decoder->GetFrame();
+
+                    /*
+                     * 把Frame转码后保存到pkt
+                     */
+                    Encoder->EncodeFrame(Muxer->GetFormatContext(), Muxer->GetGStream(DstStreamIndex), Frame, pkt.get(), EncodedDataCallback);
+
+                    pkt->SetStreamIndex(DstStreamIndex);
+
+                    /* copy packet */
+                    pkt->RescaleTs(InStream->time_base, OutStream->time_base);
+
+                    pkt->SetPos(-1);
+
+                    ret = Muxer->InterleavedWriteFrame(pkt.get());
+                    /* pkt is now blank (av_interleaved_write_frame() takes ownership of
+                     * its contents and resets pkt), so that no unreferencing is necessary.
+                     * This would be different if one used av_write_frame(). */
+                    if (ret < 0) {
+                        fprintf(stderr, "Error muxing packet\n");
+                        break;
+                    }
+                }
             }
             /*
              * 不需要转码直接写
              */
             else
             {
-                printf("not need transcode\n");
+                //printf("not need transcode\n");
                 DstStreamIndex = stream_mapping[SrcStreamIndex];
                 pkt->SetStreamIndex(DstStreamIndex);
 

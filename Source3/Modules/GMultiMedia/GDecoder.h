@@ -11,7 +11,7 @@
 using namespace GCore;
 namespace GMultiMedia
 {
-    using EncodedDataHandle = std::function<int(GFrame*)>;
+    using DecodedDataHandle = std::function<int(GFrame*)>;
     class GEXPORT GDecoder : public GObject
     {
     public:
@@ -23,7 +23,7 @@ namespace GMultiMedia
         int FindEncoder(enum AVCodecID id);
         GCodecContext *GetCodecContext() const { return CodecContext; }
         GFrame *GetFrame() const { return Frame; }
-        int DecodePacket(GPacket *pkt, EncodedDataHandle Callback);
+        int DecodePacket(GPacket *pkt, DecodedDataHandle Callback);
 
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();

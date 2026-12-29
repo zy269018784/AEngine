@@ -36,7 +36,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GDecoder::DecodePacket(GPacket *pkt, EncodedDataHandle Callback)
+    int GDecoder::DecodePacket(GPacket *pkt, DecodedDataHandle Callback)
     {
         int ret = 0;
 

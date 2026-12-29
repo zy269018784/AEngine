@@ -221,7 +221,7 @@ namespace GMultiMedia
 
     int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx,  GStream *st, GFrame *frame, GPacket *pkt)
     {
-        DecodedDataHandle handler = [fmt_ctx](GPacket *pkt) -> int {
+        EncodedDataHandle handler = [fmt_ctx](GPacket *pkt) -> int {
             return fmt_ctx->InterleavedWriteFrame(pkt);
         };
         return Encoder->EncodeFrame(fmt_ctx, st, frame, pkt, handler);
@@ -793,6 +793,11 @@ namespace GMultiMedia
     AVStream *GMuxer::GetStream(int Index) const
     {
         return FormatContext->GetStream(Index);
+    }
+
+    GStream *GMuxer::GetGStream(int Index) const
+    {
+        return Streams[Index];
     }
 
     int GMuxer::InterleavedWriteFrame(GPacket *pkt)

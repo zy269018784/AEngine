@@ -151,6 +151,7 @@ namespace GMultiMedia
         GStream *NewStream();
 
         AVStream *GetStream(int Index) const;
+        GStream *GetGStream(int Index) const;
 
       //  int InterleavedWriteFrame(AVPacket *pkt);
 
