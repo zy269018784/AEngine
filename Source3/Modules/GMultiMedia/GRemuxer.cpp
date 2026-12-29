@@ -52,6 +52,7 @@ namespace GMultiMedia
 
         /*
          * 创建解码器
+         * 目前给每个流都创建一个编码器, 后期改为需要转码的流创建编码器
          */
         Demuxer->AddVideoDecoder();
         Demuxer->AddAudioDecoder();
@@ -82,18 +83,21 @@ namespace GMultiMedia
         Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_MP3, 0);
         printf("support MP3 %d\n", Ret);
 
-        for (int i = 0; i < Demuxer->GetFormatContext()->GetHandle()->nb_streams; i++)
+        for (int i = 0; i < Demuxer->GetFormatContext()->GetNBStreams(); i++)
         {
             AVStream *stream = Demuxer->GetStream(i);
             int StreamIndex = stream->index;
             auto CodecID = stream->codecpar->codec_id;
-            //  printf("stream index = %d, CodecID = %d\n", StreamIndex, CodecID);
 
             if (AVMEDIA_TYPE_AUDIO == stream->codecpar->codec_type)
             {
                 if (AudioCodecID != stream->codecpar->codec_id)
                 {
                     Transcodes.Append(std::make_pair(stream->codecpar->codec_id, AudioCodecID));
+                    /*
+                     * 添加音频编码器
+                     */
+                    //Muxer->AddAudioEncoder(AudioCodecID);
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Audio Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
@@ -103,6 +107,10 @@ namespace GMultiMedia
                 if (VideoCodecID != stream->codecpar->codec_id)
                 {
                     Transcodes.Append(std::make_pair(stream->codecpar->codec_id, VideoCodecID));
+                    /*
+                     * 添加视频编码器
+                     */
+                    //Muxer->AddVideoEncoder(VideoCodecID);
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Video Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);

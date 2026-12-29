@@ -2,6 +2,7 @@
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
 #include <GCore/Container/GVector.h>
+#include <GCore/Container/GMap.h>
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GEncoder.h>
@@ -9,6 +10,8 @@
 #include <GMultiMedia/GSwsContext.h>
 
 #include <GMath/Types/BasicTypes.h>
+
+#include "GCore/Container/GMap.h"
 
 extern "C" {
     #include <libavcodec/avcodec.h>
@@ -152,6 +155,9 @@ namespace GMultiMedia
       //  int InterleavedWriteFrame(AVPacket *pkt);
 
         int InterleavedWriteFrame(GPacket *pkt);
+
+        int AddVideoEncoder(enum AVCodecID CodecID);
+        int AddAudioEncoder(enum AVCodecID CodecID);
     private:
         GFormatContext *FormatContext = nullptr;
 
@@ -175,6 +181,9 @@ namespace GMultiMedia
         GEncoder *AudioEncoder = nullptr;
 
         GVector<GStream *> Streams;
+
+        GMap<enum AVCodecID, GEncoder *> VideoEncoders;
+        GMap<enum AVCodecID, GEncoder *> AudioEncoders;
     };
 }
 

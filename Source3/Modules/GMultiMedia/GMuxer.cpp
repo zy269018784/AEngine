@@ -799,4 +799,20 @@ namespace GMultiMedia
     {
         return FormatContext->InterleavedWriteFrame(pkt);
     }
+
+    int GMuxer::AddVideoEncoder(enum AVCodecID CodecID)
+    {
+        GEncoder *Encoder = new GEncoder(CodecID);
+        Encoder->CodecOpen2();
+        VideoEncoders[CodecID] = Encoder;
+        return 0;
+    }
+
+    int GMuxer::AddAudioEncoder(enum AVCodecID CodecID)
+    {
+        GEncoder *Encoder = new GEncoder(CodecID);
+        Encoder->CodecOpen2();
+        AudioEncoders[CodecID] = Encoder;
+        return 0;
+    }
 }
