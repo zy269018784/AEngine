@@ -21,76 +21,116 @@ namespace GMultiMedia
         GPacket *GetPacket() const { return Packet; }
         GCodecContext *GetCodecContext() { return CodecContext; }
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback);
+        void AddGlobalHeader();
+    public:
+        /*
+         * GCodecContext Wrapper
+         */
         int CodecOpen2(AVDictionary **options);
         int CodecOpen2();
-        void AddGlobalHeader();
-        AVRational GetTimeBase();
         /*
-         *  设置video 像素格式
-         *  encoding: Set by user.
-         *  decoding: Set by user if known, overridden by libavcodec while
-         *             parsing the data.
-         */
-        void SetPixelFormat(AVPixelFormat Format);
-        /*
-         * 获取video 像素格式
-         */
-        enum AVPixelFormat GetPixelFormat() const;
-
-        void SetFrameRate(int Rate);
-        /*
-         * 设置video 宽度
+         * 宽度
          */
         void SetWidth(int Width);
-        /*
-         * 获取video 宽度
-         */
         int GetWidth() const;
         /*
-         * 设置video 高度
+         * 高度
          */
         void SetHeight(int Height);
-        /*
-         * 获取video 高度
-         */
         int GetHeight() const;
+        /*
+         * Codec ID
+         */
+        void SetCodecID( enum AVCodecID codec_id);
+        enum AVCodecID GetCodecID() const;
+        /*
+         * B Frame
+         */
+        void SetMaxBFrames(int Count);
+        int GetMaxBFrames() const;
+        /*
+         * B Decision
+         */
+        void SetMaxBDecision(int Count);
+        int GetMaxBDecision() const;
+
+        /*
+         * TimeBase
+         */
         void SetTimeBase(int TimeBase);
         void SetTimeBase(AVRational TimeBase);
-        void SetMaxBFrames(int Count);
-        void SetMaxBDecision(int Count);
-        void SetGopSize(int Size);
-        enum AVCodecID GetCodecID() const;
-
+        AVRational GetTimeBase();
         /*
-         * 获取audio 样本格式
+         * FrameRate
          */
-        enum AVSampleFormat GetSampleFormat() const;
+        void SetFrameRate(int Rate);
+        AVRational GetFrameRate() const;
         /*
-         * 获取audio 样本率
-         */
-        int GetSampleRate() const;
-        /*
-         * 获取audio 通道布局
-         */
-        AVChannelLayout *GetChannelLayout() const;
-        /*
-         * 设置audio 比特率
-         */
-        void SetBitRate(int Rate);
-        /*
-         * 设置audio 样本格式
-         */
-        void SetSampleFormat(AVSampleFormat Format);
-        /*
-         * 设置audio 样本率
+         * Sample Rate
          */
         void SetSampleRate(int Rate);
+        int GetSampleRate() const;
 
-        int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
-                                 unsigned flags, const void **out_configs,
-                                 int *out_num_configs);
-
+        /*
+         *  Pixel Format
+         */
+        void SetPixelFormat(AVPixelFormat Format);
+        AVPixelFormat GetPixelFormat() const;
+        /*
+         *  Sample Format
+         */
+        void SetSampleFormat(AVSampleFormat Format);
+        AVSampleFormat GetSampleFormat() const;
+        /*
+         * Frame Size
+         */
+        void SetFrameSize(int FrameSize);
+        int GetFrameSize() const;
+        /*
+         * Bit Rate
+         */
+        void SetBitRate(int BitRate);
+        int GetBitRate() const;
+        /*
+         * Gop Size
+         */
+        void SetGopSize(int Size);
+        int GetGopSize() const;
+        /*
+         * Channel Layout
+         */
         int ChannelLayoutCopy(const AVChannelLayout *src);
+        AVChannelLayout *GetChannelLayout() const;
+        /*
+         * Config
+         */
+        int GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
+                         unsigned flags, const void **out_configs,
+                         int *out_num_configs);
+        /*
+         * AVCodecParameters
+         */
+        int CodecParametersToContext(const struct AVCodecParameters *par);
+        /*
+         * Supply a raw video or audio frame to the encoder.
+         */
+        int SendFrame(const AVFrame *Frame);
+        int SendFrame(const GFrame *Frame);
+        /*
+         * Read encoded data from the encoder.
+         */
+        int ReceivePacket(AVPacket *Pkt);
+        int ReceivePacket(GPacket *Pkt);
+        /*
+         * Supply raw packet data as input to a decoder.
+         */
+        int SendPacket(const GPacket *Packet);
+        int SendPacket(const AVPacket *Packet);
+        /*
+         * Return decoded output data from a decoder or encoder
+         */
+        int ReceiveFrame(AVFrame *frame);
+        int ReceiveFrame(GFrame *frame);
     private:
         GCodecContext *CodecContext = nullptr;
         enum AVCodecID CodecID;
