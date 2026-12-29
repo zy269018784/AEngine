@@ -33,17 +33,17 @@ namespace GMultiMedia
             Handle = avcodec_alloc_context3(codec->GetHandle());
     }
 
-    int GCodecContext::GetWidth()
+    int GCodecContext::GetWidth() const
     {
         return Handle->width;
     }
 
-    int GCodecContext::GetHeight()
+    int GCodecContext::GetHeight() const
     {
         return Handle->height;
     }
 
-    enum AVPixelFormat GCodecContext::GetPixelFormat()
+    enum AVPixelFormat GCodecContext::GetPixelFormat() const
     {
         return Handle->pix_fmt;
     }
@@ -70,7 +70,7 @@ namespace GMultiMedia
         return Handle->time_base;
     }
 
-    AVRational GCodecContext::GetFrameRate()
+    AVRational GCodecContext::GetFrameRate() const
     {
         return Handle->framerate;
     }
@@ -96,7 +96,7 @@ namespace GMultiMedia
         Handle->sample_rate = Rate;
     }
 
-    int GCodecContext::GetSampleRate()
+    int GCodecContext::GetSampleRate() const
     {
         return Handle->sample_rate;
     }
@@ -136,6 +136,11 @@ namespace GMultiMedia
         Handle->gop_size = Size;
     }
 
+    int GCodecContext::GetGopSize() const
+    {
+        return Handle->gop_size;
+    }
+
     void GCodecContext::SetPixelFormat(AVPixelFormat Format)
     {
         Handle->pix_fmt = Format;
@@ -172,18 +177,28 @@ namespace GMultiMedia
     }
 
 
-    int GCodecContext::SendPacket(const GPacket *avpkt)
+    int GCodecContext::SendPacket(const GPacket *Packet)
     {
-        if (!avpkt)
+        if (!Packet)
             return avcodec_send_packet(Handle, nullptr);
-        return avcodec_send_packet(Handle, avpkt->GetHandle());
+        return avcodec_send_packet(Handle, Packet->GetHandle());
+    }
+
+    int GCodecContext::SendPacket(const AVPacket *Packet)
+    {
+        return avcodec_send_packet(Handle, Packet);
     }
 
     int GCodecContext::ReceiveFrame(GFrame *frame)
     {
         if (!frame)
             return avcodec_receive_frame(Handle, nullptr);
-        avcodec_receive_frame(Handle, frame->GetHandle());
+        return avcodec_receive_frame(Handle, frame->GetHandle());
+    }
+
+    int GCodecContext::ReceiveFrame(AVFrame *frame)
+    {
+        return avcodec_receive_frame(Handle, frame);
     }
 
     int GCodecContext::ReceivePacket(AVPacket *Pkt)
@@ -208,17 +223,22 @@ namespace GMultiMedia
         return av_channel_layout_copy(&Handle->ch_layout, src);
     }
 
-    AVChannelLayout *GCodecContext::GetChannelLayout()
+    AVChannelLayout *GCodecContext::GetChannelLayout() const
     {
         return &Handle->ch_layout;
     }
 
-    int GCodecContext::GetFrameSize()
+    void GCodecContext::SetFrameSize(int FrameSize)
+    {
+        Handle->frame_size = FrameSize;
+    }
+
+    int GCodecContext::GetFrameSize() const
     {
         return Handle->frame_size;
     }
 
-    enum AVSampleFormat GCodecContext::GetSampleFormat()
+    enum AVSampleFormat GCodecContext::GetSampleFormat() const
     {
         return Handle->sample_fmt;
     }
@@ -226,6 +246,11 @@ namespace GMultiMedia
     void GCodecContext::AddGlobalHeader()
     {
         Handle->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+    }
+
+    void GCodecContext::SetCodecID( enum AVCodecID codec_id)
+    {
+        Handle->codec_id = codec_id;
     }
 
     enum AVCodecID GCodecContext::GetCodecID() const

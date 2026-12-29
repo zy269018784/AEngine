@@ -86,6 +86,56 @@ namespace GMultiMedia
         return ret;
     }
 
+    void GDecoder::SetWidth(int Width)
+    {
+        return CodecContext->SetWidth(Width);
+    }
+
+    int GDecoder::GetWidth() const
+    {
+        return CodecContext->GetWidth();
+    }
+
+    void GDecoder::SetHeight(int Height)
+    {
+        return CodecContext->SetHeight(Height);
+    }
+
+    int GDecoder::GetHeight() const
+    {
+        return CodecContext->GetHeight();
+    }
+
+    void GDecoder::SetCodecID( enum AVCodecID codec_id)
+    {
+        return CodecContext->SetCodecID(codec_id);
+    }
+
+    enum AVCodecID GDecoder::GetCodecID() const
+    {
+        return CodecContext->GetCodecID();
+    }
+
+    void GDecoder::SetMaxBFrames(int Count)
+    {
+        return CodecContext->SetMaxBFrames(Count);
+    }
+
+    int GDecoder::GetMaxBFrames() const
+    {
+        return CodecContext->GetMaxBFrames();
+    }
+
+    void GDecoder::SetMaxBDecision(int Count)
+    {
+        return CodecContext->SetMaxBDecision(Count);
+    }
+
+    int GDecoder::GetMaxBDecision() const
+    {
+        return CodecContext->GetMaxBDecision();
+    }
+
     void GDecoder::SetTimeBase(int TimeBase)
     {
         CodecContext->SetTimeBase(TimeBase);
@@ -101,13 +151,135 @@ namespace GMultiMedia
         return CodecContext->GetTimeBase();
     }
 
-    AVRational GDecoder::GetFrameRate()
+    void GDecoder::SetFrameRate(int FrameRate)
+    {
+        return CodecContext->SetFrameRate(FrameRate);
+    }
+
+    AVRational GDecoder::GetFrameRate() const
     {
         return CodecContext->GetFrameRate();
+    }
+
+    void GDecoder::SetSampleRate(int Rate)
+    {
+        return CodecContext->SetSampleRate(Rate);
+    }
+
+    int GDecoder::GetSampleRate() const
+    {
+        return CodecContext->GetSampleRate();
+    }
+
+    void GDecoder::SetPixelFormat(AVPixelFormat Format)
+    {
+        return CodecContext->SetPixelFormat(Format);
+    }
+
+    AVPixelFormat GDecoder::GetPixelFormat() const
+    {
+        return CodecContext->GetPixelFormat();
+    }
+
+    void GDecoder::SetSampleFormat(AVSampleFormat Format)
+    {
+        return CodecContext->SetSampleFormat(Format);
+    }
+
+    AVSampleFormat GDecoder::GetSampleFormat() const
+    {
+        return CodecContext->GetSampleFormat();
+    }
+
+    void GDecoder::SetFrameSize(int FrameSize)
+    {
+        return CodecContext->SetFrameSize(FrameSize);
+    }
+
+    int GDecoder::GetFrameSize() const
+    {
+        return CodecContext->GetFrameSize();
+    }
+
+    void GDecoder::SetBitRate(int BitRate)
+    {
+        return CodecContext->SetBitRate(BitRate);
+    }
+
+    int GDecoder::GetBitRate() const
+    {
+        return CodecContext->GetBitRate();
+    }
+
+    void GDecoder::SetGopSize(int Size)
+    {
+        return CodecContext->SetGopSize(Size);
+    }
+
+    int GDecoder::GetGopSize() const
+    {
+        return CodecContext->GetGopSize();
+    }
+
+    int GDecoder::ChannelLayoutCopy(const AVChannelLayout *src)
+    {
+        return CodecContext->ChannelLayoutCopy(src);
+    }
+
+    AVChannelLayout *GDecoder::GetChannelLayout() const
+    {
+        return CodecContext->GetChannelLayout();
+    }
+
+    int GDecoder::GetSupportedConfig(const AVCodec *codec, enum AVCodecConfig config,
+                        unsigned flags, const void **out_configs,
+                        int *out_num_configs)
+    {
+        return CodecContext->GetSupportedConfig(codec, config, flags, out_configs, out_num_configs);
     }
 
     int GDecoder::CodecParametersToContext(const struct AVCodecParameters *par)
     {
         return CodecContext->CodecParametersToContext(par);
+    }
+
+    int GDecoder::SendFrame(const AVFrame *Frame)
+    {
+        return CodecContext->SendFrame(Frame);
+    }
+
+    int GDecoder::SendFrame(const GFrame *Frame)
+    {
+        return CodecContext->SendFrame(Frame);
+    }
+
+    int GDecoder::ReceivePacket(AVPacket *Pkt)
+    {
+        return CodecContext->ReceivePacket(Pkt);
+    }
+
+    int GDecoder::ReceivePacket(GPacket *Pkt)
+    {
+        return CodecContext->ReceivePacket(Pkt);
+    }
+
+    int GDecoder::SendPacket(const AVPacket *Packet)
+    {
+        return CodecContext->SendPacket(Packet);
+    }
+
+    int GDecoder::SendPacket(const GPacket *Packet)
+    {
+        return CodecContext->SendPacket(Packet->GetHandle());
+    }
+
+    int GDecoder::ReceiveFrame(AVFrame *frame)
+    {
+        return CodecContext->ReceiveFrame(frame);
+    }
+
+    int GDecoder::ReceiveFrame(GFrame *frame)
+    {
+        return CodecContext->ReceiveFrame(frame);
     }
 }
