@@ -59,6 +59,7 @@ namespace GMultiMedia
          * @param pkt The packet to be unreferenced.
          */
         void Unref();
+        int GetStreamIndex() const;
         void SetStreamIndex(int index);
         void SetPos(int Pos);
     private:

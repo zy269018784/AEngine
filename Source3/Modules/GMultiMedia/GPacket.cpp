@@ -34,6 +34,11 @@ namespace GMultiMedia
         Handle->stream_index = index;
     }
 
+    int GPacket::GetStreamIndex() const
+    {
+        return Handle->stream_index;
+    }
+
     void GPacket::Unref()
     {
         av_packet_unref(Handle);

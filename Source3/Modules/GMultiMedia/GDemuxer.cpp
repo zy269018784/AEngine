@@ -163,4 +163,14 @@ namespace GMultiMedia
         }
         return 0;
     }
+
+    GDecoder *GDeMuxer::GetVideoDecoder(int StreamIndex) const
+    {
+        return VideoDecoders[StreamIndex];
+    }
+
+    GDecoder *GDeMuxer::GetAudioDecoder(int StreamIndex) const
+    {
+        return AudioDecoders[StreamIndex];
+    }
 }

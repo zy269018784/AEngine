@@ -46,6 +46,9 @@ namespace GMultiMedia
         GString SrcFile;
         GString DstFile;
 
+        /*
+         * 编码从 src 转到 dst
+         */
         GVector<std::pair<enum AVCodecID, enum AVCodecID>> Transcodes;
     };
 }

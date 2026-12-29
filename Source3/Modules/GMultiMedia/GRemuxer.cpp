@@ -167,7 +167,9 @@ namespace GMultiMedia
            //    stream_mapping[i] = -1;
            //    continue;
            //}
-
+            /*
+             * i是src stream index, stream_mapping[i]是dst stream index
+             */
             stream_mapping[i] = stream_index++;
 
             GStream *stream = Muxer->NewStream();
@@ -207,7 +209,9 @@ namespace GMultiMedia
         Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
        // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
         while (1) {
-            AVStream *in_stream, *out_stream;
+            AVStream *InStream, *OutStream;
+            int SrcStreamIndex = -1;
+            int DstStreamIndex = -1;
 
             ret = Demuxer->ReadFrame(pkt.get());
             if (AVERROR_EOF == ret)
@@ -220,19 +224,23 @@ namespace GMultiMedia
                 fprintf(stderr, "Error Read Frame: %d\n", ret);
                 break;
             }
-            in_stream  = Demuxer->GetStream(pkt->GetHandle()->stream_index);
-            if (pkt->GetHandle()->stream_index >= stream_mapping_size ||
-                stream_mapping[pkt->GetHandle()->stream_index] < 0)
+            SrcStreamIndex = pkt->GetStreamIndex();
+
+            InStream  = Demuxer->GetStream(SrcStreamIndex);
+            if (SrcStreamIndex >= stream_mapping_size ||
+                stream_mapping[SrcStreamIndex] < 0)
             {
                 pkt->Unref();
                 continue;
             }
 
-            pkt->GetHandle()->stream_index = stream_mapping[pkt->GetHandle()->stream_index];
-            out_stream = Muxer->GetStream(pkt->GetHandle()->stream_index);
+            DstStreamIndex = stream_mapping[SrcStreamIndex];
+            pkt->SetStreamIndex(DstStreamIndex);
+
+            OutStream = Muxer->GetStream(DstStreamIndex);
 
             /* copy packet */
-            pkt->RescaleTs(in_stream->time_base, out_stream->time_base);
+            pkt->RescaleTs(InStream->time_base, OutStream->time_base);
 
             pkt->SetPos(-1);
 
@@ -250,13 +258,83 @@ namespace GMultiMedia
 
         Muxer->AvioClosep();
 
-    //    delete pkt;
-
         return 0;
     }
 
     int GRemuxer::RemuxTranscode()
     {
+        int ret = 0;
+
+        av_dump_format(Muxer->GetFormatContext()->GetHandle(), 0, DstFile.ConstStr(), 1);
+
+       // GPacket *pkt = new GPacket();
+
+        std::unique_ptr<GPacket> pkt(new GPacket());
+
+        ret = Muxer->AvioOpen(this->DstFile.ConstStr(), 1);
+        if (ret < 0) {
+            fprintf(stderr, "AvioOpen filed\n");
+            return -1;
+        }
+
+        ret = Muxer->WriteHeader(nullptr);
+        if (ret < 0) {
+            fprintf(stderr, "Error occurred when opening output file\n");
+            return -1;
+        }
+        Demuxer->SeekFile(0, INT64_MIN, 0, INT64_MAX, 0);
+        Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
+       // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
+        while (1) {
+            AVStream *InStream, *OutStream;
+            int SrcStreamIndex = -1;
+            int DstStreamIndex = -1;
+
+            ret = Demuxer->ReadFrame(pkt.get());
+            if (AVERROR_EOF == ret)
+            {
+                printf("end of file\n");
+                break;
+            }
+            else if (ret < 0)
+            {
+                fprintf(stderr, "Error Read Frame: %d\n", ret);
+                break;
+            }
+            SrcStreamIndex = pkt->GetStreamIndex();
+
+            InStream  = Demuxer->GetStream(SrcStreamIndex);
+            if (SrcStreamIndex >= stream_mapping_size ||
+                stream_mapping[SrcStreamIndex] < 0)
+            {
+                pkt->Unref();
+                continue;
+            }
+
+            DstStreamIndex = stream_mapping[SrcStreamIndex];
+            pkt->SetStreamIndex(DstStreamIndex);
+
+            OutStream = Muxer->GetStream(DstStreamIndex);
+
+            /* copy packet */
+            pkt->RescaleTs(InStream->time_base, OutStream->time_base);
+
+            pkt->SetPos(-1);
+
+            ret = Muxer->InterleavedWriteFrame(pkt.get());
+            /* pkt is now blank (av_interleaved_write_frame() takes ownership of
+             * its contents and resets pkt), so that no unreferencing is necessary.
+             * This would be different if one used av_write_frame(). */
+            if (ret < 0) {
+                fprintf(stderr, "Error muxing packet\n");
+                break;
+            }
+        }
+
+        ret = Muxer->WriteTrailer();
+
+        Muxer->AvioClosep();
+
         return 0;
     }
 
@@ -274,7 +352,8 @@ namespace GMultiMedia
 
         InitStream();
 
-        Remux();
+        //Remux();
+        RemuxTranscode();
 
         delete Muxer;
         Muxer = nullptr;
