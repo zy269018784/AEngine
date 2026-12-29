@@ -56,16 +56,16 @@ namespace GMultiMedia
             return -1;
         }
 
-        AudioEncoder = new GEncoder(CodecID);
-        if (!AudioEncoder)
+        GEncoder *Encoder = new GEncoder(CodecID);
+        if (!Encoder)
             return -1;
 
-        AudioEncoder->SetBitRate(BitRate);
+        Encoder->SetBitRate(BitRate);
 
         const void *codec_config;
         //c->SetBitRate(64000);
         int out_num_configs = 0;
-        ret = AudioEncoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
+        ret = Encoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
         if (ret < 0)
         {
             fprintf(stderr, "Failed to get supported sample formats\n");
@@ -76,10 +76,10 @@ namespace GMultiMedia
         for (int i = 0; i < out_num_configs; i++) {
             printf("supported_sampleformats %d\n", supported_sampleformats[i]);
         }
-        //AudioEncoder->SetTimeBase(25);
-        AudioEncoder->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
 
-        ret = AudioEncoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
+        Encoder->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
+
+        ret = Encoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
         if (ret < 0) {
             fprintf(stderr, "Failed to get supported sample rates\n");
             return -1;
@@ -87,20 +87,24 @@ namespace GMultiMedia
         if (codec_config) {
             const int *supported_samplerates = (const int *)codec_config;
 
-            AudioEncoder->SetSampleRate(supported_samplerates[0]);
+            Encoder->SetSampleRate(supported_samplerates[0]);
             for (int i = 0; i < out_num_configs; i++) {
                 printf("supported_samplerates %d\n", supported_samplerates[i]);
                 if (supported_samplerates[i] == SampleRate)
-                    AudioEncoder->SetSampleRate(SampleRate);
+                    Encoder->SetSampleRate(SampleRate);
             }
         } else {
-            AudioEncoder->SetSampleRate(SampleRate);
+            Encoder->SetSampleRate(SampleRate);
         }
 
         /*
          * Encoder requires channel layout to be set
          */
-        AudioEncoder->ChannelLayoutCopy(Layout);
+        Encoder->ChannelLayoutCopy(Layout);
+
+        Encoders.Append(Encoder);
+
+        AudioEncoder = Encoder;
 
         return 0;
     }
