@@ -19,6 +19,7 @@ namespace GMultiMedia
         ~GDeMuxer();
         //AVCodec *GetHandle() const { return Handle; }
         GFormatContext *GetFormatContext() const { return FormatContext; }
+        unsigned int GetNBStreams();
         int OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options);
         void CloseInput();
         int FindBestStream(enum AVMediaType type,

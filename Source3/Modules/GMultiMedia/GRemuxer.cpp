@@ -138,7 +138,7 @@ namespace GMultiMedia
         int Ret = 0;
         int stream_index = 0;
 
-        stream_mapping_size = Demuxer->GetFormatContext()->GetHandle()->nb_streams;
+        stream_mapping_size = Demuxer->GetNBStreams();
         stream_mapping = (int *)av_calloc(stream_mapping_size, sizeof(*stream_mapping));
         if (!stream_mapping)
         {
@@ -146,10 +146,9 @@ namespace GMultiMedia
         }
 
 
-        for (int i = 0; i < Demuxer->GetFormatContext()->GetHandle()->nb_streams; i++)
+        for (int i = 0; i < Demuxer->GetNBStreams(); i++)
         {
             AVStream *in_stream = Demuxer->GetStream(i);
-            printf("stream index = %d\n", in_stream->index);
 
             AVCodecParameters *in_codecpar = in_stream->codecpar;
 
@@ -170,7 +169,10 @@ namespace GMultiMedia
             /*
              * i是src stream index, stream_mapping[i]是dst stream index
              */
+            printf("src stream index = %d, dst stream index = %d\n", i, stream_index);
             stream_mapping[i] = stream_index++;
+
+
 
             GStream *stream = Muxer->NewStream();
             if (!stream) {
