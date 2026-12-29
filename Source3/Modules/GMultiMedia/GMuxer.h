@@ -44,10 +44,9 @@ namespace GMultiMedia
         ~GMuxer();
         GCodec *GetVideoCodec();
         GCodec *GetAudioCodec();
-        GCodecContext *GetVideoCodecContext();
         GCodecContext *GetAudioCodecContext();
 
-        int AddVideoCodecContext(enum AVCodecID CodecID, int BitRate, int Width, int Height,
+        int CreateVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
 
         int AddAudioCodecContext(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
@@ -82,17 +81,13 @@ namespace GMultiMedia
         int WriteHeader(AVDictionary **options);
         int WriteTrailer();
 
-        int AllocVideoFrame();
         int AllocVideoTmpFrame(enum AVPixelFormat PixelFormat);
         int AllocAudioFrame(int nb_samples);
         int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
-        GFrame* GetVideoFrame();
         GFrame* GetAudioFrame();
         GFrame* GetVideoTmpFrame();
         GFrame* GetAudioTmpFrame();
 
-
-        int OpenVideoCodec();
         int OpenAudioCodec();
 
         GSwrContext *GetSwrContext();
@@ -101,7 +96,7 @@ namespace GMultiMedia
         int AllocSwrContext();
         int AllocSwsContext();
 
-        GFrame *AllocFrame();
+       // GFrame *AllocFrame();
         static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
         static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,
@@ -115,23 +110,22 @@ namespace GMultiMedia
         void AddVideoNextPts(GInt64 pts);
         void AddAudioNextPts(GInt64 pts);
 
-        GBool HasMoreVideoFrames(GInt64 ts_b);
+        GBool HasMoreVideoFrames(int StreamIndex, GInt64 ts_b);
         GBool HasMoreAudioFrames(GInt64 ts_b);
 
-        GBool IsVideoNext();
+        GBool IsVideoNext(int StreamIndex);
 
         int SwrConvertAudio(int out_count);
 
         GBool NeedGlobalHeader();
-        void VideoAddGlobalHeader();
         void AudioAddGlobalHeader();
 
         GBool HasVideoCodec();
         GBool HasAudioCodec();
 
-        int InitVideo(enum AVCodecID CodecID, int BitRate, int Width, int Height,
+        int AddVideoStream(enum AVCodecID CodecID, int BitRate, int Width, int Height,
            int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
-        int InitAudio(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
+        int AddAudioStream(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
 
         void Free();
 
@@ -155,10 +149,12 @@ namespace GMultiMedia
         GEncoder *GetVideoEncoder(enum AVCodecID CodecID);
         GEncoder *GetAudioEncoder(enum AVCodecID CodecID);
 
+        GFrame *GetFrame(int StreamIndex) const;
+
     private:
         GFormatContext *FormatContext = nullptr;
 
-        GFrame *VideoFrame = nullptr;
+      //  GFrame *VideoFrame = nullptr;
         GFrame *VideoTmpFrame = nullptr;
         GFrame *AudioFrame = nullptr;
         GFrame *AudioTmpFrame = nullptr;
@@ -169,26 +165,23 @@ namespace GMultiMedia
         GInt64 VideoNextPts = 0;
         GInt64 AudioNextPts = 0;
 
-        GEncoder *VideoEncoder = nullptr;
+       // GEncoder *VideoEncoder = nullptr;
         GEncoder *AudioEncoder = nullptr;
 
         /*
          * 所有的流
+         * 每个流有一个编码器, 一个Frame.
+         * Frame保存原始数据
          */
         GVector<GStream *> Streams;
+        GVector<GEncoder *> Encoders;
+        GVector<GFrame *> Frames;
 
         /*
          * 一个流一个Encoder
          */
         GMap<enum AVCodecID, GEncoder *> VideoEncoders;
         GMap<enum AVCodecID, GEncoder *> AudioEncoders;
-
-        /*
-         * first: Stream Index
-         */
-        GMap<int, GEncoder *> Encoders;
-        GMap<int, GEncoder *> VideoEncoders2;
-        GMap<int, GEncoder *> AudioEncoders2;
     };
 }
 

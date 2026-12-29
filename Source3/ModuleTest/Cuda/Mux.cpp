@@ -169,11 +169,11 @@ static void fill_yuv_image(GFrame *frame, int frame_index)
 
 static GFrame *get_video_frame()
 {
-    GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
-    GFrame *VideoFrame = Muxer->GetVideoFrame();
+  //  GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
+    GFrame *VideoFrame = Muxer->GetFrame(0);
 
     /* check if we want to generate more frames */
-    if (!Muxer->HasMoreVideoFrames(STREAM_DURATION))
+    if (!Muxer->HasMoreVideoFrames(0, STREAM_DURATION))
     {
         printf("return NULL;\n");
         return NULL;
@@ -186,6 +186,7 @@ static GFrame *get_video_frame()
         printf("return nullptr;\n");
         return nullptr;
     }
+#if 0
   //  printf("VideoCodecContext->GetHandle()->pix_fmt  %d\n", VideoCodecContext->GetHandle()->pix_fmt );
     if (VideoCodecContext->GetHandle()->pix_fmt != STREAM_PIX_FMT) {
         /* as we only generate a YUV420P picture, we must convert it
@@ -212,6 +213,8 @@ static GFrame *get_video_frame()
     } else {
         fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts());
     }
+#endif
+    fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts());
 
     VideoFrame->SetPTS(Muxer->GetVideoNextPts());
 
@@ -351,21 +354,19 @@ int Mux(int argc, char **argv)
     }
     if (!Muxer->GetFormatContext())
         return 1;
-
     /* Add the audio and video streams using the default format codecs
      * and initialize the codecs. */
     if (Muxer->HasVideoCodec()) {
-        Muxer->InitVideo(AV_CODEC_ID_H264, 400000, 800, 800, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
+        Muxer->AddVideoStream(AV_CODEC_ID_H264, 400000, 800, 800, STREAM_FRAME_RATE, STREAM_PIX_FMT, 12,  2, 2);
         have_video = 1;
         encode_video = 1;
     }
     if (Muxer->HasAudioCodec()) {
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        Muxer->InitAudio(AV_CODEC_ID_MP3, 64000, 44100, &CL, STREAM_FRAME_RATE);
+        Muxer->AddAudioStream(AV_CODEC_ID_MP3, 64000, 44100, &CL, STREAM_FRAME_RATE);
         have_audio = 1;
         encode_audio = 1;
     }
-
     audio_st.t     = 0;
     audio_st.tincr = 2 * M_PI * 110.0 / Muxer->GetAudioCodecContext()->GetSampleRate();
     /* increment frequency by 110 Hz per second */
@@ -387,11 +388,10 @@ int Mux(int argc, char **argv)
        //         av_err2str(ret));
         return 1;
     }
- 
     while (encode_video || encode_audio) {
         /* select the stream to encode */
         if (encode_video &&
-            (!encode_audio || Muxer->IsVideoNext())) {
+            (!encode_audio || Muxer->IsVideoNext(0))) {
             encode_video = !write_video_frame(&video_st);
         } else {
             encode_audio = !write_audio_frame(&audio_st);

@@ -25,17 +25,12 @@ namespace GMultiMedia
 
     GCodec *GMuxer::GetVideoCodec()
     {
-        return VideoEncoder->GetCodec();
+        return nullptr;
     }
 
     GCodec *GMuxer::GetAudioCodec()
     {
         return AudioEncoder->GetCodec();
-    }
-
-    GCodecContext *GMuxer::GetVideoCodecContext()
-    {
-        return VideoEncoder->GetCodecContext();
     }
 
     GCodecContext *GMuxer::GetAudioCodecContext()
@@ -110,11 +105,9 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::AddVideoCodecContext(enum AVCodecID CodecID, int BitRate, int Width, int Height,
+    int GMuxer::CreateVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
-        auto VideoCodecID = FormatContext->GetHandle()->oformat->video_codec;
-
         if (AV_CODEC_ID_NONE == CodecID)
         {
             CodecID = FormatContext->GetHandle()->oformat->video_codec;
@@ -128,32 +121,51 @@ namespace GMultiMedia
             return -1;
         }
 
-        VideoEncoder = new GEncoder(VideoCodecID);
-        if (!VideoEncoder)
-            return -1;
-
-        if (!VideoEncoder->GetCodecContext()->GetHandle())
+        GEncoder *Encoder = new GEncoder(CodecID);
+        if (!Encoder)
             return -1;
 
         /* Resolution must be a multiple of two. */
-        VideoEncoder->SetWidth(Width);
-        VideoEncoder->SetHeight(Height);
-        VideoEncoder->SetTimeBase(TimeBase);
-        VideoEncoder->SetGopSize(GopSize);
+        Encoder->SetWidth(Width);
+        Encoder->SetHeight(Height);
+        Encoder->SetTimeBase(TimeBase);
+        Encoder->SetGopSize(GopSize);
         // 不设置会报错: Invalid video pixel format: -1
-        VideoEncoder->SetPixelFormat(PixelFormat);
+        Encoder->SetPixelFormat(PixelFormat);
 
-        if (VideoEncoder->GetCodecID() == AV_CODEC_ID_MPEG2VIDEO) {
+        if (Encoder->GetCodecID() == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
-            VideoEncoder->SetMaxBFrames(MaxBFrames);
+            Encoder->SetMaxBFrames(MaxBFrames);
         }
 
-        if (VideoEncoder->GetCodecID() == AV_CODEC_ID_MPEG1VIDEO) {
+        if (Encoder->GetCodecID() == AV_CODEC_ID_MPEG1VIDEO) {
             /* Needed to avoid using macroblocks in which some coeffs overflow.
              * This does not happen with normal video, it just happens here as
              * the motion of the chroma plane does not match the luma plane. */
-            VideoEncoder->SetMaxBDecision(MaxBDecision);
+            Encoder->SetMaxBDecision(MaxBDecision);
         }
+
+        /*
+         * 添加 global header
+         */
+        if (NeedGlobalHeader())
+        {
+            Encoder->AddGlobalHeader();
+        }
+
+        /*
+         * 打开编码器
+         */
+        if (Encoder->CodecOpen2())
+        {
+            return -1;
+        }
+
+        Encoders.Append(Encoder);
+        /*
+         * 给流创建Frame
+         */
+        Frames.Append(AllocFrame(PixelFormat, Width, Height));
 
         return 0;
     }
@@ -164,8 +176,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(VideoEncoder, FormatContext, GetGStream(StreamIndex), nullptr, VideoEncoder->GetPacket());
-        return WriteFrame(VideoEncoder, FormatContext, GetGStream(StreamIndex), frame, VideoEncoder->GetPacket());
+            return WriteFrame(Encoders[StreamIndex], FormatContext, GetGStream(StreamIndex), nullptr, Encoders[StreamIndex]->GetPacket());
+        return WriteFrame(Encoders[StreamIndex], FormatContext, GetGStream(StreamIndex), frame, Encoders[StreamIndex]->GetPacket());
     }
 
     int GMuxer::WriteAudioFrame(int StreamIndex, GFrame *frame)
@@ -221,19 +233,8 @@ namespace GMultiMedia
         return FormatContext->WriteTrailer();
     }
 
-    int GMuxer::AllocVideoFrame()
-    {
-        VideoFrame =  AllocFrame(VideoEncoder->GetPixelFormat(),
-                                    VideoEncoder->GetWidth(),
-                                    VideoEncoder->GetHeight());
-        return 0;
-    }
-
     int GMuxer::AllocVideoTmpFrame(enum AVPixelFormat PixelFormat)
     {
-        VideoTmpFrame =  AllocFrame(PixelFormat,
-                                    VideoEncoder->GetWidth(),
-                                    VideoEncoder->GetHeight());
         return 0;
     }
 
@@ -255,10 +256,6 @@ namespace GMultiMedia
         return 0;
     }
 
-    GFrame* GMuxer::GetVideoFrame()
-    {
-        return VideoFrame;
-    }
 
     GFrame* GMuxer::GetAudioFrame()
     {
@@ -276,12 +273,12 @@ namespace GMultiMedia
         return AudioTmpFrame;
     }
 
-    GFrame *GMuxer::AllocFrame()
-    {
-        return AllocFrame(VideoEncoder->GetPixelFormat(),
-                          VideoEncoder->GetWidth(),
-                          VideoEncoder->GetHeight());
-    }
+   //GFrame *GMuxer::AllocFrame()
+   //{
+   //    return AllocFrame(VideoEncoder->GetPixelFormat(),
+   //                      VideoEncoder->GetWidth(),
+   //                      VideoEncoder->GetHeight());
+   //}
 
     GFrame *GMuxer::AllocFrame(enum AVPixelFormat pix_fmt, int width, int height)
     {
@@ -329,11 +326,6 @@ namespace GMultiMedia
         }
 
         return frame;
-    }
-
-    int GMuxer::OpenVideoCodec()
-    {
-        return VideoEncoder->CodecOpen2();
     }
 
     int GMuxer::OpenAudioCodec()
@@ -395,10 +387,10 @@ namespace GMultiMedia
         AudioNextPts += pts;
     }
 
-    GBool GMuxer::HasMoreVideoFrames(GInt64 ts_b)
+    GBool GMuxer::HasMoreVideoFrames(int StreamIndex, GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetVideoNextPts(), VideoEncoder->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetVideoNextPts(), Encoders[StreamIndex]->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
@@ -411,10 +403,10 @@ namespace GMultiMedia
         return true;
     }
 
-    GBool GMuxer::IsVideoNext()
+    GBool GMuxer::IsVideoNext(int StreamIndex)
     {
-        if (av_compare_ts(GetVideoNextPts(), VideoEncoder->GetTimeBase(),
-                          GetAudioNextPts(), VideoEncoder->GetTimeBase()) <= 0)
+        if (av_compare_ts(GetVideoNextPts(), Encoders[StreamIndex]->GetTimeBase(),
+                          GetAudioNextPts(), Encoders[StreamIndex]->GetTimeBase()) <= 0)
             return true;
         return false;
     }
@@ -441,70 +433,33 @@ namespace GMultiMedia
         return FormatContext->HasAudioCodec();
     }
 
-    int GMuxer::InitVideo(enum AVCodecID CodecID, int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
+    int GMuxer::AddVideoStream(enum AVCodecID CodecID, int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
         int ret = 0;
-
+        /*
+         * 1. 创建流
+         */
         GStream *Stream = NewStream();
         if (!Stream)
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
-
         Stream->SetTimeBase(FrameRate);
 
         /*
          * 3. 分配CodecContext
          */
-        if (AddVideoCodecContext(CodecID, BitRate, Width, Height, Stream->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
+        if (CreateVideoEncoder(CodecID, BitRate, Width, Height, Stream->GetTimeBase(), PixelFormat, GopSize,  MaxBFrames, MaxBDecision))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
 
         /*
-         * 4. global header
-         */
-        VideoAddGlobalHeader();
-
-        /*
-         * 5. 打开codec
-         */
-        ret = OpenVideoCodec();
-        if (ret < 0) {
-            // fprintf(stderr, "Could not open video codec: %s\n", av_err2str(ret));
-            return -1;
-        }
-
-        /*
-        * 5. 分配Frame
-        */
-        AllocVideoFrame();
-        /* allocate and init a reusable frame */
-        if (!GetVideoFrame()) {
-            fprintf(stderr, "Could not allocate video frame\n");
-            return -1;
-        }
-
-        /*
-         * 6. 分配Tmp Frame
-         */
-        /* If the output format is not YUV420P, then a temporary YUV420P
-         * picture is needed too. It is then converted to the required
-         * output format. */
-        if (VideoEncoder->GetPixelFormat() != PixelFormat) {
-            AllocVideoTmpFrame(PixelFormat);
-            if (!GetVideoTmpFrame()) {
-                fprintf(stderr, "Could not allocate temporary video frame\n");
-                return -1;
-            }
-        }
-
-        /*
          * 7. 拷贝流参数到muxer
          */
-        ret = Stream->CodecParametersFromContext(GetVideoCodecContext());
+        ret = Stream->CodecParametersFromContext(Encoders.Last()->GetCodecContext());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
             return -1;
@@ -512,7 +467,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::InitAudio(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate)
+    int GMuxer::AddAudioStream(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate)
     {
         int ret = 0;
         int nb_samples = 0;
@@ -612,25 +567,10 @@ namespace GMultiMedia
             printf("do not need global header\n");
     }
 
-    void GMuxer::VideoAddGlobalHeader()
-    {
-        /* Some formats want stream headers to be separate. */
-        if (NeedGlobalHeader())
-        {
-            printf("need global header\n");
-            if (VideoEncoder->GetCodecContext())
-                VideoEncoder->AddGlobalHeader();
-        }
-        else
-            printf("do not need global header\n");
-    }
-
     void GMuxer::Free()
     {
-        delete VideoEncoder;
         delete AudioEncoder;
 
-        VideoFrame->Free();
         VideoTmpFrame->Free();
         SwsContext->Free();
 
@@ -663,10 +603,10 @@ namespace GMultiMedia
 
     GFrame *GMuxer::GetVideoFrame2(GFrame *frame)
     {
-        GFrame *VideoFrame = GetVideoFrame();
+        GFrame *VideoFrame;//= GetVideoFrame();
 
         /* check if we want to generate more frames */
-        if (!HasMoreVideoFrames(10))
+        if (!HasMoreVideoFrames(0, 10))
         {
             printf("return NULL;\n");
             return NULL;
@@ -805,5 +745,10 @@ namespace GMultiMedia
     GEncoder* GMuxer::GetAudioEncoder(enum AVCodecID CodecID)
     {
         return AudioEncoders[CodecID];
+    }
+
+    GFrame *GMuxer::GetFrame(int StreamIndex) const
+    {
+        return Frames[StreamIndex];
     }
 }
