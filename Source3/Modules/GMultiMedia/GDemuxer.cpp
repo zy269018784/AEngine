@@ -118,7 +118,10 @@ namespace GMultiMedia
                 /*
                  * 打开编码器
                  */
-                Decoder->CodecOpen2();
+                if (0 != Decoder->CodecOpen2())
+                {
+                    fprintf(stderr, "GDecoder::CodecOpen2() failed\n");
+                }
 
                 VideoDecoders[StreamIndex] = new GDecoder(CodecID);
             }
@@ -150,7 +153,10 @@ namespace GMultiMedia
                 /*
                  * 打开编码器
                  */
-                Decoder->CodecOpen2();
+                if (0 != Decoder->CodecOpen2())
+                {
+                    fprintf(stderr, "GDecoder::CodecOpen2() failed\n");
+                }
 
                 AudioDecoders[StreamIndex] = new GDecoder(CodecID);
             }
