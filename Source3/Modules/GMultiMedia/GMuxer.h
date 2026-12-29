@@ -106,7 +106,7 @@ namespace GMultiMedia
         void AddAudioNextPts(GInt64 pts);
 
         GBool HasMoreVideoFrames(int StreamIndex, GInt64 ts_b);
-        GBool HasMoreAudioFrames(GInt64 ts_b);
+        GBool HasMoreAudioFrames(int StreamIndex,GInt64 ts_b);
 
         GBool IsVideoNext(int StreamIndex);
 

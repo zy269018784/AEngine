@@ -67,7 +67,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 static GFrame *get_audio_frame(OutputStream *ost)
 {
     /* check if we want to generate more frames */
-    if (!Muxer->HasMoreAudioFrames(STREAM_DURATION))
+    if (!Muxer->HasMoreAudioFrames(1, STREAM_DURATION))
         return NULL;
 
     GFrame *frame1 = Muxer->GetAudioTmpFrame();
