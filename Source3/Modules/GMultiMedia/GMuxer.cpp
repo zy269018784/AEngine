@@ -174,17 +174,7 @@ namespace GMultiMedia
         return 0;
     }
 
-    int GMuxer::WriteVideoFrame(int StreamIndex, GFrame *frame)
-    {
-        /*
-         * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
-         */
-        if (!frame)
-            return WriteFrame(Encoders[StreamIndex], FormatContext, GetGStream(StreamIndex), nullptr, Encoders[StreamIndex]->GetPacket());
-        return WriteFrame(Encoders[StreamIndex], FormatContext, GetGStream(StreamIndex), frame, Encoders[StreamIndex]->GetPacket());
-    }
-
-    int GMuxer::WriteAudioFrame(int StreamIndex, GFrame *frame)
+    int GMuxer::WriteFrame(int StreamIndex, GFrame *frame)
     {
         /*
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
