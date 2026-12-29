@@ -21,49 +21,7 @@ namespace GMultiMedia
     {
         delete FormatContext;
     }
-#if 0
 
-    int GMuxer::AddVideoStream(int TimeBase)
-    {
-        GStream** Stream = &VideoStream;
-        if (!Stream[0])
-        {
-            Stream[0] = new GStream;
-            Stream[0]->NewStream(FormatContext);
-
-            if (!Stream[0]->GetHandle())
-                return -1;
-
-            Stream[0]->SetTimeBase(TimeBase);
-        }
-        return 0;
-    }
-#endif
-    int GMuxer::AddAudioStream(int TimeBase)
-    {
-        GStream** Stream = &AudioStream;
-        if (!Stream[0])
-        {
-            Stream[0] = new GStream;
-            Stream[0]->NewStream(FormatContext);
-
-            if (!Stream[0]->GetHandle())
-                return -1;
-
-            Stream[0]->SetTimeBase(TimeBase);
-        }
-        return 0;
-    }
-
-    //GStream *GMuxer::GetVideoStream()
-    //{
-    //    return VideoStream;
-    //}
-
-    GStream *GMuxer::GetAudioStream()
-    {
-        return AudioStream;
-    }
 
     GCodec *GMuxer::GetVideoCodec()
     {
@@ -216,8 +174,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(AudioEncoder, FormatContext, AudioStream, nullptr, AudioEncoder->GetPacket());
-        return WriteFrame(AudioEncoder, FormatContext, AudioStream, frame, AudioEncoder->GetPacket());
+            return WriteFrame(AudioEncoder, FormatContext, GetGStream(StreamIndex), nullptr, AudioEncoder->GetPacket());
+        return WriteFrame(AudioEncoder, FormatContext, GetGStream(StreamIndex), frame, AudioEncoder->GetPacket());
     }
 
     int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx,  GStream *st, GFrame *frame, GPacket *pkt)
@@ -486,14 +444,7 @@ namespace GMultiMedia
     int GMuxer::InitVideo(enum AVCodecID CodecID, int BitRate, int Width, int Height,  int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision)
     {
         int ret = 0;
-        /*
-         * 2. 分配Stream
-         */
-        //if (AddVideoStream(FrameRate))
-        //{
-        //    fprintf(stderr, "Could not allocate stream\n");
-        //    return -1;
-        //}
+
         GStream *Stream = NewStream();
         if (!Stream)
         {
@@ -566,23 +517,14 @@ namespace GMultiMedia
         int ret = 0;
         int nb_samples = 0;
 
-        /*
-         * 1. 分配Packet
-         */
-        //AllocAudioPacket();
-        //if (!GetAudioPacket()) {
-        //    fprintf(stderr, "Could not allocate AVPacket\n");
-        //    return -1;
-        //}
-
-        /*
-         * 2. 分配Stream
-         */
-        if (AddAudioStream(FrameRate))
+        GStream *Stream = NewStream();
+        if (!Stream)
         {
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
+
+        Stream->SetTimeBase(FrameRate);
 
         /*
          * 3. 分配CodecContext
@@ -626,7 +568,7 @@ namespace GMultiMedia
         /*
          * 7. 拷贝流参数到muxer
          */
-        ret = GetAudioStream()->CodecParametersFromContext(GetAudioCodecContext()->GetHandle());
+        ret = Stream->CodecParametersFromContext(GetAudioCodecContext()->GetHandle());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
             return -1;

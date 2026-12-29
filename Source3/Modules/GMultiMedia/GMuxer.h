@@ -42,10 +42,6 @@ namespace GMultiMedia
     public:
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
-        //int AddVideoStream(int TimeBase);
-        int AddAudioStream(int TimeBase);
-        //GStream *GetVideoStream();
-        GStream *GetAudioStream();
         GCodec *GetVideoCodec();
         GCodec *GetAudioCodec();
         GCodecContext *GetVideoCodecContext();
@@ -162,8 +158,6 @@ namespace GMultiMedia
     private:
         GFormatContext *FormatContext = nullptr;
 
-       // GStream *VideoStream = nullptr;
-        GStream *AudioStream = nullptr;
         GFrame *VideoFrame = nullptr;
         GFrame *VideoTmpFrame = nullptr;
         GFrame *AudioFrame = nullptr;
@@ -178,6 +172,9 @@ namespace GMultiMedia
         GEncoder *VideoEncoder = nullptr;
         GEncoder *AudioEncoder = nullptr;
 
+        /*
+         * 所有的流
+         */
         GVector<GStream *> Streams;
 
         /*
