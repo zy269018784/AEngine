@@ -273,10 +273,10 @@ namespace GMultiMedia
     int GRemuxer::RemuxTranscode()
     {
         int ret = 0;
+        int64_t VideoPts = 0;
+        int64_t AudioPts = 0;
 
         av_dump_format(Muxer->GetFormatContext()->GetHandle(), 0, DstFile.ConstStr(), 1);
-
-       // GPacket *pkt = new GPacket();
 
         std::unique_ptr<GPacket> pkt(new GPacket());
 
@@ -287,16 +287,16 @@ namespace GMultiMedia
         }
         Demuxer->SeekFile(0, INT64_MIN, 0, INT64_MAX, 0);
         Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
-       // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
+        // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
 
         DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
             if (!Frame)
                 return -1;
-            // 处理编码数据
+            // 处理解码数据
             return 0;
         };
 
-        EncodedDataHandle EncodedDataCallback= [](GPacket* Pkt) -> int {
+        EncodedDataHandle EncodedDataCallback = [](GPacket* Pkt) -> int {
             if (!Pkt)
                 return -1;
             // 处理编码数据
@@ -308,6 +308,7 @@ namespace GMultiMedia
             fprintf(stderr, "Error occurred when opening output file\n");
             return -1;
         }
+
         while (1) {
             AVStream *InStream, *OutStream;
             int SrcStreamIndex = -1;
@@ -318,34 +319,31 @@ namespace GMultiMedia
             enum AVCodecID DstCodecID = AV_CODEC_ID_NONE;
 
             ret = Demuxer->ReadFrame(pkt.get());
-            if (AVERROR_EOF == ret)
-            {
+            if (AVERROR_EOF == ret) {
                 printf("end of file\n");
                 break;
-            }
-            else if (ret < 0)
-            {
+            } else if (ret < 0) {
                 fprintf(stderr, "Error Read Frame: %d\n", ret);
                 break;
             }
             SrcStreamIndex = pkt->GetStreamIndex();
 
-            InStream  = Demuxer->GetStream(SrcStreamIndex);
+            InStream = Demuxer->GetStream(SrcStreamIndex);
             if (SrcStreamIndex >= stream_mapping_size ||
-                stream_mapping[SrcStreamIndex] < 0)
-            {
+                stream_mapping[SrcStreamIndex] < 0) {
                 pkt->Unref();
                 continue;
             }
+
             /*
              * 获取目标编码ID
              */
             DstCodecID = SrcStreamIndex2DstCodecID[SrcStreamIndex];
+
             /*
              * 需要转码
              */
-            if (AV_CODEC_ID_NONE != DstCodecID)
-            {
+            if (AV_CODEC_ID_NONE != DstCodecID) {
                 //printf("need transcode\n");
                 /*
                  * 获取流的解码器
@@ -364,25 +362,31 @@ namespace GMultiMedia
                  */
                 OutStream = Muxer->GetStream(DstStreamIndex);
 
-                if (InStream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
-                {
+                if (InStream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
                     Encoder = Muxer->GetVideoEncoder(DstCodecID);
-                } else if (InStream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO)
-                {
+                } else if (InStream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
                     Encoder = Muxer->GetAudioEncoder(DstCodecID);
                 }
 
-                if (Encoder)
-                {
+                if (Encoder) {
                     /*
                      * Frame是解码后的数据
                      */
                     Frame = Decoder->GetFrame();
-                    if (!Frame)
-                    {
+                    if (!Frame) {
                         fprintf(stderr, "Frame is nullptr\n");
                         return -1;
                     }
+
+                    /*
+                     * 强制设置帧的 PTS，编码器需要有效时间戳
+                     */
+                    if (InStream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
+                        Frame->SetPTS(VideoPts++);
+                    } else if (InStream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
+                        Frame->SetPTS(AudioPts++);
+                    }
+
                     /*
                      * 把Frame转码后保存到pkt
                      */
@@ -415,8 +419,7 @@ namespace GMultiMedia
             /*
              * 不需要转码直接写
              */
-            else
-            {
+            else {
                 //printf("not need transcode\n");
                 DstStreamIndex = stream_mapping[SrcStreamIndex];
                 pkt->SetStreamIndex(DstStreamIndex);
@@ -440,12 +443,10 @@ namespace GMultiMedia
         }
 
         ret = Muxer->WriteTrailer();
-
         Muxer->AvioClosep();
 
         return 0;
     }
-
     int GRemuxer::Remux(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID)
     {
         this->DstFile = DstFile;
