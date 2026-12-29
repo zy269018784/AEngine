@@ -116,9 +116,19 @@ namespace GMultiMedia
         Handle->max_b_frames = Count;
     }
 
+    int GCodecContext::GetMaxBFrames() const
+    {
+        return Handle->max_b_frames;
+    }
+
     void GCodecContext::SetMaxBDecision(int Count)
     {
         Handle->mb_decision = Count;
+    }
+
+    int GCodecContext::GetMaxBDecision() const
+    {
+        return Handle->mb_decision;
     }
 
     void GCodecContext::SetGopSize(int Size)

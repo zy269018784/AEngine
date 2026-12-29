@@ -97,7 +97,11 @@ namespace GMultiMedia
                     /*
                      * 添加音频编码器
                      */
-                    //Muxer->AddAudioEncoder(AudioCodecID);
+                    Muxer->AddAudioEncoder(AudioCodecID,
+                        stream->codecpar->bit_rate,
+                        stream->codecpar->sample_rate,
+                        &stream->codecpar->ch_layout);
+
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Audio Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
@@ -110,7 +114,13 @@ namespace GMultiMedia
                     /*
                      * 添加视频编码器
                      */
-                    //Muxer->AddVideoEncoder(VideoCodecID);
+                    Muxer->AddVideoEncoder(VideoCodecID,
+                        stream->codecpar->bit_rate,
+                        stream->codecpar->width,
+                        stream->codecpar->height,
+                        stream->time_base,
+                        (AVPixelFormat)stream->codecpar->format,
+                        12);
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Video Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);

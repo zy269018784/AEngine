@@ -156,8 +156,9 @@ namespace GMultiMedia
 
         int InterleavedWriteFrame(GPacket *pkt);
 
-        int AddVideoEncoder(enum AVCodecID CodecID);
-        int AddAudioEncoder(enum AVCodecID CodecID);
+        int AddVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
+                   AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize);
+        int AddAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
     private:
         GFormatContext *FormatContext = nullptr;
 

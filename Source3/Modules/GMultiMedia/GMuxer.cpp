@@ -158,7 +158,7 @@ namespace GMultiMedia
 
         if (AV_CODEC_ID_NONE == CodecID)
         {
-            CodecID = FormatContext->GetHandle()->oformat->audio_codec;
+            CodecID = FormatContext->GetHandle()->oformat->video_codec;
         }
         /*
          * 不支持编码
@@ -800,17 +800,88 @@ namespace GMultiMedia
         return FormatContext->InterleavedWriteFrame(pkt);
     }
 
-    int GMuxer::AddVideoEncoder(enum AVCodecID CodecID)
+    int GMuxer::AddVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
+                   AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize)
     {
         GEncoder *Encoder = new GEncoder(CodecID);
+        Encoder->SetBitRate(BitRate);
+        Encoder->SetWidth(Width);
+        Encoder->SetHeight(Height);
+        Encoder->SetTimeBase(TimeBase);
+        Encoder->SetGopSize(GopSize);
+        Encoder->SetPixelFormat(PixelFormat);
+        printf("AddVideoEncoder CodecID=%d /%d, BitRate=%d, Width=%d, Height=%d, TimeBase=%d/%d, PixelFormat=%d, GopSize=%d\n",
+         (int)CodecID, (int)Encoder->GetCodecID(),
+         BitRate, Width, Height,
+         TimeBase.num, TimeBase.den,
+         (int)PixelFormat, GopSize);
+        printf("MaxBFrames = %d, MaxBDecision =  %d\n", Encoder->GetCodecContext()->GetMaxBFrames(), Encoder->GetCodecContext()->GetMaxBDecision());
+        if (CodecID == AV_CODEC_ID_MPEG2VIDEO) {
+            /* just for testing, we also add B-frames */
+            VideoEncoder->SetMaxBFrames(Encoder->GetCodecContext()->GetMaxBFrames());
+        }
+
+        if (CodecID == AV_CODEC_ID_MPEG1VIDEO) {
+            /* Needed to avoid using macroblocks in which some coeffs overflow.
+             * This does not happen with normal video, it just happens here as
+             * the motion of the chroma plane does not match the luma plane. */
+            VideoEncoder->SetMaxBDecision(Encoder->GetCodecContext()->GetMaxBDecision());
+        }
+
         Encoder->CodecOpen2();
         VideoEncoders[CodecID] = Encoder;
         return 0;
     }
 
-    int GMuxer::AddAudioEncoder(enum AVCodecID CodecID)
+    int GMuxer::AddAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
+        int ret = 0;
         GEncoder *Encoder = new GEncoder(CodecID);
+
+        printf("CodecID=%d, BitRate=%d, SampleRate=%d, nb_channels=%d\n", (int)CodecID, BitRate, SampleRate, Layout->nb_channels);
+
+        Encoder->SetBitRate(BitRate);
+
+        const void *codec_config;
+        //c->SetBitRate(64000);
+        int out_num_configs = 0;
+        ret = Encoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
+        if (ret < 0)
+        {
+            fprintf(stderr, "Failed to get supported sample formats\n");
+            return -1;
+        }
+
+        const int *supported_sampleformats = (const int *)codec_config;
+        for (int i = 0; i < out_num_configs; i++) {
+            printf("supported_sampleformats %d\n", supported_sampleformats[i]);
+        }
+        //Encoder->SetTimeBase(25);
+        Encoder->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
+
+        ret = Encoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
+        if (ret < 0) {
+            fprintf(stderr, "Failed to get supported sample rates\n");
+            return -1;
+        }
+        if (codec_config) {
+            const int *supported_samplerates = (const int *)codec_config;
+
+            Encoder->SetSampleRate(supported_samplerates[0]);
+            for (int i = 0; i < out_num_configs; i++) {
+                printf("supported_samplerates %d\n", supported_samplerates[i]);
+                if (supported_samplerates[i] == SampleRate)
+                    Encoder->SetSampleRate(SampleRate);
+            }
+        } else {
+            Encoder->SetSampleRate(SampleRate);
+        }
+
+        /*
+         * Encoder requires channel layout to be set
+         */
+        Encoder->ChannelLayoutCopy(Layout);
+
         Encoder->CodecOpen2();
         AudioEncoders[CodecID] = Encoder;
         return 0;

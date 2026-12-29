@@ -43,7 +43,9 @@ namespace GMultiMedia
         void SetWidth(int Width);
         void SetHeight(int Height);
         void SetMaxBFrames(int Count);
+        int GetMaxBFrames() const;
         void SetMaxBDecision(int Count);
+        int GetMaxBDecision() const;
         void SetGopSize(int Size);
         /*
          *  encoding: Set by user.
