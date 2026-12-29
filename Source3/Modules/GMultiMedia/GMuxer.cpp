@@ -755,4 +755,9 @@ namespace GMultiMedia
     {
         return Frames[StreamIndex];
     }
+
+    GEncoder *GMuxer::GetEncoder(int StreamIndex) const
+    {
+        return Encoders[StreamIndex];
+    }
 }

@@ -150,7 +150,7 @@ namespace GMultiMedia
         GEncoder *GetAudioEncoder(enum AVCodecID CodecID);
 
         GFrame *GetFrame(int StreamIndex) const;
-
+        GEncoder *GetEncoder(int StreamIndex) const;
     private:
         GFormatContext *FormatContext = nullptr;
 
