@@ -78,6 +78,7 @@ add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/Remux.cpp
         ${PROJECT_SOURCE_DIR}/FFmpegRemux.cpp
         ${PROJECT_SOURCE_DIR}/FFmpegTranscode.cpp
+        ${PROJECT_SOURCE_DIR}/FFmpegTranscode2.cpp
         ${PROJECT_SOURCE_DIR}/GMultiMediaTranscode.cpp
 )
 
