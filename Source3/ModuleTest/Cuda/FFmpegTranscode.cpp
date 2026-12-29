@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cctype>
 #include <string>
 
 extern "C" {
@@ -25,6 +26,23 @@ static AVFormatContext *ifmt = nullptr;
 static AVFormatContext *ofmt = nullptr;
 static StreamCtx *ctxs = nullptr;
 static int nb_streams = 0;
+
+static const char *get_ext(const char *url) {
+    const char *dot = strrchr(url, '.');
+    return dot ? dot + 1 : "";
+}
+
+static int ieq(const char *a, const char *b) {
+    while (*a && *b) {
+        if (tolower((unsigned char)*a) != tolower((unsigned char)*b)) return 0;
+        ++a; ++b;
+    }
+    return *a == *b;
+}
+
+static int same_container(const char *in, const char *out) {
+    return ieq(get_ext(in), get_ext(out));
+}
 
 static int open_input(const char *url) {
     int ret = avformat_open_input(&ifmt, url, nullptr, nullptr);
@@ -81,9 +99,11 @@ static enum AVCodecID pick_audio_encoder(AVFormatContext *oc) {
     return AV_CODEC_ID_AAC;
 }
 
-static int open_output(const char *url) {
-    int ret = avformat_alloc_output_context2(&ofmt, nullptr, nullptr, url);
+static int open_output(const char *in_url, const char *out_url) {
+    int ret = avformat_alloc_output_context2(&ofmt, nullptr, nullptr, out_url);
     if (ret < 0) return ret;
+
+    int same = same_container(in_url, out_url);
 
     for (int i = 0; i < nb_streams; i++) {
         if (!ctxs[i].dec) continue;
@@ -91,33 +111,52 @@ static int open_output(const char *url) {
         if (dc->codec_type != AVMEDIA_TYPE_VIDEO && dc->codec_type != AVMEDIA_TYPE_AUDIO)
             continue;
 
-        enum AVCodecID enc_id = (dc->codec_type == AVMEDIA_TYPE_VIDEO)
-            ? pick_video_encoder(ofmt) : pick_audio_encoder(ofmt);
+        enum AVCodecID enc_id = same ? dc->codec_id :
+            (dc->codec_type == AVMEDIA_TYPE_VIDEO ? pick_video_encoder(ofmt) : pick_audio_encoder(ofmt));
         const AVCodec *enc = avcodec_find_encoder(enc_id);
         if (!enc) enc = avcodec_find_encoder(dc->codec_id);
         if (!enc) return AVERROR_ENCODER_NOT_FOUND;
 
         AVStream *ost = avformat_new_stream(ofmt, nullptr);
         AVCodecContext *ec = avcodec_alloc_context3(enc);
-        ec->width = dc->width;
-        ec->height = dc->height;
-        ec->sample_rate = dc->sample_rate;
-        av_channel_layout_copy(&ec->ch_layout, &dc->ch_layout);
 
-        if (dc->codec_type == AVMEDIA_TYPE_VIDEO) {
-            ec->pix_fmt = enc->pix_fmts ? enc->pix_fmts[0] : AV_PIX_FMT_YUV420P;
-            AVRational fr = dc->framerate;
-            if (fr.num <= 0 || fr.den <= 0) fr = AVRational{25, 1};
-            ec->time_base = av_inv_q(fr);
-            ec->framerate = fr;
-            ec->bit_rate = 2000000;
+        if (same) {
+            avcodec_parameters_to_context(ec, ifmt->streams[i]->codecpar);
+            ec->pkt_timebase = dc->pkt_timebase;
+            ec->bit_rate = dc->bit_rate;
+            ec->width = dc->width;
+            ec->height = dc->height;
+            ec->sample_rate = dc->sample_rate;
+            av_channel_layout_copy(&ec->ch_layout, &dc->ch_layout);
+            if (dc->codec_type == AVMEDIA_TYPE_VIDEO) {
+                ec->time_base = av_inv_q(dc->framerate);
+                ec->framerate = dc->framerate;
+                ec->pix_fmt = dc->pix_fmt;
+            } else {
+                ec->time_base = AVRational{1, ec->sample_rate};
+                ec->sample_fmt = dc->sample_fmt;
+            }
         } else {
-            ec->sample_fmt = enc->sample_fmts ? enc->sample_fmts[0] : AV_SAMPLE_FMT_FLTP;
-            ec->time_base = AVRational{1, ec->sample_rate};
-            ec->bit_rate = 128000;
-            if (enc_id == AV_CODEC_ID_OPUS)
-                ec->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
+            ec->width = dc->width;
+            ec->height = dc->height;
+            ec->sample_rate = dc->sample_rate;
+            av_channel_layout_copy(&ec->ch_layout, &dc->ch_layout);
+            if (dc->codec_type == AVMEDIA_TYPE_VIDEO) {
+                ec->pix_fmt = enc->pix_fmts ? enc->pix_fmts[0] : AV_PIX_FMT_YUV420P;
+                AVRational fr = dc->framerate;
+                if (fr.num <= 0 || fr.den <= 0) fr = AVRational{25, 1};
+                ec->time_base = av_inv_q(fr);
+                ec->framerate = fr;
+                ec->bit_rate = dc->bit_rate > 0 ? dc->bit_rate : 2000000;
+            } else {
+                ec->sample_fmt = enc->sample_fmts ? enc->sample_fmts[0] : AV_SAMPLE_FMT_FLTP;
+                ec->time_base = AVRational{1, ec->sample_rate};
+                ec->bit_rate = dc->bit_rate > 0 ? dc->bit_rate : 128000;
+                if (enc_id == AV_CODEC_ID_OPUS)
+                    ec->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
+            }
         }
+
         if (ofmt->oformat->flags & AVFMT_GLOBALHEADER)
             ec->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
@@ -143,7 +182,7 @@ static int open_output(const char *url) {
     }
 
     if (!(ofmt->oformat->flags & AVFMT_NOFILE)) {
-        ret = avio_open(&ofmt->pb, url, AVIO_FLAG_WRITE);
+        ret = avio_open(&ofmt->pb, out_url, AVIO_FLAG_WRITE);
         if (ret < 0) return ret;
     }
     return avformat_write_header(ofmt, nullptr);
@@ -266,7 +305,7 @@ static void flush_all() {
 int FFmpegTranscode(int argc, char **argv) {
     if (argc < 3) return 1;
     if (open_input(argv[1]) < 0) return 1;
-    if (open_output(argv[2]) < 0) return 1;
+    if (open_output(argv[1], argv[2]) < 0) return 1;
 
     AVPacket *pkt = av_packet_alloc();
     AVFrame *frame = av_frame_alloc();
