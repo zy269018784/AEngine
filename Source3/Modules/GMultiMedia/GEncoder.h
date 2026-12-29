@@ -133,8 +133,11 @@ namespace GMultiMedia
         int ReceiveFrame(GFrame *frame);
     private:
         GCodecContext *CodecContext = nullptr;
-        enum AVCodecID CodecID;
+        //enum AVCodecID CodecID;
         GCodec *Codec = nullptr;
+        /*
+         * 编码后的数据
+         */
         GPacket *Packet = nullptr;
     };
 }

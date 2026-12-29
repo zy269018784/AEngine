@@ -148,6 +148,7 @@ namespace GMultiMedia
          * Encoder requires channel layout to be set
          */
         AudioEncoder->ChannelLayoutCopy(Layout);
+
         return 0;
     }
 
@@ -205,8 +206,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(VideoEncoder, FormatContext, VideoStream, nullptr, VideoPacket);
-        return WriteFrame(VideoEncoder, FormatContext, VideoStream, frame, VideoPacket);
+            return WriteFrame(VideoEncoder, FormatContext, VideoStream, nullptr, VideoEncoder->GetPacket());
+        return WriteFrame(VideoEncoder, FormatContext, VideoStream, frame, VideoEncoder->GetPacket());
     }
 
     int GMuxer::WriteAudioFrame(GFrame *frame)
@@ -215,8 +216,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(AudioEncoder, FormatContext, AudioStream, nullptr, AudioPacket);
-        return WriteFrame(AudioEncoder, FormatContext, AudioStream, frame, AudioPacket);
+            return WriteFrame(AudioEncoder, FormatContext, AudioStream, nullptr, AudioEncoder->GetPacket());
+        return WriteFrame(AudioEncoder, FormatContext, AudioStream, frame, AudioEncoder->GetPacket());
     }
 
     int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx,  GStream *st, GFrame *frame, GPacket *pkt)
@@ -315,38 +316,6 @@ namespace GMultiMedia
     GFrame* GMuxer::GetAudioTmpFrame()
     {
         return AudioTmpFrame;
-    }
-
-    int GMuxer::AllocVideoPacket()
-    {
-        if (!VideoPacket)
-        {
-            VideoPacket = new GPacket();
-            VideoPacket->Alloc();
-            return 0;
-        }
-        return -1;
-    }
-
-    GPacket *GMuxer::GetVideoPacket()
-    {
-        return VideoPacket;
-    }
-
-    int GMuxer::AllocAudioPacket()
-    {
-        if (!AudioPacket)
-        {
-            AudioPacket = new GPacket();
-            AudioPacket->Alloc();
-            return 0;
-        }
-        return -1;
-    }
-
-    GPacket *GMuxer::GetAudioPacket()
-    {
-        return AudioPacket;
     }
 
     GFrame *GMuxer::AllocFrame()
@@ -520,11 +489,11 @@ namespace GMultiMedia
         /*
          * 1. 分配Packet
          */
-        AllocVideoPacket();
-        if (!GetVideoPacket()) {
-            fprintf(stderr, "Could not allocate AVPacket\n");
-            return -1;
-        }
+        //AllocVideoPacket();
+        //if (!GetVideoPacket()) {
+        //    fprintf(stderr, "Could not allocate AVPacket\n");
+        //    return -1;
+        //}
 
         /*
          * 2. 分配Stream
@@ -601,11 +570,11 @@ namespace GMultiMedia
         /*
          * 1. 分配Packet
          */
-        AllocAudioPacket();
-        if (!GetAudioPacket()) {
-            fprintf(stderr, "Could not allocate AVPacket\n");
-            return -1;
-        }
+        //AllocAudioPacket();
+        //if (!GetAudioPacket()) {
+        //    fprintf(stderr, "Could not allocate AVPacket\n");
+        //    return -1;
+        //}
 
         /*
          * 2. 分配Stream
@@ -721,12 +690,10 @@ namespace GMultiMedia
         delete AudioEncoder;
 
         VideoFrame->Free();
-        VideoPacket->Free();
         VideoTmpFrame->Free();
         SwsContext->Free();
 
         AudioFrame->Free();
-        AudioPacket->Free();
         AudioTmpFrame->Free();
         SwrContext->Free();
 
@@ -815,12 +782,7 @@ namespace GMultiMedia
         Encoder->SetTimeBase(TimeBase);
         Encoder->SetGopSize(GopSize);
         Encoder->SetPixelFormat(PixelFormat);
-        printf("AddVideoEncoder CodecID=%d /%d, BitRate=%d, Width=%d, Height=%d, TimeBase=%d/%d, PixelFormat=%d, GopSize=%d\n",
-         (int)CodecID, (int)Encoder->GetCodecID(),
-         BitRate, Width, Height,
-         TimeBase.num, TimeBase.den,
-         (int)PixelFormat, GopSize);
-        printf("MaxBFrames = %d, MaxBDecision =  %d\n", Encoder->GetCodecContext()->GetMaxBFrames(), Encoder->GetCodecContext()->GetMaxBDecision());
+
         if (CodecID == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
             Encoder->SetMaxBFrames(Encoder->GetMaxBFrames());

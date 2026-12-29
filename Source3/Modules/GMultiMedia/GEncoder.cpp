@@ -3,10 +3,10 @@
 namespace GMultiMedia
 {
     GEncoder::GEncoder(enum AVCodecID InCodecID, GObject* Parent)
-        : CodecID(InCodecID), GObject(Parent)
+        :  GObject(Parent)
     {
         Codec = new GCodec();
-        Codec->FindEncoder(CodecID);
+        Codec->FindEncoder(InCodecID);
 
         CodecContext = new GCodecContext();
         CodecContext->Alloc(Codec);
@@ -77,9 +77,19 @@ namespace GMultiMedia
         CodecContext->SetMaxBFrames(Count);
     }
 
+    int GEncoder::GetMaxBFrames() const
+    {
+        return CodecContext->GetMaxBFrames();
+    }
+
     void GEncoder::SetMaxBDecision(int Count)
     {
         CodecContext->SetMaxBDecision(Count);
+    }
+
+    int GEncoder::GetMaxBDecision() const
+    {
+        return CodecContext->GetMaxBDecision();
     }
 
     void GEncoder::SetGopSize(int Size)

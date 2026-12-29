@@ -95,10 +95,6 @@ namespace GMultiMedia
         GFrame* GetVideoTmpFrame();
         GFrame* GetAudioTmpFrame();
 
-        int AllocVideoPacket();
-        GPacket *GetVideoPacket();
-        int AllocAudioPacket();
-        GPacket *GetAudioPacket();
 
         int OpenVideoCodec();
         int OpenAudioCodec();
@@ -173,9 +169,6 @@ namespace GMultiMedia
         GFrame *AudioFrame = nullptr;
         GFrame *AudioTmpFrame = nullptr;
 
-        GPacket *AudioPacket = nullptr;
-        GPacket *VideoPacket = nullptr;
-
         GSwrContext *SwrContext = nullptr;
         GSwsContext *SwsContext = nullptr;
 
@@ -187,8 +180,18 @@ namespace GMultiMedia
 
         GVector<GStream *> Streams;
 
+        /*
+         * 一个流一个Encoder
+         */
         GMap<enum AVCodecID, GEncoder *> VideoEncoders;
         GMap<enum AVCodecID, GEncoder *> AudioEncoders;
+
+        /*
+         * first: Stream Index
+         */
+        GMap<int, GEncoder *> Encoders;
+        GMap<int, GEncoder *> VideoEncoders2;
+        GMap<int, GEncoder *> AudioEncoders2;
     };
 }
 
