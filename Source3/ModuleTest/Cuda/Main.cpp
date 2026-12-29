@@ -26,9 +26,10 @@ int DemuxMux(int argc, char **argv);
 int Remux(int argc, char **argv);
 int FFMpegRemux(int argc, char **argv);
 int FFmpegTranscode(int argc, char **argv);
+int GMultiMediaTranscode(int argc, char **argv);
 int main(int argc, char **argv)
 {
-
+    return GMultiMediaTranscode(argc, argv);
     return Remux(argc, argv);
     return FFmpegTranscode(argc, argv);
 
