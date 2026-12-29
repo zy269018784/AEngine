@@ -10,6 +10,9 @@ namespace GMultiMedia
 
         CodecContext = new GCodecContext();
         CodecContext->Alloc(Codec);
+
+        Packet = new GPacket();
+        Packet->Alloc();
     }
 
     GEncoder::~GEncoder()

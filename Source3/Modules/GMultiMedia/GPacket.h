@@ -1,7 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
-
+#include <GMath/Types/BasicTypes.h>
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -10,6 +10,7 @@ extern "C" {
 #include <libavfilter/avfilter.h>
 }
 using namespace GCore;
+using namespace GMath;
 namespace GMultiMedia
 {
     class GEXPORT GPacket : public GObject
@@ -61,7 +62,12 @@ namespace GMultiMedia
         void Unref();
         int GetStreamIndex() const;
         void SetStreamIndex(int index);
-        void SetPos(int Pos);
+        void SetPos(GInt64 Pos);
+        void SetPts(GInt64 a);
+        GInt64 GetPts() const;
+        void SetDts(GInt64 a);
+        GInt64 GetDts() const;
+
     private:
         AVPacket *Handle = nullptr;
     };

@@ -128,4 +128,9 @@ namespace GMultiMedia
     {
         Handle->pts = pts;
     }
+
+    GInt64 GFrame::GetPTS() const
+    {
+        return Handle->pts;
+    }
 }

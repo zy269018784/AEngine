@@ -18,6 +18,7 @@ namespace GMultiMedia
         GEncoder(enum AVCodecID InCodecID, GObject* Parent = nullptr);
         ~GEncoder();
         GCodec *GetCodec() const { return Codec; }
+        GPacket *GetPacket() const { return Packet; }
         GCodecContext *GetCodecContext() { return CodecContext; }
         int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback);
         int CodecOpen2(AVDictionary **options);
@@ -94,6 +95,7 @@ namespace GMultiMedia
         GCodecContext *CodecContext = nullptr;
         enum AVCodecID CodecID;
         GCodec *Codec = nullptr;
+        GPacket *Packet = nullptr;
     };
 }
 

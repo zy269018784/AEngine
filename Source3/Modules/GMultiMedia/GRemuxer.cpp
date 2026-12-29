@@ -378,20 +378,31 @@ namespace GMultiMedia
                      * Frame是解码后的数据
                      */
                     Frame = Decoder->GetFrame();
-
+                    if (!Frame)
+                    {
+                        fprintf(stderr, "Frame is nullptr\n");
+                        return -1;
+                    }
                     /*
                      * 把Frame转码后保存到pkt
                      */
-                    Encoder->EncodeFrame(Muxer->GetFormatContext(), Muxer->GetGStream(DstStreamIndex), Frame, pkt.get(), EncodedDataCallback);
+                    Encoder->EncodeFrame(Muxer->GetFormatContext(), Muxer->GetGStream(DstStreamIndex), Frame, Encoder->GetPacket(), EncodedDataCallback);
 
-                    pkt->SetStreamIndex(DstStreamIndex);
+                    Encoder->GetPacket()->SetStreamIndex(DstStreamIndex);
+
+                    if (Encoder->GetPacket()->GetPts() == AV_NOPTS_VALUE) {
+                        Encoder->GetPacket()->SetPts(Frame->GetPTS());
+                    }
+                    if (Encoder->GetPacket()->GetDts() == AV_NOPTS_VALUE) {
+                        Encoder->GetPacket()->SetDts(Frame->GetPTS());
+                    }
 
                     /* copy packet */
-                    pkt->RescaleTs(InStream->time_base, OutStream->time_base);
+                    Encoder->GetPacket()->RescaleTs(InStream->time_base, OutStream->time_base);
 
-                    pkt->SetPos(-1);
+                    Encoder->GetPacket()->SetPos(-1);
 
-                    ret = Muxer->InterleavedWriteFrame(pkt.get());
+                    ret = Muxer->InterleavedWriteFrame(Encoder->GetPacket());
                     /* pkt is now blank (av_interleaved_write_frame() takes ownership of
                      * its contents and resets pkt), so that no unreferencing is necessary.
                      * This would be different if one used av_write_frame(). */

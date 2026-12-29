@@ -136,7 +136,7 @@ namespace GMultiMedia
 
         void SetChannel(int x, int y, int Channel, int Value);
         void SetPTS(GInt64 pts);
-
+        GInt64 GetPTS() const;
         GUInt8 *GetData();
     private:
         AVFrame *Handle = nullptr;

@@ -44,8 +44,28 @@ namespace GMultiMedia
         av_packet_unref(Handle);
     }
 
-    void GPacket::SetPos(int Pos)
+    void GPacket::SetPos(GInt64 Pos)
     {
         Handle->pos = Pos;
+    }
+
+    void GPacket::SetPts(GInt64 a)
+    {
+        Handle->pts = a;
+    }
+
+    GInt64 GPacket::GetPts() const
+    {
+        return Handle->pts;
+    }
+
+    void GPacket::SetDts(GInt64 a)
+    {
+        Handle->dts = a;
+    }
+
+    GInt64 GPacket::GetDts() const
+    {
+        return Handle->dts;
     }
 }
