@@ -49,7 +49,7 @@ namespace GMultiMedia
         int CreateVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
 
-        int AddAudioCodecContext(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
+        int CreateAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
         /**
          * @brief Encode one video/audio frame and send it to the muxer.

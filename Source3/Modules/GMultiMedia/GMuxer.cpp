@@ -39,7 +39,7 @@ namespace GMultiMedia
     }
 
 
-    int GMuxer::AddAudioCodecContext(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout)
+    int GMuxer::CreateAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;
 
@@ -485,7 +485,7 @@ namespace GMultiMedia
          * 3. 分配CodecContext
          */
         AVChannelLayout CL = AV_CHANNEL_LAYOUT_STEREO;
-        if (AddAudioCodecContext(CodecID, BitRate, SampleRate, &CL))
+        if (CreateAudioEncoder(CodecID, BitRate, SampleRate, &CL))
         {
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
