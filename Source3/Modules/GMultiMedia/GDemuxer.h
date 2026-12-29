@@ -1,12 +1,12 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
+#include <GCore/Container/GVector.h>
+#include <GCore/Container/GMap.h>
 #include <GMultiMedia/GFormatContext.h>
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GStream.h>
 #include <GMultiMedia/GDecoder.h>
-
-
 
 using namespace GCore;
 namespace GMultiMedia
@@ -43,6 +43,9 @@ namespace GMultiMedia
         void DumpFormat(int index, const char *url, int is_output);
 
         AVStream *GetStream(int Index) const;
+
+        int AddVideoDecoder();
+        int AddAudioDecoder();
     private:
         //AVCodec *Handle;
         GFormatContext * FormatContext = nullptr;
@@ -50,6 +53,16 @@ namespace GMultiMedia
         //GStream *AudioStream = nullptr;
         GDecoder *VideoDecoder = nullptr;
         GDecoder *AudioDecoder = nullptr;
+        /*
+         * 每个流一个解码器
+         * first: stream index
+         * second: decoder
+         */
+        //GVector<std::pair<int, GDecoder *>> VideoDecoders;
+        // GVector<std::pair<int, GDecoder *>> AudioDecoders;
+
+        GMap<int, GDecoder *> VideoDecoders;
+        GMap<int, GDecoder *> AudioDecoders;
         int VideoStreamIndex = 0;
         int AudioStreamIndex = 0;
     };

@@ -50,6 +50,12 @@ namespace GMultiMedia
             return -1;
         }
 
+        /*
+         * 创建解码器
+         */
+        Demuxer->AddVideoDecoder();
+        Demuxer->AddAudioDecoder();
+
         Demuxer->DumpFormat(0, SrcFile.ConstStr(), 0);
 
         return 0;
@@ -65,6 +71,8 @@ namespace GMultiMedia
             fprintf(stderr, "'%s' Could not found stream", DstFile.ConstStr());
             return -1;
         }
+
+
         Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_H264, 0);
         printf("support H264 %d\n", Ret);
         Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_H265, 0);
@@ -222,6 +230,11 @@ namespace GMultiMedia
 
     //    delete pkt;
 
+        return 0;
+    }
+
+    int GRemuxer::RemuxTranscode()
+    {
         return 0;
     }
 

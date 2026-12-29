@@ -52,22 +52,11 @@ namespace GMultiMedia
         /*
          * 拷贝流的参数到codec context
          */
-        printf("debug 1\n");
         VideoDecoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
         printf("time base %d %d\n",   VideoDecoder->GetCodecContext()->GetTimeBase().den, VideoDecoder->GetCodecContext()->GetTimeBase().num);
-       // printf("FrameRate %d\n",   VideoDecoder->GetCodecContext()->GetFrameRate());
+        // printf("FrameRate %d\n",   VideoDecoder->GetCodecContext()->GetFrameRate());
         VideoDecoder->GetCodecContext()->SetTimeBase(VideoDecoder->GetCodecContext()->GetFrameRate());
-        printf("debug 2\n");
         VideoDecoder->CodecOpen2();
-        printf("debug 3\n");
-        auto cc = VideoDecoder->GetCodecContext();
-        printf("debug 4\n");
-
-       // printf("VideoDecoder = %d %d %d %d %d %d\n",
-       //     cc->GetWidth(), cc->GetHeight(),
-       //     cc->GetPixelFormat(),
-       //     cc->GetTimeBase().den, cc->GetTimeBase().num,
-       //     cc->GetFrameRate());
         return VideoStreamIndex;
     }
 
@@ -104,5 +93,68 @@ namespace GMultiMedia
     int GDeMuxer::SeekFile(int stream_index, int64_t min_ts, int64_t ts, int64_t max_ts, int flags)
     {
         return FormatContext->SeekFile(stream_index, min_ts, ts, max_ts, flags);
+    }
+
+    int GDeMuxer::AddVideoDecoder()
+    {
+        int StreamIndex = -1;
+        enum AVCodecID CodecID;
+        GDecoder *Decoder = nullptr;
+
+        for (int i = 0; i < FormatContext->GetNBStreams(); i++)
+        {
+            AVStream *st = FormatContext->GetStream(i);
+            if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
+            {
+                StreamIndex = st->index;
+                CodecID = st->codecpar->codec_id;
+                Decoder = new GDecoder(CodecID);
+
+                /*
+                 * 拷贝流的参数到codec context
+                 */
+                Decoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
+                Decoder->GetCodecContext()->SetTimeBase(Decoder->GetCodecContext()->GetFrameRate());
+                /*
+                 * 打开编码器
+                 */
+                Decoder->CodecOpen2();
+
+                VideoDecoders[StreamIndex] = new GDecoder(CodecID);
+            }
+        }
+
+        return 0;
+    }
+
+    int GDeMuxer::AddAudioDecoder()
+    {
+        int StreamIndex = -1;
+        enum AVCodecID CodecID;
+        GDecoder *Decoder = nullptr;
+
+        for (int i = 0; i < FormatContext->GetNBStreams(); i++)
+        {
+            AVStream *st = FormatContext->GetStream(i);
+            if (st->codecpar->codec_type == AVMEDIA_TYPE_AUDIO)
+            {
+                StreamIndex = st->index;
+                CodecID = st->codecpar->codec_id;
+
+                Decoder = new GDecoder(CodecID);
+
+                /*
+                 * 拷贝流的参数到codec context
+                 */
+                Decoder->GetCodecContext()->CodecParametersToContext(st->codecpar);
+                /*
+                 * 打开编码器
+                 */
+                Decoder->CodecOpen2();
+
+                AudioDecoders[StreamIndex] = new GDecoder(CodecID);
+            }
+        }
+        return 0;
     }
 }

@@ -35,6 +35,7 @@ namespace GMultiMedia
         int InitMuxer(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID);
         int InitStream();
         int Remux();
+        int RemuxTranscode();
     private:
         GDeMuxer *Demuxer = nullptr;
         GMuxer *Muxer = nullptr;
