@@ -14,5 +14,11 @@ int FFmpegTranscode2(int argc, char **argv)
     demuxr->AddAudioDecoder();
     demuxr->AddVideoDecoder();
 
+    for (int i = 0; i < demuxr->GetNBStreams(); i++)
+    {
+
+    }
+
+
     return 0;
 }

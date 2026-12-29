@@ -823,14 +823,14 @@ namespace GMultiMedia
         printf("MaxBFrames = %d, MaxBDecision =  %d\n", Encoder->GetCodecContext()->GetMaxBFrames(), Encoder->GetCodecContext()->GetMaxBDecision());
         if (CodecID == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
-            VideoEncoder->SetMaxBFrames(Encoder->GetCodecContext()->GetMaxBFrames());
+            Encoder->SetMaxBFrames(Encoder->GetMaxBFrames());
         }
 
         if (CodecID == AV_CODEC_ID_MPEG1VIDEO) {
             /* Needed to avoid using macroblocks in which some coeffs overflow.
              * This does not happen with normal video, it just happens here as
              * the motion of the chroma plane does not match the luma plane. */
-            VideoEncoder->SetMaxBDecision(Encoder->GetCodecContext()->GetMaxBDecision());
+            Encoder->SetMaxBDecision(Encoder->GetMaxBDecision());
         }
 
         Encoder->CodecOpen2();
