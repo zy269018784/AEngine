@@ -204,7 +204,7 @@ namespace GMultiMedia
         EncodedDataHandle handler = [fmt_ctx](GPacket *pkt) -> int {
             return fmt_ctx->InterleavedWriteFrame(pkt);
         };
-        return Encoder->EncodeFrame(fmt_ctx, st, frame, pkt, handler);
+        return Encoder->EncodeFrame(st, frame, pkt, handler);
     }
 
     int GMuxer::WriteFrame(int StreamIndex, FillFrameHandle Callback)

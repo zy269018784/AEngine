@@ -20,7 +20,7 @@ namespace GMultiMedia
         GCodec *GetCodec() const { return Codec; }
         GPacket *GetPacket() const { return Packet; }
         GCodecContext *GetCodecContext() { return CodecContext; }
-        int EncodeFrame(GFormatContext *FormatContext, GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback);
+        int EncodeFrame(GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback);
         void AddGlobalHeader();
     public:
         /*
