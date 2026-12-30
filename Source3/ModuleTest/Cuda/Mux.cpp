@@ -179,7 +179,8 @@ int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
     else
     {
         GFrame *frame1 = Muxer->GetAudioTmpFrame();
-        FillAudioFrame(frame1, 1);
+
+        Callback(frame1, 1);
 
         frame1->SetPTS(Muxer->GetPTS(1));
 
