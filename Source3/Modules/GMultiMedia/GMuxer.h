@@ -166,7 +166,6 @@ namespace GMultiMedia
         int AllocAudioFrame(int nb_samples);
         int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
         GFrame* GetAudioFrame();
-        GFrame* GetVideoTmpFrame();
         GFrame* GetAudioTmpFrame();
 
         GSwrContext *GetSwrContext();
@@ -200,8 +199,6 @@ namespace GMultiMedia
          */
         GMap<enum AVCodecID, GEncoder *> VideoEncoders;
         GMap<enum AVCodecID, GEncoder *> AudioEncoders;
-      //  GFrame *VideoFrame = nullptr;
-        GFrame *VideoTmpFrame = nullptr;
         GFrame *AudioFrame = nullptr;
         GFrame *AudioTmpFrame = nullptr;
 

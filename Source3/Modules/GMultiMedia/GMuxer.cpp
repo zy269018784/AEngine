@@ -256,12 +256,6 @@ namespace GMultiMedia
         return AudioFrame;
     }
 
-    GFrame* GMuxer::GetVideoTmpFrame()
-    {
-        return VideoTmpFrame;
-    }
-
-
     GFrame* GMuxer::GetAudioTmpFrame()
     {
         return AudioTmpFrame;
@@ -500,7 +494,6 @@ namespace GMultiMedia
 
     void GMuxer::Free()
     {
-        VideoTmpFrame->Free();
         SwsContext->Free();
 
         AudioFrame->Free();
