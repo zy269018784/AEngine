@@ -151,7 +151,7 @@ namespace GMultiMedia
 
         int SwrConvertAudio(int out_count);
 
-        GFrame *GetVideoFrame2(GFrame *frame);
+       // GFrame *GetVideoFrame2(GFrame *frame);
 
 
         int InterleavedWriteFrame(GPacket *pkt);

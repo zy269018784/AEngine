@@ -103,6 +103,18 @@ namespace GMultiMedia
 
         Encoders.Append(Encoder);
 
+        int nb_samples = 0;
+        //根据编码器是否支持可变帧大小走不同分支。
+        if (Encoder->GetCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
+            nb_samples = 10000;
+        else
+            nb_samples = Encoder->GetFrameSize();
+
+        Frames.Append(GMuxer::AllocAudioFrame(Encoder->GetSampleFormat(),
+                                      Encoder->GetChannelLayout(),
+                                      Encoder->GetSampleRate(),
+                                      nb_samples));
+
         return 0;
     }
 
@@ -508,7 +520,7 @@ namespace GMultiMedia
             ret = FormatContext->AvioClosep();
         return ret;
     }
-
+#if 0
     GFrame *GMuxer::GetVideoFrame2(GFrame *frame)
     {
         GFrame *VideoFrame;//= GetVideoFrame();
@@ -536,7 +548,7 @@ namespace GMultiMedia
 
         return VideoFrame;
     }
-
+#endif
     GStream *GMuxer::NewStream()
     {
         GStream *stream = FormatContext->NewStream();
