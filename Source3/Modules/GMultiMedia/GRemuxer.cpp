@@ -255,12 +255,14 @@ namespace GMultiMedia
             }
 
             DstStreamIndex = stream_mapping[SrcStreamIndex];
+
             pkt->SetStreamIndex(DstStreamIndex);
 
             OutStream = Muxer->GetStream(DstStreamIndex)->GetHandle();
 
             /* copy packet */
             pkt->RescaleTs(InStream->time_base, OutStream->time_base);
+            //printf("InStream->time_base %d %d OutStream->time_base %d %d\n", InStream->time_base.den, InStream->time_base.num, OutStream->time_base.den, OutStream->time_base.num);
 
             pkt->SetPos(-1);
 
