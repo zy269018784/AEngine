@@ -354,40 +354,11 @@ namespace GMultiMedia
         return 0;
     }
 
-    GInt64 GMuxer::GetVideoNextPts()
-    {
-        return VideoNextPts;
-    }
-
-    GInt64 GMuxer::GetAudioNextPts()
-    {
-        return AudioNextPts;
-    }
-
-    void GMuxer::SetVideoNextPts(GInt64 pts)
-    {
-        VideoNextPts = pts;
-    }
-
-    void GMuxer::SetAudioNextPts(GInt64 pts)
-    {
-        AudioNextPts = pts;
-    }
-
-    void GMuxer::AddVideoNextPts(GInt64 pts)
-    {
-        VideoNextPts += pts;
-    }
-
-    void GMuxer::AddAudioNextPts(GInt64 pts)
-    {
-        AudioNextPts += pts;
-    }
 
     GBool GMuxer::HasMoreVideoFrames(int StreamIndex, GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetVideoNextPts(), Encoders[StreamIndex]->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetPTS(StreamIndex), Encoders[StreamIndex]->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
@@ -395,15 +366,15 @@ namespace GMultiMedia
     GBool GMuxer::HasMoreAudioFrames(int StreamIndex,GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetAudioNextPts(), GetEncoder(StreamIndex)->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetPTS(StreamIndex), GetEncoder(StreamIndex)->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
 
     GBool GMuxer::IsVideoNext(int StreamIndex)
     {
-        if (av_compare_ts(GetVideoNextPts(), Encoders[StreamIndex]->GetTimeBase(),
-                          GetAudioNextPts(), Encoders[StreamIndex]->GetTimeBase()) <= 0)
+        if (av_compare_ts(GetPTS(StreamIndex), Encoders[StreamIndex]->GetTimeBase(),
+                          GetPTS(1), Encoders[1]->GetTimeBase()) <= 0)
             return true;
         return false;
     }
@@ -453,6 +424,8 @@ namespace GMultiMedia
             return -1;
         }
 
+        PTSs.Append(0);
+
         /*
          * 7. 拷贝流参数到muxer
          */
@@ -487,6 +460,8 @@ namespace GMultiMedia
             fprintf(stderr, "Could not alloc an encoding context\n");
             return -1;
         }
+
+        PTSs.Append(0);
 
         //根据编码器是否支持可变帧大小走不同分支。
         if (GetAudioCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
@@ -593,9 +568,9 @@ namespace GMultiMedia
 
         av_frame_ref(VideoFrame->GetHandle(), frame->GetHandle());
 
-        VideoFrame->SetPTS(GetVideoNextPts());
+        VideoFrame->SetPTS(GetPTS(1));
 
-        AddVideoNextPts(1);
+        AddPTS(1, 1);
 
         return VideoFrame;
     }
@@ -726,5 +701,20 @@ namespace GMultiMedia
     GEncoder *GMuxer::GetEncoder(int StreamIndex) const
     {
         return Encoders[StreamIndex];
+    }
+
+    GInt64 GMuxer::GetPTS(int StreamIndex) const
+    {
+        return PTSs[StreamIndex];
+    }
+
+    void GMuxer::SetPTS(int StreamIndex, GInt64 pts)
+    {
+        PTSs[StreamIndex] = pts;
+    }
+
+    void GMuxer::AddPTS(int StreamIndex, GInt64 pts)
+    {
+        PTSs[StreamIndex] += pts;
     }
 }

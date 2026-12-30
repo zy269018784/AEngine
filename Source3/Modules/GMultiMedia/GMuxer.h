@@ -97,14 +97,6 @@ namespace GMultiMedia
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
 
-        GInt64 GetVideoNextPts();
-        GInt64 GetAudioNextPts();
-
-        void SetVideoNextPts(GInt64 pts);
-        void SetAudioNextPts(GInt64 pts);
-        void AddVideoNextPts(GInt64 pts);
-        void AddAudioNextPts(GInt64 pts);
-
         GBool HasMoreVideoFrames(int StreamIndex, GInt64 ts_b);
         GBool HasMoreAudioFrames(int StreamIndex,GInt64 ts_b);
 
@@ -145,6 +137,10 @@ namespace GMultiMedia
 
         GFrame *GetFrame(int StreamIndex) const;
         GEncoder *GetEncoder(int StreamIndex) const;
+
+        GInt64 GetPTS(int StreamIndex) const;
+        void SetPTS(int StreamIndex, GInt64 pts);
+        void AddPTS(int StreamIndex, GInt64 pts);
     private:
         GFormatContext *FormatContext = nullptr;
 
@@ -155,9 +151,6 @@ namespace GMultiMedia
 
         GSwrContext *SwrContext = nullptr;
         GSwsContext *SwsContext = nullptr;
-
-        GInt64 VideoNextPts = 0;
-        GInt64 AudioNextPts = 0;
 
        // GEncoder *VideoEncoder = nullptr;
         GEncoder *AudioEncoder = nullptr;
@@ -170,6 +163,7 @@ namespace GMultiMedia
         GVector<GStream *> Streams;
         GVector<GEncoder *> Encoders;
         GVector<GFrame *> Frames;
+        GVector<GInt64> PTSs;
 
         /*
          * 一个流一个Encoder

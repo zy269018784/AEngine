@@ -82,9 +82,9 @@ static GFrame *get_audio_frame(OutputStream *ost)
         ost->tincr += ost->tincr2;
     }
 
-    frame1->SetPTS(Muxer->GetAudioNextPts());
+    frame1->SetPTS(Muxer->GetPTS(1));
 
-    Muxer->AddAudioNextPts(frame1->GetNBSamples());
+    Muxer->AddPTS(1, frame1->GetNBSamples());
 
     return frame1;
 }
@@ -205,20 +205,20 @@ static GFrame *get_video_frame()
                 return nullptr;
             }
         }
-        fill_yuv_image(Muxer->GetAudioTmpFrame(), Muxer->GetVideoNextPts());
+        fill_yuv_image(Muxer->GetAudioTmpFrame(), Muxer->GetPTS(0)());
 
         Muxer->GetSwsContext()->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
               Muxer->GetAudioTmpFrame()->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
               VideoFrame->GetHandle()->linesize);
     } else {
-        fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts());
+        fill_yuv_image(VideoFrame, Muxer->GetPTS(0)());
     }
 #endif
-    fill_yuv_image(VideoFrame, Muxer->GetVideoNextPts());
+    fill_yuv_image(VideoFrame, Muxer->GetPTS(0));
 
-    VideoFrame->SetPTS(Muxer->GetVideoNextPts());
+    VideoFrame->SetPTS(Muxer->GetPTS(0));
 
-    Muxer->AddVideoNextPts(1);
+    Muxer->AddPTS(0, 1);
     return VideoFrame;
 }
 
