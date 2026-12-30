@@ -348,6 +348,8 @@ namespace GMultiMedia
     GBool GMuxer::StreamHasMoreFrames(int StreamIndex, GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
+        //auto timebase = GetEncoder(StreamIndex)->GetTimeBase();
+        //printf("pts %d, timebase %d %d, ts_b %d\n", GetPTS(StreamIndex), timebase.den, timebase.num, ts_b);
         if (av_compare_ts(GetPTS(StreamIndex), GetEncoder(StreamIndex)->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;

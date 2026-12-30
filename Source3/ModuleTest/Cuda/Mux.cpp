@@ -74,7 +74,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
     int j, i, v;
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
 
-    for (j = 0; j <frame1->GetHandle()->nb_samples; j++) {
+    for (j = 0; j < frame1->GetNBSamples(); j++) {
         v = (int)(sin(ost->t) * 10000);
         for (i = 0; i < Muxer->GetEncoder(1)->GetCodecContext()->GetHandle()->ch_layout.nb_channels; i++)
             *q++ = v;
@@ -85,6 +85,8 @@ static GFrame *get_audio_frame(OutputStream *ost)
     frame1->SetPTS(Muxer->GetPTS(1));
 
     Muxer->AddPTS(1, frame1->GetNBSamples());
+
+   // printf("audio pts = %d, %d\n", Muxer->GetPTS(1), frame1->GetNBSamples());
 
     return frame1;
 }
