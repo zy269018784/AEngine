@@ -140,6 +140,12 @@ namespace GMultiMedia
         void AddPTS(int StreamIndex, GInt64 pts);
 
         /*
+         * 时长
+         */
+        GInt64 GetDuration() const;
+        void SetDuration(GInt64 duration);
+
+        /*
          * 新建流
          */
         GStream *NewStream();
@@ -201,7 +207,10 @@ namespace GMultiMedia
         GVector<GEncoder *> Encoders;
         GVector<GFrame *> Frames;
         GVector<GInt64> PTSs;
-
+        /*
+         * 时长
+         */
+        GInt64 Duration = 0;
         /*
          * remuxer 用到
          */

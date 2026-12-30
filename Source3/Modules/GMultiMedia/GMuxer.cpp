@@ -212,7 +212,7 @@ namespace GMultiMedia
         GFrame *Frame = GetFrame(StreamIndex);
 
         /* check if we want to generate more frames */
-        if (!StreamHasMoreFrames(StreamIndex, 10))
+        if (!StreamHasMoreFrames(StreamIndex, Duration))
         {
             printf("return NULL;\n");
             return -1;
@@ -249,7 +249,7 @@ namespace GMultiMedia
         //  frame = get_audio_frame(ost);
 
         /* check if we want to generate more frames */
-        if (!StreamHasMoreFrames(StreamIndex, 10))
+        if (!StreamHasMoreFrames(StreamIndex, Duration))
             Frame = nullptr;
         else
         {
@@ -784,5 +784,15 @@ namespace GMultiMedia
     void GMuxer::AddPTS(int StreamIndex, GInt64 pts)
     {
         PTSs[StreamIndex] += pts;
+    }
+
+    GInt64 GMuxer::GetDuration() const
+    {
+        return Duration;
+    }
+
+    void GMuxer::SetDuration(GInt64 duration)
+    {
+        Duration = duration;
     }
 }

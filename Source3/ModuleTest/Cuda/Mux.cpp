@@ -88,15 +88,6 @@ int FillAudioFrame(GFrame *Frame, int SampleIndex)
     return 0;
 }
 
-
-/*
- *
- *  yuv.y = static_cast<uint8_t>( 0.299f * r + 0.587f * g + 0.114f * b);
- *  yuv.u = static_cast<uint8_t>(-0.168736f * r - 0.331264f * g + 0.5f * b + 128.0f);
- *  yuv.v = static_cast<uint8_t>( 0.5f * r - 0.418688f * g - 0.081312f * b + 128.0f);
- */
-/**************************************************************/
-/* Prepare a dummy image. */
 static int fill_yuv_image(GFrame *frame, int frame_index)
 {
     int x, y, i;
@@ -127,7 +118,6 @@ static int fill_yuv_image(GFrame *frame, int frame_index)
 
 /**************************************************************/
 /* media file output */
- 
 int Mux(int argc, char **argv)
 {
     FillFrameHandle Callback = fill_yuv_image;
@@ -217,6 +207,7 @@ int Mux(int argc, char **argv)
     const AVOutputFormat *fmt;
     const char *filename;
     Muxer = new GMuxer();
+    Muxer->SetDuration(20);
     const AVCodec *audio_codec, *video_codec;
     int have_video = 0, have_audio = 0;
     int encode_video = 0, encode_audio = 0;
@@ -293,14 +284,8 @@ int Mux(int argc, char **argv)
             (!encode_audio || Muxer->IsVideoNext(0))) {
             encode_video = !Muxer->WriteFrame(0, Callback);
         } else {
-            //encode_audio = !write_audio_frame(&audio_st);
-          //  encode_audio = !WriteAudioFrame(1, AudioCallback);
-
             encode_audio = !Muxer->WriteAudioFrame(1, AudioCallback);
         }
-
-      //  auto TimeBase = Muxer->GetEncoder(1)->GetTimeBase();
-      //  printf("TimeBase %d %d\n", TimeBase.den, TimeBase.num);
     }
     Muxer->WriteTrailer();
 
