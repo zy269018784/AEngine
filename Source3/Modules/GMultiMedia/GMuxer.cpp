@@ -46,7 +46,6 @@ namespace GMultiMedia
         Encoder->SetBitRate(BitRate);
 
         const void *codec_config;
-        //c->SetBitRate(64000);
         int out_num_configs = 0;
         ret = Encoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
         if (ret < 0)
