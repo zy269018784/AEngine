@@ -67,6 +67,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
  * 'nb_channels' channels. */
 int FillAudioFrame(GFrame *Frame, int SampleIndex);
+static FillFrameHandle AudioCallback = FillAudioFrame;
 static GFrame *get_audio_frame(OutputStream *ost)
 {
     /* check if we want to generate more frames */
@@ -126,6 +127,47 @@ static int write_audio_frame(OutputStream *ost)
     GFrame *frame;
     int ret;
     int dst_nb_samples;
+
+    c = Muxer->GetEncoder(1)->GetCodecContext();
+
+    frame = get_audio_frame(ost);
+
+    if (frame) {
+        /* convert samples from native format to destination codec format, using the resampler */
+        /* compute destination number of samples */
+        dst_nb_samples = Muxer->GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + frame->GetHandle()->nb_samples;
+        av_assert0(dst_nb_samples == frame->GetHandle()->nb_samples);
+
+        /* when we pass a frame to the encoder, it may keep a reference to it
+         * internally;
+         * make sure we do not overwrite it here
+         */
+        ret = Muxer->GetFrame(1)->MakeWritable();
+        if (ret < 0)
+            return -1;
+
+        /* convert to destination format */
+        ret = Muxer->SwrConvertAudio(1, dst_nb_samples);
+        if (ret < 0) {
+            fprintf(stderr, "Error while converting\n");
+            return -1;
+        }
+        frame = Muxer->GetFrame(1);
+        AVRational ra = {1, c->GetSampleRate()};
+        frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
+        ost->samples_count += dst_nb_samples;
+    }
+
+    return Muxer->WriteFrame(1, frame);
+}
+
+int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
+{
+    GCodecContext *c;
+    GFrame *frame;
+    int ret;
+    int dst_nb_samples;
+    OutputStream *ost = &audio_st;
 
     c = Muxer->GetEncoder(1)->GetCodecContext();
 
@@ -363,7 +405,8 @@ int Mux(int argc, char **argv)
             (!encode_audio || Muxer->IsVideoNext(0))) {
             encode_video = !Muxer->WriteFrame(0, Callback);
         } else {
-            encode_audio = !write_audio_frame(&audio_st);
+            //encode_audio = !write_audio_frame(&audio_st);
+            encode_audio = !WriteAudioFrame(1, AudioCallback);
             //encode_audio = !Muxer->WriteAudioFrame(1, AudioCallback);
         }
 
