@@ -423,8 +423,9 @@ int Mux(int argc, char **argv)
             encode_video = !Muxer->WriteFrame(0, Callback);
         } else {
             //encode_audio = !write_audio_frame(&audio_st);
-            encode_audio = !WriteAudioFrame(1, AudioCallback);
-            //encode_audio = !Muxer->WriteAudioFrame(1, AudioCallback);
+          //  encode_audio = !WriteAudioFrame(1, AudioCallback);
+
+            encode_audio = !Muxer->WriteAudioFrame(1, AudioCallback);
         }
 
       //  auto TimeBase = Muxer->GetEncoder(1)->GetTimeBase();

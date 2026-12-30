@@ -238,44 +238,57 @@ namespace GMultiMedia
     int GMuxer::WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
     {
         static int samples_count = 0;
+        GCodecContext *c;
+        GFrame *Frame = nullptr;
+        GFrame *TmpFrame = nullptr;
+        int ret;
         int dst_nb_samples;
-        int ret = 0;
-        GFrame *Frame = GetFrame(StreamIndex);
-        GFrame *TmpFrame = AudioTmpFrame;
 
-        GCodecContext *c = GetEncoder(StreamIndex)->GetCodecContext();
+        c = GetEncoder(StreamIndex)->GetCodecContext();
+
+        //  frame = get_audio_frame(ost);
 
         /* check if we want to generate more frames */
         if (!StreamHasMoreFrames(StreamIndex, 10))
+            Frame = nullptr;
+        else
         {
-            printf("return NULL;\n");
-            return -1;
+            TmpFrame = GetAudioTmpFrame();
+
+            Callback(TmpFrame, 1);
+
+            TmpFrame->SetPTS(GetPTS(StreamIndex));
+
+            AddPTS(StreamIndex, TmpFrame->GetNBSamples());
+
+            Frame = TmpFrame;
         }
 
-        Callback(Frame, GetPTS(StreamIndex));
+        if (Frame) {
+            /* convert samples from native format to destination codec format, using the resampler */
+            /* compute destination number of samples */
+            dst_nb_samples = GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + Frame->GetHandle()->nb_samples;
+            //av_assert0(dst_nb_samples == Frame->GetHandle()->nb_samples);
 
-        TmpFrame->SetPTS(GetPTS(StreamIndex));
+            /* when we pass a frame to the encoder, it may keep a reference to it
+             * internally;
+             * make sure we do not overwrite it here
+             */
+            ret = GetFrame(StreamIndex)->MakeWritable();
+            if (ret < 0)
+                return -1;
 
-        AddPTS(StreamIndex, TmpFrame->GetNBSamples());
-
-        dst_nb_samples = GetSwrContext()->SwrGetDelay(c->GetSampleRate()) + TmpFrame->GetNBSamples();
-
-        ret = Frame->MakeWritable();
-        if (ret < 0)
-            return -1;
-
-        /* convert to destination format */
-        ret = SwrConvertAudio(StreamIndex, dst_nb_samples);
-        if (ret < 0) {
-            fprintf(stderr, "Error while converting\n");
-            return -1;
+            /* convert to destination format */
+            ret = SwrConvertAudio(StreamIndex, dst_nb_samples);
+            if (ret < 0) {
+                fprintf(stderr, "Error while converting\n");
+                return -1;
+            }
+            Frame = GetFrame(StreamIndex);
+            AVRational ra = {1, c->GetSampleRate()};
+            Frame->SetPTS(av_rescale_q(samples_count, ra, c->GetTimeBase()));
+            samples_count += dst_nb_samples;
         }
-
-        AVRational ra = {1, c->GetSampleRate()};
-
-        Frame->SetPTS(av_rescale_q(samples_count, ra, c->GetTimeBase()));
-
-        samples_count += dst_nb_samples;
 
         return WriteFrame(StreamIndex, Frame);
     }
