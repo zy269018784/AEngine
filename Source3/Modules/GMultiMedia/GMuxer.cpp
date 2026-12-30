@@ -138,13 +138,16 @@ namespace GMultiMedia
         if (!Encoder)
             return -1;
 
-        /* Resolution must be a multiple of two. */
-        Encoder->SetWidth(Width);
-        Encoder->SetHeight(Height);
+        // 不设置会报错: The encoder timebase is not set.
         Encoder->SetTimeBase(TimeBase);
-        Encoder->SetGopSize(GopSize);
         // 不设置会报错: Invalid video pixel format: -1
         Encoder->SetPixelFormat(PixelFormat);
+        // 不设置会报错: Picture size 0x0 is invalid
+        Encoder->SetWidth(Width);
+        // 不设置会报错: Picture size 0x0 is invalid
+        Encoder->SetHeight(Height);
+
+        Encoder->SetGopSize(GopSize);
 
         if (Encoder->GetCodecID() == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */

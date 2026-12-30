@@ -97,6 +97,11 @@ namespace GMultiMedia
         CodecContext->SetGopSize(Size);
     }
 
+    int GEncoder::GetGopSize() const
+    {
+        return CodecContext->GetGopSize();
+    }
+
     enum AVCodecID GEncoder::GetCodecID() const
     {
         return CodecContext->GetCodecID();
