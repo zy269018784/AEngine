@@ -232,9 +232,52 @@ namespace GMultiMedia
 
         AddPTS(StreamIndex, 1);
 
-        WriteFrame(StreamIndex, Frame);
+        return WriteFrame(StreamIndex, Frame);
+    }
 
-        return 0;
+    int GMuxer::WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
+    {
+        static int samples_count = 0;
+        int dst_nb_samples;
+        int ret = 0;
+        GFrame *Frame = GetFrame(StreamIndex);
+        GFrame *TmpFrame = AudioTmpFrame;
+
+        GCodecContext *c = GetEncoder(StreamIndex)->GetCodecContext();
+
+        /* check if we want to generate more frames */
+        if (!StreamHasMoreFrames(StreamIndex, 10))
+        {
+            printf("return NULL;\n");
+            return -1;
+        }
+
+        Callback(Frame, GetPTS(StreamIndex));
+
+        TmpFrame->SetPTS(GetPTS(1));
+
+        AddPTS(1, TmpFrame->GetNBSamples());
+
+        dst_nb_samples = GetSwrContext()->SwrGetDelay(c->GetSampleRate()) + TmpFrame->GetNBSamples();
+
+        ret = Frame->MakeWritable();
+        if (ret < 0)
+            return -1;
+
+        /* convert to destination format */
+        ret = SwrConvertAudio(StreamIndex, dst_nb_samples);
+        if (ret < 0) {
+            fprintf(stderr, "Error while converting\n");
+            return -1;
+        }
+
+        AVRational ra = {1, c->GetSampleRate()};
+
+        Frame->SetPTS(av_rescale_q(samples_count, ra, c->GetTimeBase()));
+
+        samples_count += dst_nb_samples;
+
+        return WriteFrame(StreamIndex, Frame);
     }
 
     int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
@@ -395,10 +438,10 @@ namespace GMultiMedia
         return false;
     }
 
-    int GMuxer::SwrConvertAudio(int out_count)
+    int GMuxer::SwrConvertAudio(int StreamIndex, int out_count)
     {
-        return SwrContext->SwrConvert(GetFrame(1)->GetHandle()->data, out_count,
-                         (const uint8_t **)AudioTmpFrame->GetHandle()->data, AudioTmpFrame->GetHandle()->nb_samples);
+        return SwrContext->SwrConvert(GetFrame(StreamIndex)->GetHandle()->data, out_count,
+                         (const uint8_t **)AudioTmpFrame->GetHandle()->data,    AudioTmpFrame->GetNBSamples());
     }
 
 

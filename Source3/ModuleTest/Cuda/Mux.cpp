@@ -47,12 +47,14 @@ static int src_w = 800, src_h = 800, dst_w = 800, dst_h = 800;
 static GImageFile *SrcImage[2];
 static GImageFile *DstImage[2];
 static int src_linesize[4], dst_linesize[4];
+
 // a wrapper around a single output AVStream
 typedef struct OutputStream {
     int samples_count;
     float t, tincr, tincr2;
 } OutputStream;
-
+static OutputStream video_st = { 0 };
+static OutputStream audio_st = { 0 };
 static GMuxer *Muxer = NULL;
 static GImageFile *Image[2];
 
@@ -91,6 +93,25 @@ static GFrame *get_audio_frame(OutputStream *ost)
     return frame1;
 }
 
+int FillAudioFrame(GFrame *Frame, int SampleIndex)
+{
+    Frame->SetPTS(SampleIndex);
+
+    int j, i, v;
+    int16_t *q = (int16_t*)Frame->GetHandle()->data[0];
+    int nb_channels = 2;
+
+    for (j = 0; j < Frame->GetNBSamples(); j++) {
+        v = (int)(sin(audio_st.t) * 10000);
+        for (i = 0; i < nb_channels; i++)
+            *q++ = v;
+        audio_st.t     += audio_st.tincr;
+        audio_st.tincr += audio_st.tincr2;
+    }
+
+    return 0;
+}
+
 /*
  * encode one audio frame and send it to the muxer
  * return 1 when encoding is finished, 0 otherwise
@@ -121,7 +142,7 @@ static int write_audio_frame(OutputStream *ost)
             return -1;
 
         /* convert to destination format */
-        ret = Muxer->SwrConvertAudio(dst_nb_samples);
+        ret = Muxer->SwrConvertAudio(1, dst_nb_samples);
         if (ret < 0) {
             fprintf(stderr, "Error while converting\n");
             return -1;
@@ -176,6 +197,7 @@ static int fill_yuv_image(GFrame *frame, int frame_index)
 int Mux(int argc, char **argv)
 {
     FillFrameHandle Callback = fill_yuv_image;
+    FillFrameHandle AudioCallback = FillAudioFrame;
     GHostMemoryResource *HMR = new GHostMemoryResource();
     GPolymorphicAllocator *Allocator = new GPolymorphicAllocator(HMR);
     Image[0] = GImageFile::Read(argv[2], Allocator);
@@ -257,7 +279,7 @@ int Mux(int argc, char **argv)
     Context->SwsScale((const uint8_t * const*)src_data, src_linesize, 0, src_h, dst_data, dst_linesize);
     Context->SwsScale((const uint8_t * const*)src_data2, src_linesize, 0, src_h, dst_data2, dst_linesize);
 
-    OutputStream video_st = { 0 }, audio_st = { 0 };
+
     const AVOutputFormat *fmt;
     const char *filename;
     Muxer = new GMuxer();
@@ -338,6 +360,7 @@ int Mux(int argc, char **argv)
             encode_video = !Muxer->WriteFrame(0, Callback);
         } else {
             encode_audio = !write_audio_frame(&audio_st);
+            //encode_audio = !Muxer->WriteAudioFrame(1, AudioCallback);
         }
 
       //  auto TimeBase = Muxer->GetEncoder(1)->GetTimeBase();

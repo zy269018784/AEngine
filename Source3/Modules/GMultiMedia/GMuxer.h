@@ -37,6 +37,10 @@ using namespace GCore;
  */
 namespace GMultiMedia
 {
+    /*
+     * GFrame: 保存要写入的数据
+     * int:   frame index
+     */
     using FillFrameHandle = std::function<int (GFrame *, int)>;
     class GEXPORT GMuxer : public GObject
     {
@@ -89,6 +93,7 @@ namespace GMultiMedia
         int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
         int WriteFrame(int StreamIndex, GFrame *frame);
         int WriteFrame(int StreamIndex, FillFrameHandle Callback);
+        int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback);
         /*
          * 写头部
          */
@@ -150,7 +155,7 @@ namespace GMultiMedia
          */
         GBool IsVideoNext(int StreamIndex);
 
-        int SwrConvertAudio(int out_count);
+        int SwrConvertAudio(int StreamIndex, int out_count);
 
        // GFrame *GetVideoFrame2(GFrame *frame);
 
