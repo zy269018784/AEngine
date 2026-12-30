@@ -483,12 +483,12 @@ namespace GMultiMedia
         }
 
         /* set options */
-        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "in_chlayout",        AudioEncoder->GetChannelLayout(),      0);
-        av_opt_set_int       (GetSwrContext()->GetHandle(), "in_sample_rate",     AudioEncoder->GetSampleRate(),    0);
+        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "in_chlayout",        Encoders.Last()->GetChannelLayout(),      0);
+        av_opt_set_int       (GetSwrContext()->GetHandle(), "in_sample_rate",     Encoders.Last()->GetSampleRate(),    0);
         av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
-        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "out_chlayout",       AudioEncoder->GetChannelLayout(),      0);
-        av_opt_set_int       (GetSwrContext()->GetHandle(), "out_sample_rate",    AudioEncoder->GetSampleRate(),    0);
-        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "out_sample_fmt",     AudioEncoder->GetSampleFormat(),     0);
+        av_opt_set_chlayout  (GetSwrContext()->GetHandle(), "out_chlayout",       Encoders.Last()->GetChannelLayout(),      0);
+        av_opt_set_int       (GetSwrContext()->GetHandle(), "out_sample_rate",    Encoders.Last()->GetSampleRate(),    0);
+        av_opt_set_sample_fmt(GetSwrContext()->GetHandle(), "out_sample_fmt",     Encoders.Last()->GetSampleFormat(),     0);
 
         /* initialize the resampling context */
         if ((ret = GetSwrContext()->Init()) < 0) {
@@ -500,8 +500,6 @@ namespace GMultiMedia
 
     void GMuxer::Free()
     {
-        delete AudioEncoder;
-
         VideoTmpFrame->Free();
         SwsContext->Free();
 

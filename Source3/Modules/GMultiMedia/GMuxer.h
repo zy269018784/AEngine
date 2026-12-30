@@ -181,19 +181,10 @@ namespace GMultiMedia
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
     private:
+        /*
+         * 上下文
+         */
         GFormatContext *FormatContext = nullptr;
-
-      //  GFrame *VideoFrame = nullptr;
-        GFrame *VideoTmpFrame = nullptr;
-        GFrame *AudioFrame = nullptr;
-        GFrame *AudioTmpFrame = nullptr;
-
-        GSwrContext *SwrContext = nullptr;
-        GSwsContext *SwsContext = nullptr;
-
-       // GEncoder *VideoEncoder = nullptr;
-        GEncoder *AudioEncoder = nullptr;
-
         /*
          * 所有的流
          * 每个流有一个编码器, 一个Frame.
@@ -209,6 +200,16 @@ namespace GMultiMedia
          */
         GMap<enum AVCodecID, GEncoder *> VideoEncoders;
         GMap<enum AVCodecID, GEncoder *> AudioEncoders;
+      //  GFrame *VideoFrame = nullptr;
+        GFrame *VideoTmpFrame = nullptr;
+        GFrame *AudioFrame = nullptr;
+        GFrame *AudioTmpFrame = nullptr;
+
+        GSwrContext *SwrContext = nullptr;
+        GSwsContext *SwsContext = nullptr;
+
+       // GEncoder *VideoEncoder = nullptr;
+        GEncoder *AudioEncoder = nullptr;
     };
 }
 
