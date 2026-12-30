@@ -47,6 +47,11 @@ namespace GMultiMedia
         return FormatContext->DumpFormat(index, url, is_output);
     }
 
+    unsigned int GDeMuxer::GetNBStreams() const
+    {
+        return FormatContext->GetNBStreams();
+    }
+
     int GDeMuxer::FindVideoStream()
     {
         VideoStreamIndex = FindBestStream(AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);

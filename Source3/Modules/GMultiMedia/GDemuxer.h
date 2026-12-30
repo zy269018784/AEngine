@@ -29,6 +29,12 @@ namespace GMultiMedia
                         int flags);
         int FormatFindStreamInfo(AVDictionary **options);
 
+        /**
+         * 获取当前 FormatContext 中的流数量。
+         *
+         * @return 流数量（AVFormatContext::nb_streams）
+         */
+        unsigned int GetNBStreams() const;
         int FindVideoStream();
         int FindAudioStream();
 

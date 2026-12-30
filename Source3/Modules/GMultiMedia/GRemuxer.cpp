@@ -83,7 +83,7 @@ namespace GMultiMedia
         Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_MP3, 0);
         printf("support MP3 %d\n", Ret);
 
-        for (int i = 0; i < Demuxer->GetFormatContext()->GetNBStreams(); i++)
+        for (int i = 0; i < Demuxer->GetNBStreams(); i++)
         {
             AVStream *stream = Demuxer->GetStream(i);
             int StreamIndex = stream->index;
