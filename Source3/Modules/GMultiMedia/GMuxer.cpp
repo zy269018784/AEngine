@@ -354,8 +354,7 @@ namespace GMultiMedia
         return 0;
     }
 
-
-    GBool GMuxer::HasMoreVideoFrames(int StreamIndex, GInt64 ts_b)
+    GBool GMuxer::StreamHasMoreFrames(int StreamIndex, GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
         if (av_compare_ts(GetPTS(StreamIndex), Encoders[StreamIndex]->GetTimeBase(), ts_b, tb_b) > 0)
@@ -363,13 +362,6 @@ namespace GMultiMedia
         return true;
     }
 
-    GBool GMuxer::HasMoreAudioFrames(int StreamIndex,GInt64 ts_b)
-    {
-        AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetPTS(StreamIndex), GetEncoder(StreamIndex)->GetTimeBase(), ts_b, tb_b) > 0)
-            return false;
-        return true;
-    }
 
     GBool GMuxer::IsVideoNext(int StreamIndex)
     {
@@ -552,7 +544,7 @@ namespace GMultiMedia
         GFrame *VideoFrame;//= GetVideoFrame();
 
         /* check if we want to generate more frames */
-        if (!HasMoreVideoFrames(0, 10))
+        if (!StreamHasMoreFrames(0, 10))
         {
             printf("return NULL;\n");
             return NULL;

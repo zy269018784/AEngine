@@ -97,8 +97,7 @@ namespace GMultiMedia
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
 
-        GBool HasMoreVideoFrames(int StreamIndex, GInt64 ts_b);
-        GBool HasMoreAudioFrames(int StreamIndex,GInt64 ts_b);
+        GBool StreamHasMoreFrames(int StreamIndex, GInt64 ts_b);
 
         GBool IsVideoNext(int StreamIndex);
 

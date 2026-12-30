@@ -67,7 +67,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 static GFrame *get_audio_frame(OutputStream *ost)
 {
     /* check if we want to generate more frames */
-    if (!Muxer->HasMoreAudioFrames(1, STREAM_DURATION))
+    if (!Muxer->StreamHasMoreFrames(1, STREAM_DURATION))
         return NULL;
 
     GFrame *frame1 = Muxer->GetAudioTmpFrame();
@@ -173,7 +173,7 @@ static GFrame *get_video_frame()
     GFrame *VideoFrame = Muxer->GetFrame(0);
 
     /* check if we want to generate more frames */
-    if (!Muxer->HasMoreVideoFrames(0, STREAM_DURATION))
+    if (!Muxer->StreamHasMoreFrames(0, STREAM_DURATION))
     {
         printf("return NULL;\n");
         return NULL;
