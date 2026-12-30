@@ -170,21 +170,12 @@ static int fill_yuv_image(GFrame *frame, int frame_index)
     return 0;
 }
 
-/*
- * encode one video frame and send it to the muxer
- * return 1 when encoding is finished, 0 otherwise
- */
-static int write_video_frame(OutputStream *ost)
-{
-    FillFrameHandle Callback = fill_yuv_image;
-    return Muxer->WriteFrame(0, Callback);
-}
-
 /**************************************************************/
 /* media file output */
  
 int Mux(int argc, char **argv)
 {
+    FillFrameHandle Callback = fill_yuv_image;
     GHostMemoryResource *HMR = new GHostMemoryResource();
     GPolymorphicAllocator *Allocator = new GPolymorphicAllocator(HMR);
     Image[0] = GImageFile::Read(argv[2], Allocator);
@@ -344,7 +335,7 @@ int Mux(int argc, char **argv)
         /* select the stream to encode */
         if (encode_video &&
             (!encode_audio || Muxer->IsVideoNext(0))) {
-            encode_video = !write_video_frame(&video_st);
+            encode_video = !Muxer->WriteFrame(0, Callback);
         } else {
             encode_audio = !write_audio_frame(&audio_st);
         }
