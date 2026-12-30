@@ -246,7 +246,7 @@ namespace GMultiMedia
             DstStreamIndex = stream_mapping[SrcStreamIndex];
             pkt->SetStreamIndex(DstStreamIndex);
 
-            OutStream = Muxer->GetStream(DstStreamIndex);
+            OutStream = Muxer->GetStream(DstStreamIndex)->GetHandle();
 
             /* copy packet */
             pkt->RescaleTs(InStream->time_base, OutStream->time_base);
@@ -360,7 +360,7 @@ namespace GMultiMedia
                 /*
                  * 获取目标流
                  */
-                OutStream = Muxer->GetStream(DstStreamIndex);
+                OutStream = Muxer->GetStream(DstStreamIndex)->GetHandle();
 
                 if (InStream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
                     Encoder = Muxer->GetVideoEncoder(DstCodecID);
@@ -390,7 +390,7 @@ namespace GMultiMedia
                     /*
                      * 把Frame转码后保存到pkt
                      */
-                    Encoder->EncodeFrame(Muxer->GetFormatContext(), Muxer->GetGStream(DstStreamIndex), Frame, Encoder->GetPacket(), EncodedDataCallback);
+                    Encoder->EncodeFrame(Muxer->GetFormatContext(), Muxer->GetStream(DstStreamIndex), Frame, Encoder->GetPacket(), EncodedDataCallback);
 
                     Encoder->GetPacket()->SetStreamIndex(DstStreamIndex);
 
@@ -424,7 +424,7 @@ namespace GMultiMedia
                 DstStreamIndex = stream_mapping[SrcStreamIndex];
                 pkt->SetStreamIndex(DstStreamIndex);
 
-                OutStream = Muxer->GetStream(DstStreamIndex);
+                OutStream = Muxer->GetStream(DstStreamIndex)->GetHandle();
 
                 /* copy packet */
                 pkt->RescaleTs(InStream->time_base, OutStream->time_base);
@@ -461,8 +461,8 @@ namespace GMultiMedia
 
         InitStream();
 
-       // Remux();
-        RemuxTranscode();
+        Remux();
+        //RemuxTranscode();
 
         delete Muxer;
         Muxer = nullptr;

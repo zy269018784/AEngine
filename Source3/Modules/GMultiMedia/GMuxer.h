@@ -141,8 +141,8 @@ namespace GMultiMedia
         /*
          * 获取流
          */
-        AVStream *GetStream(int Index) const;
-        GStream *GetGStream(int Index) const;
+        //AVStream *GetStream(int Index) const;
+        GStream *GetStream(int Index) const;
 
         /*
          * to do: 多个流怎么处理

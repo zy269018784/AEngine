@@ -75,6 +75,7 @@ namespace GMultiMedia
                 if (supported_samplerates[i] == SampleRate)
                     Encoder->SetSampleRate(SampleRate);
             }
+            printf("final smaple rate = %d\n", Encoder->GetSampleRate());
         } else {
             Encoder->SetSampleRate(SampleRate);
         }
@@ -189,8 +190,8 @@ namespace GMultiMedia
          * frame为空的时候, 还是要第用WriteFrame, ffmpeg需要, 不调用就会报错
          */
         if (!frame)
-            return WriteFrame(Encoder, FormatContext, GetGStream(StreamIndex), nullptr, Encoder->GetPacket());
-        return WriteFrame(Encoder, FormatContext, GetGStream(StreamIndex), frame, Encoder->GetPacket());
+            return WriteFrame(Encoder, FormatContext, GetStream(StreamIndex), nullptr, Encoder->GetPacket());
+        return WriteFrame(Encoder, FormatContext, GetStream(StreamIndex), frame, Encoder->GetPacket());
     }
 
     int GMuxer::WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx,  GStream *st, GFrame *frame, GPacket *pkt)
@@ -342,7 +343,7 @@ namespace GMultiMedia
     GBool GMuxer::StreamHasMoreFrames(int StreamIndex, GInt64 ts_b)
     {
         AVRational tb_b = { 1, 1 };
-        if (av_compare_ts(GetPTS(StreamIndex), Encoders[StreamIndex]->GetTimeBase(), ts_b, tb_b) > 0)
+        if (av_compare_ts(GetPTS(StreamIndex), GetEncoder(StreamIndex)->GetTimeBase(), ts_b, tb_b) > 0)
             return false;
         return true;
     }
@@ -350,7 +351,8 @@ namespace GMultiMedia
 
     GBool GMuxer::IsVideoNext(int StreamIndex)
     {
-        if (av_compare_ts(GetPTS(StreamIndex), Encoders[StreamIndex]->GetTimeBase(),
+
+        if (av_compare_ts(GetPTS(StreamIndex), GetEncoder(StreamIndex)->GetTimeBase(),
                           GetPTS(1), Encoders[1]->GetTimeBase()) <= 0)
             return true;
         return false;
@@ -390,6 +392,9 @@ namespace GMultiMedia
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
+        /*
+         * 不调用会报错: The encoder timebase is not set.
+         */
         Stream->SetTimeBase(FrameRate);
 
         /*
@@ -425,9 +430,11 @@ namespace GMultiMedia
             fprintf(stderr, "Could not allocate stream\n");
             return -1;
         }
-
-        Stream->SetTimeBase(FrameRate);
-
+       //auto TimeBase = Stream->GetTimeBase();
+       //printf("AddAudioStream TimeBASE = %d %d\n", TimeBase.den, TimeBase.num);
+       //Stream->SetTimeBase(SampleRate);
+       //TimeBase = Stream->GetTimeBase();
+       //printf("AddAudioStream TimeBASE = %d %d\n", TimeBase.den, TimeBase.num);
         /*
          * 3. 分配CodecContext
          */
@@ -559,12 +566,7 @@ namespace GMultiMedia
         return stream;
     }
 
-    AVStream *GMuxer::GetStream(int Index) const
-    {
-        return FormatContext->GetStream(Index);
-    }
-
-    GStream *GMuxer::GetGStream(int Index) const
+    GStream *GMuxer::GetStream(int Index) const
     {
         return Streams[Index];
     }

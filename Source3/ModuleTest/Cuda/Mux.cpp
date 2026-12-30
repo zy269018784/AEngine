@@ -219,6 +219,7 @@ static GFrame *get_video_frame()
     VideoFrame->SetPTS(Muxer->GetPTS(0));
 
     Muxer->AddPTS(0, 1);
+    //printf("video pts = %d\n", Muxer->GetPTS(0));
     return VideoFrame;
 }
 
@@ -367,6 +368,10 @@ int Mux(int argc, char **argv)
         have_audio = 1;
         encode_audio = 1;
     }
+    AVRational TimeBase = Muxer->GetStream(0)->GetTimeBase();
+    printf("Stream(0) TimeBase %d %d\n", TimeBase.den, TimeBase.num);
+    TimeBase = Muxer->GetStream(1)->GetTimeBase();
+    printf("Stream(1) TimeBase %d %d\n", TimeBase.den, TimeBase.num);
     audio_st.t     = 0;
     audio_st.tincr = 2 * M_PI * 110.0 / Muxer->GetEncoder(1)->GetSampleRate();
     /* increment frequency by 110 Hz per second */
@@ -396,6 +401,9 @@ int Mux(int argc, char **argv)
         } else {
             encode_audio = !write_audio_frame(&audio_st);
         }
+
+      //  auto TimeBase = Muxer->GetEncoder(1)->GetTimeBase();
+      //  printf("TimeBase %d %d\n", TimeBase.den, TimeBase.num);
     }
     Muxer->WriteTrailer();
 
