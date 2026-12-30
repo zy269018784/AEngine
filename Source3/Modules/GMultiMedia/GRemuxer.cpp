@@ -73,14 +73,25 @@ namespace GMultiMedia
             return -1;
         }
 
+        if (Muxer->QueryCodec(VideoCodecID, 0) == 0)
+        {
+            fprintf(stderr, "VideoCode '%d' not support\n", VideoCodecID);
+            return -1;
+        }
 
-        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_H264, 0);
+        if (Muxer->QueryCodec(AudioCodecID, 0) == 0)
+        {
+            fprintf(stderr, "AudioCodec '%d' not support\n", VideoCodecID);
+            return -1;
+        }
+
+        Ret = Muxer->QueryCodec(AV_CODEC_ID_H264, 0);
         printf("support H264 %d\n", Ret);
-        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_H265, 0);
+        Ret = Muxer->QueryCodec(AV_CODEC_ID_H265, 0);
         printf("support H265 %d\n", Ret);
-        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_AAC, 0);
+        Ret = Muxer->QueryCodec(AV_CODEC_ID_AAC, 0);
         printf("support AAC %d\n", Ret);
-        Ret = Muxer->GetFormatContext()->QueryCodec(AV_CODEC_ID_MP3, 0);
+        Ret = Muxer->QueryCodec(AV_CODEC_ID_MP3, 0);
         printf("support MP3 %d\n", Ret);
 
         for (int i = 0; i < Demuxer->GetNBStreams(); i++)
@@ -449,6 +460,7 @@ namespace GMultiMedia
     }
     int GRemuxer::Remux(GString DstFile, enum AVCodecID VideoCodecID, enum AVCodecID AudioCodecID)
     {
+        int Ret = 0;
         this->DstFile = DstFile;
         if (Muxer)
         {
@@ -457,7 +469,9 @@ namespace GMultiMedia
         }
         Muxer = new GMuxer(this);
 
-        InitMuxer(DstFile, VideoCodecID, AudioCodecID);
+        Ret = InitMuxer(DstFile, VideoCodecID, AudioCodecID);
+        if (Ret < 0)
+            return Ret;
 
         InitStream();
 

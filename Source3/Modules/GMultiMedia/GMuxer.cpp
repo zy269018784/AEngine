@@ -806,4 +806,9 @@ namespace GMultiMedia
     {
         Duration = duration;
     }
+
+    int GMuxer::QueryCodec(enum AVCodecID codec_id,  int std_compliance)
+    {
+        return FormatContext->QueryCodec(codec_id, std_compliance);
+    }
 }

@@ -193,6 +193,11 @@ namespace GMultiMedia
         static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
+    public:
+        /*
+         * FFmpeg Wrapper
+         */
+        int QueryCodec(enum AVCodecID codec_id,  int std_compliance);
     private:
         /*
          * 上下文
