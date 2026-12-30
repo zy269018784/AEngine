@@ -238,8 +238,9 @@ namespace GMultiMedia
 
         /*
          * 流的PTS加1: 每次写一帧
+         * 不加1会报错: non-strictly-monotonic PTS
          */
-        AddPTS(StreamIndex, 1);
+         AddPTS(StreamIndex, 1);
 
         return WriteFrame(StreamIndex, Frame);
     }
