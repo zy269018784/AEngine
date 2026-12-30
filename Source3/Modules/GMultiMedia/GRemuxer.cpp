@@ -73,6 +73,8 @@ namespace GMultiMedia
             return -1;
         }
 
+        Muxer->PrintSupportedCodecs();
+
         if (Muxer->QueryCodec(VideoCodecID, 0) == 0)
         {
             fprintf(stderr, "VideoCode '%d' not support\n", VideoCodecID);
@@ -85,14 +87,8 @@ namespace GMultiMedia
             return -1;
         }
 
-        Ret = Muxer->QueryCodec(AV_CODEC_ID_H264, 0);
-        printf("support H264 %d\n", Ret);
-        Ret = Muxer->QueryCodec(AV_CODEC_ID_H265, 0);
-        printf("support H265 %d\n", Ret);
-        Ret = Muxer->QueryCodec(AV_CODEC_ID_AAC, 0);
-        printf("support AAC %d\n", Ret);
-        Ret = Muxer->QueryCodec(AV_CODEC_ID_MP3, 0);
-        printf("support MP3 %d\n", Ret);
+
+
 
         for (int i = 0; i < Demuxer->GetNBStreams(); i++)
         {

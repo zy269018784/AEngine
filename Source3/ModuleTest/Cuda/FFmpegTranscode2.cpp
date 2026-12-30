@@ -1,9 +1,26 @@
+#include "GMultiMedia/GDemuxer.h"
+
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/opt.h>
 #include <libavutil/channel_layout.h>
 }
+#include <GMultiMedia/GCodecContext.h>
+#include <GMultiMedia/GFormatContext.h>
+#include <GMultiMedia/GCodec.h>
+#include <GMultiMedia/GFrame.h>
+#include <GMultiMedia/GPacket.h>
+#include <GMultiMedia/GEncoder.h>
+#include <GMultiMedia/GDecoder.h>
+#include <GMultiMedia/GMuxer.h>
+#include <GMultiMedia/GStream.h>
+#include <GMultiMedia/GSwsContext.h>
+#include <GMultiMedia/GSwrContext.h>
+#include <GMultiMedia/GMuxer.h>
+#include <GMultiMedia/GImageFile.h>
+
+using namespace GMultiMedia;
 
 typedef struct StreamContext {
     AVCodecContext *dec_ctx;
@@ -17,6 +34,9 @@ typedef struct StreamContext {
 static AVFormatContext *ifmt_ctx;
 static AVFormatContext *ofmt_ctx;
 static StreamContext *stream_ctx;
+
+static GDeMuxer *Demuxer = nullptr;
+static GMuxer *Muxer = nullptr;
 
 // 修正时间戳：独立重置偏移，强制 DTS 严格递增
 static void fix_ts(AVPacket *pkt, StreamContext *sc)
@@ -266,8 +286,22 @@ static int flush_encoder(int stream_index)
     return 0;
 }
 
+int TranscodeMain(int argc, char **argv)
+{
+    int ret = 0;
+    Demuxer = new GDeMuxer();
+    ret = Demuxer->OpenInput("1.mp4", NULL, NULL);
+    if (ret < 0)
+        return ret;
+
+    Demuxer->FormatFindStreamInfo(nullptr);
+    printf("GetNBStreams = %d\n", Demuxer->GetNBStreams());
+    return 0;
+}
+
 int FFmpegTranscode2(int argc, char **argv)
 {
+    return TranscodeMain(argc, argv);
     int ret;
     AVPacket *pkt = NULL;
 

@@ -47,6 +47,11 @@ namespace GMultiMedia
     public:
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
+    public:
+        /*
+         * FFmpeg Wrapper
+         */
+        int QueryCodec(enum AVCodecID codec_id,  int std_compliance);
         /*
          * 打开上下文
          */
@@ -56,9 +61,61 @@ namespace GMultiMedia
          */
         void Free();
         /*
+         * 打开文件IO
+         */
+        int AvioOpen(const char *url, int flags);
+        /*
+         * 关闭文件IO
+         */
+        int AvioClosep();
+        /*
+         * 写头部
+         */
+        int WriteHeader(AVDictionary **options);
+        /*
+         * 写尾部
+         */
+        int WriteTrailer();
+    public:
+        /*
+         * Setter & Getter
+         * /
+         /*
          * 获取上下文
          */
         GFormatContext *GetFormatContext();
+        /*
+         * 获取流的原始数据
+         */
+        GFrame *GetFrame(int StreamIndex) const;
+        /*
+         * 获取流的编码器
+         */
+        GEncoder *GetEncoder(int StreamIndex) const;
+        /*
+         * 获取流
+         */
+        GStream *GetStream(int Index) const;
+
+        /*
+          * 流PTS
+          */
+        GInt64 GetPTS(int StreamIndex) const;
+        void SetPTS(int StreamIndex, GInt64 pts);
+        void AddPTS(int StreamIndex, GInt64 pts);
+
+        /*
+         * 时长
+         */
+        GInt64 GetDuration() const;
+        void SetDuration(GInt64 duration);
+    public:
+        /*
+         * Utils
+         */
+        void PrintSupportedCodecs();
+    public:
+
         /*
          * 添加视频流
          */
@@ -79,29 +136,12 @@ namespace GMultiMedia
         int CreateAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
         /*
-         * 打开文件IO
-         */
-        int AvioOpen(const char *url, int flags);
-        /*
-         * 关闭文件IO
-         */
-        int AvioClosep();
-
-        /*
          * 编码, mux到文件.
          */
         int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
         int WriteFrame(int StreamIndex, GFrame *frame);
         int WriteFrame(int StreamIndex, FillFrameHandle Callback);
         int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback);
-        /*
-         * 写头部
-         */
-        int WriteHeader(AVDictionary **options);
-        /*
-         * 写尾部
-         */
-        int WriteTrailer();
 
         /*
          * 判断流还能写帧
@@ -124,37 +164,10 @@ namespace GMultiMedia
         GBool HasAudioCodec();
 
         /*
-         * 获取流的原始数据
-         */
-        GFrame *GetFrame(int StreamIndex) const;
-        /*
-         * 获取流的编码器
-         */
-        GEncoder *GetEncoder(int StreamIndex) const;
-
-        /*
-          * 流PTS
-          */
-        GInt64 GetPTS(int StreamIndex) const;
-        void SetPTS(int StreamIndex, GInt64 pts);
-        void AddPTS(int StreamIndex, GInt64 pts);
-
-        /*
-         * 时长
-         */
-        GInt64 GetDuration() const;
-        void SetDuration(GInt64 duration);
-
-        /*
          * 新建流
          */
         GStream *NewStream();
 
-        /*
-         * 获取流
-         */
-        //AVStream *GetStream(int Index) const;
-        GStream *GetStream(int Index) const;
 
         /*
          * to do: 多个流怎么处理
@@ -162,9 +175,6 @@ namespace GMultiMedia
         GBool IsVideoNext(int StreamIndex);
 
         int SwrConvertAudio(int StreamIndex, int out_count);
-
-       // GFrame *GetVideoFrame2(GFrame *frame);
-
 
         int InterleavedWriteFrame(GPacket *pkt);
 
@@ -193,11 +203,7 @@ namespace GMultiMedia
         static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
-    public:
-        /*
-         * FFmpeg Wrapper
-         */
-        int QueryCodec(enum AVCodecID codec_id,  int std_compliance);
+
     private:
         /*
          * 上下文

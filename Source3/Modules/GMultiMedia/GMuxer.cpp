@@ -811,4 +811,38 @@ namespace GMultiMedia
     {
         return FormatContext->QueryCodec(codec_id, std_compliance);
     }
+
+    void GMuxer::PrintSupportedCodecs()
+    {
+        int Ret = 0;
+        enum AVCodecID CodecIDs[] = {
+            AV_CODEC_ID_H261,
+            AV_CODEC_ID_H263,
+            AV_CODEC_ID_H264,
+            AV_CODEC_ID_H265,
+            AV_CODEC_ID_H266,
+            AV_CODEC_ID_MPEG1VIDEO,
+            AV_CODEC_ID_MPEG2VIDEO,
+            AV_CODEC_ID_MJPEG,
+            AV_CODEC_ID_MPEG4,
+            AV_CODEC_ID_VP3,
+            AV_CODEC_ID_VP4,
+            AV_CODEC_ID_VP5,
+            AV_CODEC_ID_VP6,
+            AV_CODEC_ID_VP7,
+            AV_CODEC_ID_VP8,
+            AV_CODEC_ID_VP9,
+            /*
+             * audio codecs
+             */
+            AV_CODEC_ID_MP2,
+            AV_CODEC_ID_MP3,
+            AV_CODEC_ID_AAC,
+        };
+        for (int i = 0; i < sizeof(CodecIDs)/sizeof(CodecIDs[0]); i++)
+        {
+            Ret = QueryCodec(CodecIDs[i], 0);
+            printf("support %s %d\n", avcodec_get_name(CodecIDs[i]), Ret);
+        }
+    }
 }

@@ -31,22 +31,14 @@ int GMultiMediaTranscode(int argc, char **argv);
 int FFmpegMux(int argc, char **argv);
 int main(int argc, char **argv)
 {
-    return FFmpegTranscode2(argc, argv);
     return Remux(argc, argv);
+    return FFmpegTranscode2(argc, argv);
     return Mux(argc, argv);
     return FFmpegMux(argc, argv);
-
-
-
     return GMultiMediaTranscode(argc, argv);
-
     return FFMpegRemux(argc, argv);
     return DemuxMux(argc, argv);
     return FFmpegDemuxDecode(argc, argv);
-
-
-
-
 
 
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 10}, {0, 1, 0});
