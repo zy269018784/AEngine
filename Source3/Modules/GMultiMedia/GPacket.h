@@ -13,6 +13,9 @@ using namespace GCore;
 using namespace GMath;
 namespace GMultiMedia
 {
+    /*
+     * This structure stores compressed data.
+     */
     class GEXPORT GPacket : public GObject
     {
     public:
