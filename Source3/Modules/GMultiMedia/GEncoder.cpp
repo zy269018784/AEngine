@@ -138,6 +138,16 @@ namespace GMultiMedia
         return CodecContext->GetChannelLayout();
     }
 
+    void GEncoder::SetFrameSize(int FrameSize)
+    {
+        return CodecContext->SetFrameSize(FrameSize);
+    }
+
+    int GEncoder::GetFrameSize() const
+    {
+        return CodecContext->GetFrameSize();
+    }
+
     void GEncoder::SetBitRate(int Rate)
     {
         CodecContext->SetBitRate(Rate);
