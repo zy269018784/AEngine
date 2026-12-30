@@ -66,6 +66,7 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
 /**************************************************************/
 /* Prepare a 16 bit dummy audio frame of 'frame_size' samples and
  * 'nb_channels' channels. */
+int FillAudioFrame(GFrame *Frame, int SampleIndex);
 static GFrame *get_audio_frame(OutputStream *ost)
 {
     /* check if we want to generate more frames */
@@ -76,6 +77,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
     int j, i, v;
     int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
 
+#if 0
     for (j = 0; j < frame1->GetNBSamples(); j++) {
         v = (int)(sin(ost->t) * 10000);
         for (i = 0; i < Muxer->GetEncoder(1)->GetCodecContext()->GetHandle()->ch_layout.nb_channels; i++)
@@ -83,6 +85,8 @@ static GFrame *get_audio_frame(OutputStream *ost)
         ost->t     += ost->tincr;
         ost->tincr += ost->tincr2;
     }
+#endif
+    FillAudioFrame(frame1, 1);
 
     frame1->SetPTS(Muxer->GetPTS(1));
 
@@ -95,7 +99,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
 
 int FillAudioFrame(GFrame *Frame, int SampleIndex)
 {
-    Frame->SetPTS(SampleIndex);
+   // Frame->SetPTS(SampleIndex);
 
     int j, i, v;
     int16_t *q = (int16_t*)Frame->GetHandle()->data[0];

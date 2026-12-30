@@ -254,9 +254,9 @@ namespace GMultiMedia
 
         Callback(Frame, GetPTS(StreamIndex));
 
-        TmpFrame->SetPTS(GetPTS(1));
+        TmpFrame->SetPTS(GetPTS(StreamIndex));
 
-        AddPTS(1, TmpFrame->GetNBSamples());
+        AddPTS(StreamIndex, TmpFrame->GetNBSamples());
 
         dst_nb_samples = GetSwrContext()->SwrGetDelay(c->GetSampleRate()) + TmpFrame->GetNBSamples();
 
