@@ -280,7 +280,13 @@ namespace GMultiMedia
         }
 
         AVRational ra = {1, c->GetSampleRate()};
+
+        /*
+         * 不设置会报错: Timestamps are unset in a packet for stream 1.
+         * This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+         */
         Frame->SetPTS(av_rescale_q(samples_count, ra, c->GetTimeBase()));
+
         samples_count += dst_nb_samples;
 
         return WriteFrame(StreamIndex, Frame);

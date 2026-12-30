@@ -207,7 +207,7 @@ int Mux(int argc, char **argv)
     const AVOutputFormat *fmt;
     const char *filename;
     Muxer = new GMuxer();
-    Muxer->SetDuration(20);
+    Muxer->SetDuration(10);
     const AVCodec *audio_codec, *video_codec;
     int have_video = 0, have_audio = 0;
     int encode_video = 0, encode_audio = 0;
