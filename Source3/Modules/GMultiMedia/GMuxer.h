@@ -206,9 +206,6 @@ namespace GMultiMedia
 
         GSwrContext *SwrContext = nullptr;
         GSwsContext *SwsContext = nullptr;
-
-       // GEncoder *VideoEncoder = nullptr;
-        GEncoder *AudioEncoder = nullptr;
     };
 }
 

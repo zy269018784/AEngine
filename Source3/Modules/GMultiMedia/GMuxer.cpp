@@ -103,8 +103,6 @@ namespace GMultiMedia
 
         Encoders.Append(Encoder);
 
-        AudioEncoder = Encoder;
-
         return 0;
     }
 
@@ -229,9 +227,9 @@ namespace GMultiMedia
 
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
-       Frames.Append(GMuxer::AllocAudioFrame(AudioEncoder->GetSampleFormat(),
-                                             AudioEncoder->GetChannelLayout(),
-                                             AudioEncoder->GetSampleRate(),
+       Frames.Append(GMuxer::AllocAudioFrame(GetEncoder(1)->GetSampleFormat(),
+                                             GetEncoder(1)->GetChannelLayout(),
+                                             GetEncoder(1)->GetSampleRate(),
                                              nb_samples));
         return 0;
     }
@@ -239,8 +237,8 @@ namespace GMultiMedia
     int GMuxer::AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples)
     {
         AudioTmpFrame = GMuxer::AllocAudioFrame(SampleFormat,
-                                                AudioEncoder->GetChannelLayout(),
-                                                AudioEncoder->GetCodecContext()->GetSampleRate(),
+                                                GetEncoder(1)->GetChannelLayout(),
+                                                GetEncoder(1)->GetCodecContext()->GetSampleRate(),
                                                 nb_samples);
         return 0;
     }
