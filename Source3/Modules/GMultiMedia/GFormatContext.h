@@ -34,7 +34,10 @@ namespace GMultiMedia
          * 避免内存泄漏。
          */
         ~GFormatContext();
-
+    public:
+        /*
+         * FFmpeg Wrapper
+         */
         /**
          * 获取底层的 AVFormatContext 句柄。
          *
@@ -350,7 +353,16 @@ namespace GMultiMedia
          *       we do not waste time getting stuff the user does not need.
          */
         int FormatFindStreamInfo(AVDictionary **options);
-
+        /**
+         * Test if the given container can store a codec.
+         *
+         * @param ofmt           container to check for compatibility
+         * @param codec_id       codec to potentially store in container
+         * @param std_compliance standards compliance level, one of FF_COMPLIANCE_*
+         *
+         * @return 1 if codec with ID codec_id can be stored in ofmt, 0 if it cannot.
+         *         A negative number if this information is not available.
+         */
         int QueryCodec(enum AVCodecID codec_id,  int std_compliance);
         /**
          * 获取当前 FormatContext 中的流数量。
