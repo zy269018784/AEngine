@@ -156,6 +156,9 @@ namespace GMultiMedia
 
         int InterleavedWriteFrame(GPacket *pkt);
 
+        /*
+         * remuxer 用到
+         */
         int AddVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize);
         int AddAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
@@ -194,10 +197,11 @@ namespace GMultiMedia
         GVector<GInt64> PTSs;
 
         /*
-         * 一个流一个Encoder
+         * remuxer 用到
          */
         GMap<enum AVCodecID, GEncoder *> VideoEncoders;
         GMap<enum AVCodecID, GEncoder *> AudioEncoders;
+
         GFrame *AudioFrame = nullptr;
         GFrame *AudioTmpFrame = nullptr;
 
