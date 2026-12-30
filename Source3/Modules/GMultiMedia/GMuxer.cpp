@@ -449,10 +449,10 @@ namespace GMultiMedia
         PTSs.Append(0);
 
         //根据编码器是否支持可变帧大小走不同分支。
-        if (GetAudioCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
+        if (Encoders.Last()->GetCodecContext()->GetHandle()->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)
             nb_samples = 10000;
         else
-            nb_samples = GetAudioCodecContext()->GetFrameSize();
+            nb_samples = Encoders.Last()->GetCodecContext()->GetFrameSize();
 
         /*
         * 5. 分配Frame
@@ -466,7 +466,7 @@ namespace GMultiMedia
         /*
          * 7. 拷贝流参数到muxer
          */
-        ret = Stream->CodecParametersFromContext(GetAudioCodecContext()->GetHandle());
+        ret = Stream->CodecParametersFromContext(Encoders.Last()->GetCodecContext()->GetHandle());
         if (ret < 0) {
             fprintf(stderr, "Could not copy the stream parameters\n");
             return -1;

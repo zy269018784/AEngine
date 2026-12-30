@@ -103,22 +103,20 @@ namespace GMultiMedia
         GBool StreamHasMoreFrames(int StreamIndex, GInt64 ts_b);
 
         /*
-         * to do: 多个流怎么处理
+         * 是否需要全局头
          */
-        GBool IsVideoNext(int StreamIndex);
-
-        int SwrConvertAudio(int out_count);
-
         GBool NeedGlobalHeader();
 
         /*
          * 是否支持视频编码
          */
         GBool HasVideoCodec();
+
         /*
          * 是否支持音频编码
          */
         GBool HasAudioCodec();
+
         /*
          * 获取流的原始数据
          */
@@ -127,6 +125,7 @@ namespace GMultiMedia
          * 获取流的编码器
          */
         GEncoder *GetEncoder(int StreamIndex) const;
+
         /*
           * 流PTS
           */
@@ -134,17 +133,26 @@ namespace GMultiMedia
         void SetPTS(int StreamIndex, GInt64 pts);
         void AddPTS(int StreamIndex, GInt64 pts);
 
-
-
-
-        GFrame *GetVideoFrame2(GFrame *frame);
-
+        /*
+         * 新建流
+         */
         GStream *NewStream();
 
+        /*
+         * 获取流
+         */
         AVStream *GetStream(int Index) const;
         GStream *GetGStream(int Index) const;
 
-      //  int InterleavedWriteFrame(AVPacket *pkt);
+        /*
+         * to do: 多个流怎么处理
+         */
+        GBool IsVideoNext(int StreamIndex);
+
+        int SwrConvertAudio(int out_count);
+
+        GFrame *GetVideoFrame2(GFrame *frame);
+
 
         int InterleavedWriteFrame(GPacket *pkt);
 
@@ -153,8 +161,6 @@ namespace GMultiMedia
         int AddAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
         GEncoder *GetVideoEncoder(enum AVCodecID CodecID);
         GEncoder *GetAudioEncoder(enum AVCodecID CodecID);
-
-
 
         int AllocVideoTmpFrame(enum AVPixelFormat PixelFormat);
         int AllocAudioFrame(int nb_samples);
