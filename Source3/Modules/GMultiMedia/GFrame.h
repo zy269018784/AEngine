@@ -15,6 +15,9 @@ using namespace GCore;
 using namespace GMath;
 namespace GMultiMedia
 {
+    /*
+     * This structure describes decoded (raw) audio or video data.
+     */
     class GEXPORT GFrame : public GObject
     {
     public:

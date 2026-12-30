@@ -22,13 +22,6 @@ namespace GMultiMedia
         delete FormatContext;
     }
 
-
-    GCodecContext *GMuxer::GetAudioCodecContext()
-    {
-        return AudioEncoder->GetCodecContext();
-    }
-
-
     int GMuxer::CreateAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout)
     {
         int ret = 0;

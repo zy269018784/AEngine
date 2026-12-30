@@ -76,7 +76,7 @@ static GFrame *get_audio_frame(OutputStream *ost)
 
     for (j = 0; j <frame1->GetHandle()->nb_samples; j++) {
         v = (int)(sin(ost->t) * 10000);
-        for (i = 0; i < Muxer->GetAudioCodecContext()->GetHandle()->ch_layout.nb_channels; i++)
+        for (i = 0; i < Muxer->GetEncoder(1)->GetCodecContext()->GetHandle()->ch_layout.nb_channels; i++)
             *q++ = v;
         ost->t     += ost->tincr;
         ost->tincr += ost->tincr2;
@@ -100,7 +100,7 @@ static int write_audio_frame(OutputStream *ost)
     int ret;
     int dst_nb_samples;
 
-    c = Muxer->GetAudioCodecContext();
+    c = Muxer->GetEncoder(1)->GetCodecContext();
 
     frame = get_audio_frame(ost);
 
@@ -368,9 +368,9 @@ int Mux(int argc, char **argv)
         encode_audio = 1;
     }
     audio_st.t     = 0;
-    audio_st.tincr = 2 * M_PI * 110.0 / Muxer->GetAudioCodecContext()->GetSampleRate();
+    audio_st.tincr = 2 * M_PI * 110.0 / Muxer->GetEncoder(1)->GetSampleRate();
     /* increment frequency by 110 Hz per second */
-    audio_st.tincr2 = 2 * M_PI * 110.0 / Muxer->GetAudioCodecContext()->GetSampleRate() / Muxer->GetAudioCodecContext()->GetSampleRate();
+    audio_st.tincr2 = 2 * M_PI * 110.0 / Muxer->GetEncoder(1)->GetSampleRate() / Muxer->GetEncoder(1)->GetSampleRate();
  
     Muxer->GetFormatContext()->DumpFormat(0, filename, 1);
  

@@ -42,9 +42,27 @@ namespace GMultiMedia
     public:
         GMuxer(GObject* Parent = nullptr);
         ~GMuxer();
-        GCodecContext *GetAudioCodecContext();
+        /*
+         * 打开上下文
+         */
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
+        /*
+         * 释放上下文
+         */
+        void Free();
+        /*
+         * 获取上下文
+         */
         GFormatContext *GetFormatContext();
+        /*
+         * 添加视频流
+         */
+        int AddVideoStream(enum AVCodecID CodecID, int BitRate, int Width, int Height,
+           int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
+        /*
+         * 添加音频流
+         */
+        int AddAudioStream(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
         /*
          * 创建视频编码器
          */
@@ -55,55 +73,32 @@ namespace GMultiMedia
          */
         int CreateAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
-        /**
-         * @brief Encode one video/audio frame and send it to the muxer.
-         *
-         * Sends @p frame to the encoder @p c, then drains all available packets
-         * from the encoder, rescales each packet's timestamps from the codec
-         * time base to the stream time base, and writes it to @p fmt_ctx.
-         *
-         * Passing @p frame as @c nullptr signals end-of-stream: the encoder is
-         * flushed and any remaining buffered packets are written out.
-         *
-         * @param fmt_ctx Output format context used for interleaved writing.
-         * @param c       Encoder codec context.
-         * @param st      Output stream the packets belong to.
-         * @param frame   Frame to encode, or @c nullptr to flush the encoder.
-         * @param pkt     Reusable packet buffer for receiving encoded packets.
-         *
-         * @return @c 1 when encoding is finished (encoder flushed / EOF),
-         *         @c 0 when more frames may still be encoded,
-         *         negative value on error.
+        /*
+         * 打开文件IO
          */
-        int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
-
-        int WriteFrame(int StreamIndex, GFrame *frame);
-
-
-        int WriteHeader(AVDictionary **options);
-        int WriteTrailer();
-
-        int AllocVideoTmpFrame(enum AVPixelFormat PixelFormat);
-        int AllocAudioFrame(int nb_samples);
-        int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
-        GFrame* GetAudioFrame();
-        GFrame* GetVideoTmpFrame();
-        GFrame* GetAudioTmpFrame();
-
-        GSwrContext *GetSwrContext();
-        GSwsContext *GetSwsContext();
-
-        int AllocSwrContext();
-        int AllocSwsContext();
-
-       // GFrame *AllocFrame();
-        static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
-        static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
-                                  const AVChannelLayout *channel_layout,
-                                  int sample_rate, int nb_samples);
+        int AvioOpen(const char *url, int flags);
+        /*
+         * 关闭文件IO
+         */
+        int AvioClosep();
 
         /*
-         *
+         * 编码, mux到文件.
+         */
+        int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
+        int WriteFrame(int StreamIndex, GFrame *frame);
+
+        /*
+         * 写头部
+         */
+        int WriteHeader(AVDictionary **options);
+        /*
+         * 写尾部
+         */
+        int WriteTrailer();
+
+        /*
+         * 判断流还能写帧
          */
         GBool StreamHasMoreFrames(int StreamIndex, GInt64 ts_b);
 
@@ -116,17 +111,31 @@ namespace GMultiMedia
 
         GBool NeedGlobalHeader();
 
+        /*
+         * 是否支持视频编码
+         */
         GBool HasVideoCodec();
+        /*
+         * 是否支持音频编码
+         */
         GBool HasAudioCodec();
+        /*
+         * 获取流的原始数据
+         */
+        GFrame *GetFrame(int StreamIndex) const;
+        /*
+         * 获取流的编码器
+         */
+        GEncoder *GetEncoder(int StreamIndex) const;
+        /*
+          * 流PTS
+          */
+        GInt64 GetPTS(int StreamIndex) const;
+        void SetPTS(int StreamIndex, GInt64 pts);
+        void AddPTS(int StreamIndex, GInt64 pts);
 
-        int AddVideoStream(enum AVCodecID CodecID, int BitRate, int Width, int Height,
-           int FrameRate, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
-        int AddAudioStream(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout, int FrameRate);
 
-        void Free();
 
-        int AvioOpen(const char *url, int flags);
-        int AvioClosep();
 
         GFrame *GetVideoFrame2(GFrame *frame);
 
@@ -145,12 +154,26 @@ namespace GMultiMedia
         GEncoder *GetVideoEncoder(enum AVCodecID CodecID);
         GEncoder *GetAudioEncoder(enum AVCodecID CodecID);
 
-        GFrame *GetFrame(int StreamIndex) const;
-        GEncoder *GetEncoder(int StreamIndex) const;
 
-        GInt64 GetPTS(int StreamIndex) const;
-        void SetPTS(int StreamIndex, GInt64 pts);
-        void AddPTS(int StreamIndex, GInt64 pts);
+
+        int AllocVideoTmpFrame(enum AVPixelFormat PixelFormat);
+        int AllocAudioFrame(int nb_samples);
+        int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
+        GFrame* GetAudioFrame();
+        GFrame* GetVideoTmpFrame();
+        GFrame* GetAudioTmpFrame();
+
+        GSwrContext *GetSwrContext();
+        GSwsContext *GetSwsContext();
+
+        int AllocSwrContext();
+        int AllocSwsContext();
+
+        // GFrame *AllocFrame();
+        static GFrame *AllocFrame(enum AVPixelFormat pix_fmt, int width, int height);
+        static GFrame *AllocAudioFrame(enum AVSampleFormat sample_fmt,
+                                  const AVChannelLayout *channel_layout,
+                                  int sample_rate, int nb_samples);
     private:
         GFormatContext *FormatContext = nullptr;
 
