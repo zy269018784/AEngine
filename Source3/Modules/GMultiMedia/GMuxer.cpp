@@ -231,8 +231,14 @@ namespace GMultiMedia
          */
         Callback(Frame, GetPTS(StreamIndex));
 
+        /*
+         * 不设置会报错: non-strictly-monotonic PTS
+         */
         Frame->SetPTS(GetPTS(StreamIndex));
 
+        /*
+         * 流的PTS加1: 每次写一帧
+         */
         AddPTS(StreamIndex, 1);
 
         return WriteFrame(StreamIndex, Frame);
