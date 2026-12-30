@@ -164,7 +164,8 @@ static int write_audio_frame(OutputStream *ost)
 int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
 {
     GCodecContext *c;
-    GFrame *frame;
+    GFrame *Frame = nullptr;
+    GFrame *TmpFrame = nullptr;
     int ret;
     int dst_nb_samples;
     OutputStream *ost = &audio_st;
@@ -175,26 +176,25 @@ int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
 
     /* check if we want to generate more frames */
     if (!Muxer->StreamHasMoreFrames(1, STREAM_DURATION))
-        frame = nullptr;
+        Frame = nullptr;
     else
     {
-        GFrame *frame1 = Muxer->GetAudioTmpFrame();
+        TmpFrame = Muxer->GetAudioTmpFrame();
 
-        Callback(frame1, 1);
+        Callback(TmpFrame, 1);
 
-        frame1->SetPTS(Muxer->GetPTS(1));
+        TmpFrame->SetPTS(Muxer->GetPTS(1));
 
-        Muxer->AddPTS(1, frame1->GetNBSamples());
-        frame = frame1;
+        Muxer->AddPTS(1, TmpFrame->GetNBSamples());
+
+        Frame = TmpFrame;
     }
 
-
-
-    if (frame) {
+    if (Frame) {
         /* convert samples from native format to destination codec format, using the resampler */
         /* compute destination number of samples */
-        dst_nb_samples = Muxer->GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + frame->GetHandle()->nb_samples;
-        av_assert0(dst_nb_samples == frame->GetHandle()->nb_samples);
+        dst_nb_samples = Muxer->GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + Frame->GetHandle()->nb_samples;
+        av_assert0(dst_nb_samples == Frame->GetHandle()->nb_samples);
 
         /* when we pass a frame to the encoder, it may keep a reference to it
          * internally;
@@ -210,13 +210,13 @@ int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
             fprintf(stderr, "Error while converting\n");
             return -1;
         }
-        frame = Muxer->GetFrame(1);
+        Frame = Muxer->GetFrame(1);
         AVRational ra = {1, c->GetSampleRate()};
-        frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
+        Frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
         ost->samples_count += dst_nb_samples;
     }
 
-    return Muxer->WriteFrame(1, frame);
+    return Muxer->WriteFrame(1, Frame);
 }
 /*
  *
