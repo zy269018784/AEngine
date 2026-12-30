@@ -45,9 +45,14 @@ namespace GMultiMedia
         GCodecContext *GetAudioCodecContext();
         int AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename);
         GFormatContext *GetFormatContext();
+        /*
+         * 创建视频编码器
+         */
         int CreateVideoEncoder(enum AVCodecID CodecID, int BitRate, int Width, int Height,
                    AVRational TimeBase, AVPixelFormat PixelFormat, int GopSize, int MaxBFrames, int MaxBDecision);
-
+        /*
+         * 创建音频编码器
+         */
         int CreateAudioEncoder(enum AVCodecID CodecID, int BitRate, int SampleRate, AVChannelLayout *Layout);
 
         /**
@@ -97,8 +102,14 @@ namespace GMultiMedia
                                   const AVChannelLayout *channel_layout,
                                   int sample_rate, int nb_samples);
 
+        /*
+         *
+         */
         GBool StreamHasMoreFrames(int StreamIndex, GInt64 ts_b);
 
+        /*
+         * to do: 多个流怎么处理
+         */
         GBool IsVideoNext(int StreamIndex);
 
         int SwrConvertAudio(int out_count);
