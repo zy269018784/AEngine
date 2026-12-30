@@ -68,35 +68,6 @@ static void log_packet(const AVFormatContext *fmt_ctx, const AVPacket *pkt)
  * 'nb_channels' channels. */
 int FillAudioFrame(GFrame *Frame, int SampleIndex);
 static FillFrameHandle AudioCallback = FillAudioFrame;
-static GFrame *get_audio_frame(OutputStream *ost)
-{
-    /* check if we want to generate more frames */
-    if (!Muxer->StreamHasMoreFrames(1, STREAM_DURATION))
-        return NULL;
-
-    GFrame *frame1 = Muxer->GetAudioTmpFrame();
-    int j, i, v;
-    int16_t *q = (int16_t*)frame1->GetHandle()->data[0];
-
-#if 0
-    for (j = 0; j < frame1->GetNBSamples(); j++) {
-        v = (int)(sin(ost->t) * 10000);
-        for (i = 0; i < Muxer->GetEncoder(1)->GetCodecContext()->GetHandle()->ch_layout.nb_channels; i++)
-            *q++ = v;
-        ost->t     += ost->tincr;
-        ost->tincr += ost->tincr2;
-    }
-#endif
-    FillAudioFrame(frame1, 1);
-
-    frame1->SetPTS(Muxer->GetPTS(1));
-
-    Muxer->AddPTS(1, frame1->GetNBSamples());
-
-   // printf("audio pts = %d, %d\n", Muxer->GetPTS(1), frame1->GetNBSamples());
-
-    return frame1;
-}
 
 int FillAudioFrame(GFrame *Frame, int SampleIndex)
 {
@@ -117,107 +88,7 @@ int FillAudioFrame(GFrame *Frame, int SampleIndex)
     return 0;
 }
 
-/*
- * encode one audio frame and send it to the muxer
- * return 1 when encoding is finished, 0 otherwise
- */
-static int write_audio_frame(OutputStream *ost)
-{
-    GCodecContext *c;
-    GFrame *frame;
-    int ret;
-    int dst_nb_samples;
 
-    c = Muxer->GetEncoder(1)->GetCodecContext();
-
-    frame = get_audio_frame(ost);
-
-    if (frame) {
-        /* convert samples from native format to destination codec format, using the resampler */
-        /* compute destination number of samples */
-        dst_nb_samples = Muxer->GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + frame->GetHandle()->nb_samples;
-        av_assert0(dst_nb_samples == frame->GetHandle()->nb_samples);
-
-        /* when we pass a frame to the encoder, it may keep a reference to it
-         * internally;
-         * make sure we do not overwrite it here
-         */
-        ret = Muxer->GetFrame(1)->MakeWritable();
-        if (ret < 0)
-            return -1;
-
-        /* convert to destination format */
-        ret = Muxer->SwrConvertAudio(1, dst_nb_samples);
-        if (ret < 0) {
-            fprintf(stderr, "Error while converting\n");
-            return -1;
-        }
-        frame = Muxer->GetFrame(1);
-        AVRational ra = {1, c->GetSampleRate()};
-        frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
-        ost->samples_count += dst_nb_samples;
-    }
-
-    return Muxer->WriteFrame(1, frame);
-}
-
-int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
-{
-    GCodecContext *c;
-    GFrame *Frame = nullptr;
-    GFrame *TmpFrame = nullptr;
-    int ret;
-    int dst_nb_samples;
-    OutputStream *ost = &audio_st;
-
-    c = Muxer->GetEncoder(1)->GetCodecContext();
-
-  //  frame = get_audio_frame(ost);
-
-    /* check if we want to generate more frames */
-    if (!Muxer->StreamHasMoreFrames(1, STREAM_DURATION))
-        Frame = nullptr;
-    else
-    {
-        TmpFrame = Muxer->GetAudioTmpFrame();
-
-        Callback(TmpFrame, 1);
-
-        TmpFrame->SetPTS(Muxer->GetPTS(1));
-
-        Muxer->AddPTS(1, TmpFrame->GetNBSamples());
-
-        Frame = TmpFrame;
-    }
-
-    if (Frame) {
-        /* convert samples from native format to destination codec format, using the resampler */
-        /* compute destination number of samples */
-        dst_nb_samples = Muxer->GetSwrContext()->SwrGetDelay(c->GetHandle()->sample_rate) + Frame->GetHandle()->nb_samples;
-        av_assert0(dst_nb_samples == Frame->GetHandle()->nb_samples);
-
-        /* when we pass a frame to the encoder, it may keep a reference to it
-         * internally;
-         * make sure we do not overwrite it here
-         */
-        ret = Muxer->GetFrame(1)->MakeWritable();
-        if (ret < 0)
-            return -1;
-
-        /* convert to destination format */
-        ret = Muxer->SwrConvertAudio(1, dst_nb_samples);
-        if (ret < 0) {
-            fprintf(stderr, "Error while converting\n");
-            return -1;
-        }
-        Frame = Muxer->GetFrame(1);
-        AVRational ra = {1, c->GetSampleRate()};
-        Frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
-        ost->samples_count += dst_nb_samples;
-    }
-
-    return Muxer->WriteFrame(1, Frame);
-}
 /*
  *
  *  yuv.y = static_cast<uint8_t>( 0.299f * r + 0.587f * g + 0.114f * b);
