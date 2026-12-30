@@ -370,7 +370,7 @@ namespace GMultiMedia
          * @return 流数量（AVFormatContext::nb_streams）
          */
         unsigned int GetNBStreams();
-
+    public:
         /**
          * 判断当前上下文是否包含视频流。
          *
