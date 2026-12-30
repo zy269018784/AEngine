@@ -226,6 +226,9 @@ namespace GMultiMedia
             return -1;
         }
 
+        /*
+         * 填充Frame
+         */
         Callback(Frame, GetPTS(StreamIndex));
 
         Frame->SetPTS(GetPTS(StreamIndex));
@@ -252,7 +255,9 @@ namespace GMultiMedia
         if (!StreamHasMoreFrames(StreamIndex, Duration))
             return WriteFrame(StreamIndex, nullptr);
 
-
+        /*
+         * 填充Frame
+         */
         Callback(TmpFrame, 1);
 
         TmpFrame->SetPTS(GetPTS(StreamIndex));
