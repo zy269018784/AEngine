@@ -171,7 +171,23 @@ int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback)
 
     c = Muxer->GetEncoder(1)->GetCodecContext();
 
-    frame = get_audio_frame(ost);
+  //  frame = get_audio_frame(ost);
+
+    /* check if we want to generate more frames */
+    if (!Muxer->StreamHasMoreFrames(1, STREAM_DURATION))
+        frame = nullptr;
+    else
+    {
+        GFrame *frame1 = Muxer->GetAudioTmpFrame();
+        FillAudioFrame(frame1, 1);
+
+        frame1->SetPTS(Muxer->GetPTS(1));
+
+        Muxer->AddPTS(1, frame1->GetNBSamples());
+        frame = frame1;
+    }
+
+
 
     if (frame) {
         /* convert samples from native format to destination codec format, using the resampler */
