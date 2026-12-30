@@ -153,6 +153,11 @@ namespace GMultiMedia
         CodecContext->SetBitRate(Rate);
     }
 
+    int GEncoder::GetBitRate() const
+    {
+        return CodecContext->GetBitRate();
+    }
+
     void GEncoder::SetSampleFormat(AVSampleFormat Format)
     {
         CodecContext->SetSampleFormat(Format);
