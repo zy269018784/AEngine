@@ -87,9 +87,9 @@ namespace GMultiMedia
             return -1;
         }
 
-
-
-
+        /*
+         * 遍历流
+         */
         for (int i = 0; i < Demuxer->GetNBStreams(); i++)
         {
             AVStream *stream = Demuxer->GetStream(i);
@@ -399,8 +399,9 @@ namespace GMultiMedia
                     /*
                      * 把Frame转码后保存到pkt
                      */
-                    Encoder->EncodeFrame(Muxer->GetFormatContext(), Muxer->GetStream(DstStreamIndex), Frame, Encoder->GetPacket(), EncodedDataCallback);
-
+                    printf("debug 1\n");
+                    Encoder->EncodeFrame(Muxer->GetStream(DstStreamIndex), Frame, Encoder->GetPacket(), EncodedDataCallback);
+                    printf("debug 2\n");
                     Encoder->GetPacket()->SetStreamIndex(DstStreamIndex);
 
                     if (Encoder->GetPacket()->GetPts() == AV_NOPTS_VALUE) {
@@ -473,8 +474,8 @@ namespace GMultiMedia
 
         InitStream();
 
-        Remux();
-        //RemuxTranscode();
+     //   Remux();
+        RemuxTranscode();
 
         delete Muxer;
         Muxer = nullptr;

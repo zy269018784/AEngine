@@ -40,6 +40,13 @@ namespace GMultiMedia
         GDeMuxer *Demuxer = nullptr;
         GMuxer *Muxer = nullptr;
         GPacket *pkt = nullptr;
+        /*
+         * 源流到目标流的映射
+         * 源有3个流, 不要流1
+         * 源流 0 映射到 目标流0
+         * 目标没有源流1
+         * 源流 2 映射到 目标流1
+         */
         int *stream_mapping = NULL;
         int stream_mapping_size = 0;
 
