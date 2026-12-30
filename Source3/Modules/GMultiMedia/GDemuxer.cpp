@@ -13,11 +13,6 @@ namespace GMultiMedia
         delete FormatContext;
     }
 
-    unsigned int GDeMuxer::GetNBStreams()
-    {
-        return FormatContext->GetNBStreams();
-    }
-
     int GDeMuxer::OpenInput(const char *url, const AVInputFormat *fmt, AVDictionary **options)
     {
         return FormatContext->OpenInput(url, fmt, options);
