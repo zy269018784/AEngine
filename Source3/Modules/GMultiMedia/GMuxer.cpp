@@ -114,7 +114,7 @@ namespace GMultiMedia
                                       Encoder->GetChannelLayout(),
                                       Encoder->GetSampleRate(),
                                       nb_samples));
-
+        AudioTmpFrame = Frames.Last();
         return 0;
     }
 
@@ -205,6 +205,36 @@ namespace GMultiMedia
             return fmt_ctx->InterleavedWriteFrame(pkt);
         };
         return Encoder->EncodeFrame(fmt_ctx, st, frame, pkt, handler);
+    }
+
+    int GMuxer::WriteFrame(int StreamIndex, FillFrameHandle Callback)
+    {
+        GFrame *Frame = GetFrame(StreamIndex);
+
+        /* check if we want to generate more frames */
+        if (!StreamHasMoreFrames(StreamIndex, 10))
+        {
+            printf("return NULL;\n");
+            return -1;
+        }
+
+        /* when we pass a frame to the encoder, it may keep a reference to it
+        * internally; make sure we do not overwrite it here */
+        if (Frame->MakeWritable() < 0)
+        {
+            printf("return nullptr;\n");
+            return -1;
+        }
+
+        Callback(Frame, GetPTS(StreamIndex));
+
+        Frame->SetPTS(GetPTS(StreamIndex));
+
+        AddPTS(StreamIndex, 1);
+
+        WriteFrame(StreamIndex, Frame);
+
+        return 0;
     }
 
     int GMuxer::AllocOutputContext2(const AVOutputFormat *oformat, const char *format_name, const char *filename)
@@ -463,7 +493,7 @@ namespace GMultiMedia
         /*
         * 5. 分配Frame
         */
-        AllocAudioFrame(nb_samples);
+        //AllocAudioFrame(nb_samples);
         /*
          * 6. 分配Tmp Frame
          */

@@ -142,7 +142,7 @@ static int write_audio_frame(OutputStream *ost)
  */
 /**************************************************************/
 /* Prepare a dummy image. */
-static void fill_yuv_image(GFrame *frame, int frame_index)
+static int fill_yuv_image(GFrame *frame, int frame_index)
 {
     int x, y, i;
     int width = frame->GetWidth();
@@ -167,62 +167,7 @@ static void fill_yuv_image(GFrame *frame, int frame_index)
             frame->SetChannel(x, y, 2,  DstImage[frame_index % 2]->GetChannel({x, y}, 2));
         }
     }
-}
-
-static GFrame *get_video_frame()
-{
-  //  GCodecContext *VideoCodecContext = Muxer->GetVideoCodecContext();
-    GFrame *VideoFrame = Muxer->GetFrame(0);
-
-    /* check if we want to generate more frames */
-    if (!Muxer->StreamHasMoreFrames(0, STREAM_DURATION))
-    {
-        printf("return NULL;\n");
-        return NULL;
-    }
-
-    /* when we pass a frame to the encoder, it may keep a reference to it
-     * internally; make sure we do not overwrite it here */
-    if (VideoFrame->MakeWritable() < 0)
-    {
-        printf("return nullptr;\n");
-        return nullptr;
-    }
-#if 0
-  //  printf("VideoCodecContext->GetHandle()->pix_fmt  %d\n", VideoCodecContext->GetHandle()->pix_fmt );
-    if (VideoCodecContext->GetHandle()->pix_fmt != STREAM_PIX_FMT) {
-        /* as we only generate a YUV420P picture, we must convert it
-         * to the codec pixel format if needed */
-        if (!Muxer->GetSwsContext()) {
-            printf("AllocSwsContext\n");
-            Muxer->AllocSwsContext();
-            Muxer->GetSwsContext()->SwsGetContext(VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
-                                          STREAM_PIX_FMT,
-                                          VideoCodecContext->GetWidth(), VideoCodecContext->GetHeight(),
-                                          VideoCodecContext->GetPixelFormat(),
-                                          SCALE_FLAGS, NULL, NULL, NULL);
-            if (!Muxer->GetSwsContext()) {
-                fprintf(stderr,
-                        "Could not initialize the conversion context\n");
-                return nullptr;
-            }
-        }
-        fill_yuv_image(Muxer->GetAudioTmpFrame(), Muxer->GetPTS(0)());
-
-        Muxer->GetSwsContext()->SwsScale((const uint8_t * const *) Muxer->GetAudioTmpFrame()->GetHandle()->data,
-              Muxer->GetAudioTmpFrame()->GetHandle()->linesize, 0, VideoCodecContext->GetHandle()->height, VideoFrame->GetHandle()->data,
-              VideoFrame->GetHandle()->linesize);
-    } else {
-        fill_yuv_image(VideoFrame, Muxer->GetPTS(0)());
-    }
-#endif
-    fill_yuv_image(VideoFrame, Muxer->GetPTS(0));
-
-    VideoFrame->SetPTS(Muxer->GetPTS(0));
-
-    Muxer->AddPTS(0, 1);
-    //printf("video pts = %d\n", Muxer->GetPTS(0));
-    return VideoFrame;
+    return 0;
 }
 
 /*
@@ -231,8 +176,8 @@ static GFrame *get_video_frame()
  */
 static int write_video_frame(OutputStream *ost)
 {
-    auto frame = get_video_frame();
-    return Muxer->WriteFrame(0, frame);
+    FillFrameHandle Callback = fill_yuv_image;
+    return Muxer->WriteFrame(0, Callback);
 }
 
 /**************************************************************/
@@ -310,17 +255,17 @@ int Mux(int argc, char **argv)
         }
     }
 
-    printf("debug 3\n");
+
     GSwsContext *Context = new GSwsContext();
     Context->SwsGetContext(800, 800, src_pix_fmt,      // 输入
                        800, 800, dst_pix_fmt,    // 输出
                        SWS_BILINEAR,                    // 缩放算法
                        nullptr, nullptr, nullptr);
 //    sws_scale(sws_ctx, (const uint8_t * const*)src_data,  src_linesize, 0, src_h, dst_data, dst_linesize);
-    printf("debug 2\n");
+
     Context->SwsScale((const uint8_t * const*)src_data, src_linesize, 0, src_h, dst_data, dst_linesize);
     Context->SwsScale((const uint8_t * const*)src_data2, src_linesize, 0, src_h, dst_data2, dst_linesize);
-    printf("debug 3\n");
+
     OutputStream video_st = { 0 }, audio_st = { 0 };
     const AVOutputFormat *fmt;
     const char *filename;

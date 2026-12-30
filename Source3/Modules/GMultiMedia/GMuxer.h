@@ -37,6 +37,7 @@ using namespace GCore;
  */
 namespace GMultiMedia
 {
+    using FillFrameHandle = std::function<int (GFrame *, int)>;
     class GEXPORT GMuxer : public GObject
     {
     public:
@@ -87,7 +88,7 @@ namespace GMultiMedia
          */
         int WriteFrame(GEncoder *Encoder, GFormatContext *fmt_ctx, GStream *st, GFrame *frame, GPacket *pkt);
         int WriteFrame(int StreamIndex, GFrame *frame);
-
+        int WriteFrame(int StreamIndex, FillFrameHandle Callback);
         /*
          * 写头部
          */
