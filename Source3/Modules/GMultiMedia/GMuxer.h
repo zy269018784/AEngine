@@ -162,7 +162,6 @@ namespace GMultiMedia
         GEncoder *GetVideoEncoder(enum AVCodecID CodecID);
         GEncoder *GetAudioEncoder(enum AVCodecID CodecID);
 
-        int AllocVideoTmpFrame(enum AVPixelFormat PixelFormat);
         int AllocAudioFrame(int nb_samples);
         int AllocAudioTmpFrame(enum AVSampleFormat SampleFormat, int nb_samples);
         GFrame* GetAudioFrame();

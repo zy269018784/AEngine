@@ -227,11 +227,6 @@ namespace GMultiMedia
         return FormatContext->WriteTrailer();
     }
 
-    int GMuxer::AllocVideoTmpFrame(enum AVPixelFormat PixelFormat)
-    {
-        return 0;
-    }
-
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
         AudioFrame = GMuxer::AllocAudioFrame(AudioEncoder->GetSampleFormat(),
