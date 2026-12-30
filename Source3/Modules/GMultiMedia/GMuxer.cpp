@@ -146,8 +146,10 @@ namespace GMultiMedia
         Encoder->SetWidth(Width);
         // 不设置会报错: Picture size 0x0 is invalid
         Encoder->SetHeight(Height);
-
+        // 不设置默认-1
         Encoder->SetGopSize(GopSize);
+        // 不设置默认0
+        Encoder->SetBitRate(BitRate);
 
         if (Encoder->GetCodecID() == AV_CODEC_ID_MPEG2VIDEO) {
             /* just for testing, we also add B-frames */
