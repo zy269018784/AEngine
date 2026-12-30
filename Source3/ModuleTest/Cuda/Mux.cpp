@@ -114,7 +114,7 @@ static int write_audio_frame(OutputStream *ost)
          * internally;
          * make sure we do not overwrite it here
          */
-        ret = Muxer->GetAudioFrame()->MakeWritable();
+        ret = Muxer->GetFrame(1)->MakeWritable();
         if (ret < 0)
             return -1;
 
@@ -124,7 +124,7 @@ static int write_audio_frame(OutputStream *ost)
             fprintf(stderr, "Error while converting\n");
             return -1;
         }
-        frame = Muxer->GetAudioFrame();
+        frame = Muxer->GetFrame(1);
         AVRational ra = {1, c->GetSampleRate()};
         frame->SetPTS(av_rescale_q(ost->samples_count, ra, c->GetTimeBase()));
         ost->samples_count += dst_nb_samples;

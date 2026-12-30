@@ -229,10 +229,10 @@ namespace GMultiMedia
 
     int GMuxer::AllocAudioFrame(int nb_samples)
     {
-        AudioFrame = GMuxer::AllocAudioFrame(AudioEncoder->GetSampleFormat(),
+       Frames.Append(GMuxer::AllocAudioFrame(AudioEncoder->GetSampleFormat(),
                                              AudioEncoder->GetChannelLayout(),
                                              AudioEncoder->GetSampleRate(),
-                                             nb_samples);
+                                             nb_samples));
         return 0;
     }
 
@@ -243,12 +243,6 @@ namespace GMultiMedia
                                                 AudioEncoder->GetCodecContext()->GetSampleRate(),
                                                 nb_samples);
         return 0;
-    }
-
-
-    GFrame* GMuxer::GetAudioFrame()
-    {
-        return AudioFrame;
     }
 
     GFrame* GMuxer::GetAudioTmpFrame()
@@ -355,7 +349,7 @@ namespace GMultiMedia
 
     int GMuxer::SwrConvertAudio(int out_count)
     {
-        return SwrContext->SwrConvert(AudioFrame->GetHandle()->data, out_count,
+        return SwrContext->SwrConvert(GetFrame(1)->GetHandle()->data, out_count,
                          (const uint8_t **)AudioTmpFrame->GetHandle()->data, AudioTmpFrame->GetHandle()->nb_samples);
     }
 
@@ -491,7 +485,6 @@ namespace GMultiMedia
     {
         SwsContext->Free();
 
-        AudioFrame->Free();
         AudioTmpFrame->Free();
         SwrContext->Free();
 
