@@ -107,8 +107,18 @@ static int output_audio_frame(AVFrame *frame)
     return 0;
 }
 
-static int video_decode_packet(const AVPacket *pkt)
+static int video_decode_packet(const GPacket *pkt)
 {
+#if 0
+    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
+        //printf("DecodedDataCallback: Frame = %p\n", Frame);
+        if (!Frame)
+            return -1;
+
+        return output_video_frame(Frame->GetHandle());
+    };
+    return VideoDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
+#endif
     int ret = 0;
 
     GDecoder *Encoder = VideoDecoder;
@@ -179,9 +189,7 @@ static int audio_decode_packet(const AVPacket *pkt)
     return ret;
 }
 
-
-
-static int decode_packet(GDecoder *Encoder, const AVPacket *pkt)
+static int decode_packet(GDecoder *Encoder, const GPacket *pkt)
 {
     int ret = 0;
 
@@ -410,7 +418,7 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         // check if the packet belongs to a stream we are interested in, otherwise
         // skip it
         if (pkt->GetStreamIndex() == video_stream_idx)
-            ret = video_decode_packet(pkt->GetHandle());
+            ret = video_decode_packet(pkt);
         else if (pkt->GetStreamIndex() == audio_stream_idx)
             ret = audio_decode_packet(pkt->GetHandle());
         av_packet_unref(pkt->GetHandle());
