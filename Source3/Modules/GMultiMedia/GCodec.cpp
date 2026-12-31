@@ -24,4 +24,12 @@ namespace GMultiMedia
             return -1;
         return 0;
     }
+
+    int GCodec::FindDecoder(enum AVCodecID id)
+    {
+        Handle = avcodec_find_decoder(id);
+        if (!Handle)
+            return -1;
+        return 0;
+    }
 }

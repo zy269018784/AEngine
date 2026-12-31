@@ -44,8 +44,9 @@ namespace GMultiMedia
         void FindEncoderByName(GString Name);
         const AVCodec *GetHandle() const { return Handle; }
         int FindEncoder(enum AVCodecID id);
+        int FindDecoder(enum AVCodecID id);
     private:
-        const AVCodec *Handle;
+        const AVCodec *Handle = nullptr;
     };
 }
 
