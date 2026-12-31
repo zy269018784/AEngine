@@ -21,6 +21,8 @@ int Remux(int argc, char **argv)
 
     Remuxer->Remux(out_filename, AV_CODEC_ID_HEVC,  AV_CODEC_ID_MP3);
 
+   // Remuxer->Remux(out_filename, AV_CODEC_ID_H264,  AV_CODEC_ID_MP3);
+
    // Remuxer->Remux("out3.mp4");
 
     Remuxer->End();

@@ -128,8 +128,9 @@ namespace GMultiMedia
                     fprintf(stderr, "GDecoder::CodecOpen2() failed\n");
                 }
 
-                Decoders[StreamIndex] = new GDecoder(CodecID);
-                VideoDecoders[StreamIndex] = new GDecoder(CodecID);
+                printf("Decoder =========== %p\n", Decoder);
+                Decoders[StreamIndex] = Decoder;
+                VideoDecoders[StreamIndex] = Decoder;
             }
         }
 
@@ -164,8 +165,8 @@ namespace GMultiMedia
                     fprintf(stderr, "GDecoder::CodecOpen2() failed\n");
                 }
 
-                AudioDecoders[StreamIndex] = new GDecoder(CodecID);
-                Decoders[StreamIndex] = new GDecoder(CodecID);
+                AudioDecoders[StreamIndex] = Decoder;
+                Decoders[StreamIndex] = Decoder;
             }
         }
         return 0;

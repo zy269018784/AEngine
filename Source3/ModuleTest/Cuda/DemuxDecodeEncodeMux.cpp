@@ -50,11 +50,20 @@ static int video_dst_bufsize;
 
 static int video_stream_idx = -1, audio_stream_idx = -1;
 static GPacket *pkt = NULL;
-static GFormatContext *FormatContext = NULL;
+static GFormatContext *DecodeFormatContext = NULL;
+static GFormatContext *EncodeFormatContext = NULL;
 static GDecoder *VideoDecoder = NULL;
 static GDecoder *AudioDecoder = NULL;
+
 static int video_frame_count = 0;
 static int audio_frame_count = 0;
+
+static GEncoder *MuxVideoEncoder = NULL;
+static GEncoder *MuxAudioEncoder = NULL;
+static GStream *MuxVideoStream = nullptr;
+static GStream *MuxAudioStream = nullptr;
+static GInt64 MuxVideoPTS = 0;
+static GInt64 MuxAudioPTS = 0;
 
 static int output_video_frame(AVFrame *frame)
 {
@@ -251,6 +260,145 @@ static int get_format_from_sample_fmt(const char **fmt,
     return -1;
 }
 
+int OpenMuxer()
+{
+
+    GString OutFileName = "mux.mp4";
+    EncodeFormatContext = new GFormatContext();
+    EncodeFormatContext->AllocOutputContext2(NULL, NULL, OutFileName.ConstStr());
+
+    if (EncodeFormatContext->HasVideoCodec())
+    {
+        printf("HasVideoCodec\n");
+        printf("\twidth = %d\n", VideoDecoder->GetCodecContext()->GetWidth());
+        printf("\theight = %d\n", VideoDecoder->GetCodecContext()->GetHeight());
+        printf("\tpix_fmt = %d\n", VideoDecoder->GetCodecContext()->GetPixelFormat());
+        printf("\tbit rate = %d\n", VideoDecoder->GetCodecContext()->GetBitRate());
+        printf("\tframe rate = %d %d\n", VideoDecoder->GetCodecContext()->GetFrameRate().den,VideoDecoder->GetCodecContext()->GetFrameRate().num );
+        printf("\tCodec ID = %d\n", VideoDecoder->GetCodecContext()->GetCodecID());
+        printf("\tGop Size = %d\n", VideoDecoder->GetCodecContext()->GetGopSize());
+        printf("\tMax B Frames = %d\n", VideoDecoder->GetCodecContext()->GetMaxBFrames());
+        printf("\tMax B Decision= %d\n", VideoDecoder->GetCodecContext()->GetMaxBDecision());
+
+        MuxVideoStream = EncodeFormatContext->NewStream();
+        MuxVideoStream->SetTimeBase(VideoDecoder->GetCodecContext()->GetFrameRate());
+
+
+        MuxVideoEncoder = new GEncoder(VideoDecoder->GetCodecContext()->GetCodecID());
+
+        // 不设置会报错: The encoder timebase is not set.
+        MuxVideoEncoder->SetTimeBase(VideoDecoder->GetCodecContext()->GetTimeBase());
+        // 不设置会报错: Invalid video pixel format: -1
+        MuxVideoEncoder->SetPixelFormat(VideoDecoder->GetCodecContext()->GetPixelFormat());
+        // 不设置会报错: Picture size 0x0 is invalid
+        MuxVideoEncoder->SetWidth(VideoDecoder->GetCodecContext()->GetWidth());
+        // 不设置会报错: Picture size 0x0 is invalid
+        MuxVideoEncoder->SetHeight(VideoDecoder->GetCodecContext()->GetHeight());
+        // 不设置默认-1
+        MuxVideoEncoder->SetGopSize(VideoDecoder->GetCodecContext()->GetGopSize());
+        // 不设置默认0
+        MuxVideoEncoder->SetBitRate(VideoDecoder->GetCodecContext()->GetBitRate());
+
+        if (MuxVideoEncoder->GetCodecID() == AV_CODEC_ID_MPEG2VIDEO) {
+            /* just for testing, we also add B-frames */
+            MuxVideoEncoder->SetMaxBFrames(2);
+        }
+
+        if (MuxVideoEncoder->GetCodecID() == AV_CODEC_ID_MPEG1VIDEO) {
+            /* Needed to avoid using macroblocks in which some coeffs overflow.
+             * This does not happen with normal video, it just happens here as
+             * the motion of the chroma plane does not match the luma plane. */
+            MuxVideoEncoder->SetMaxBDecision(2);
+        }
+
+        /*
+         * 添加 global header
+         */
+        if (EncodeFormatContext->NeedGlobalHeader())
+        {
+            MuxVideoEncoder->AddGlobalHeader();
+        }
+
+        MuxVideoEncoder->CodecOpen2();
+
+        MuxVideoStream->CodecParametersFromContext(MuxVideoEncoder->GetCodecContext()->GetHandle());
+
+        MuxVideoPTS = 0;
+    }
+
+    if (EncodeFormatContext->HasAudioCodec())
+    {
+        int ret = 0;
+        printf("HasAudioCodec\n");
+        printf("\tbit rate = %d\n",     AudioDecoder->GetCodecContext()->GetBitRate());
+        printf("\tsample rate = %d\n",  AudioDecoder->GetCodecContext()->GetSampleRate());
+        printf("\tnb_channels = %d\n",  AudioDecoder->GetCodecContext()->GetChannelLayout()->nb_channels);
+        printf("\tCodec ID = %d\n", AudioDecoder->GetCodecContext()->GetCodecID());
+
+        int SampleRate = AudioDecoder->GetCodecContext()->GetSampleRate();
+
+        MuxAudioStream = EncodeFormatContext->NewStream();
+        MuxAudioStream->SetTimeBase(AudioDecoder->GetCodecContext()->GetFrameRate());
+
+        MuxAudioEncoder = new GEncoder(AudioDecoder->GetCodecContext()->GetCodecID());
+        MuxAudioEncoder->SetBitRate(AudioDecoder->GetCodecContext()->GetBitRate());
+
+        const void *codec_config;
+        int out_num_configs = 0;
+        ret = MuxAudioEncoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_FORMAT,  0, &codec_config, &out_num_configs);
+        if (ret < 0)
+        {
+            fprintf(stderr, "Failed to get supported sample formats\n");
+            return -1;
+        }
+
+        const int *supported_sampleformats = (const int *)codec_config;
+        for (int i = 0; i < out_num_configs; i++) {
+            printf("supported_sampleformats %d\n", supported_sampleformats[i]);
+        }
+
+        MuxAudioEncoder->SetSampleFormat(codec_config ? *(const enum AVSampleFormat*)codec_config : AV_SAMPLE_FMT_FLTP);
+
+        ret = MuxAudioEncoder->GetSupportedConfig(NULL, AV_CODEC_CONFIG_SAMPLE_RATE,  0, &codec_config, &out_num_configs);
+        if (ret < 0) {
+            fprintf(stderr, "Failed to get supported sample rates\n");
+            return -1;
+        }
+        if (codec_config) {
+            const int *supported_samplerates = (const int *)codec_config;
+
+            MuxAudioEncoder->SetSampleRate(supported_samplerates[0]);
+            for (int i = 0; i < out_num_configs; i++) {
+                printf("supported_samplerates %d\n", supported_samplerates[i]);
+                if (supported_samplerates[i] == SampleRate)
+                    MuxAudioEncoder->SetSampleRate(SampleRate);
+            }
+            printf("final smaple rate = %d\n", MuxAudioEncoder->GetSampleRate());
+        } else {
+            MuxAudioEncoder->SetSampleRate(SampleRate);
+        }
+
+        /*
+         * Encoder requires channel layout to be set
+         */
+        AVChannelLayout Layout = AV_CHANNEL_LAYOUT_STEREO;
+        MuxAudioEncoder->ChannelLayoutCopy(&Layout);
+
+        /*
+         * 添加 global header
+         */
+        if (EncodeFormatContext->NeedGlobalHeader())
+        {
+            MuxAudioEncoder->AddGlobalHeader();
+        }
+
+        MuxAudioEncoder->CodecOpen2();
+
+        MuxAudioStream->CodecParametersFromContext(MuxAudioEncoder->GetCodecContext()->GetHandle());
+    }
+    return 0;
+}
+
 int DemuxDecodeEncodeMux(int argc, char **argv)
 {
     int ret = 0;
@@ -258,23 +406,25 @@ int DemuxDecodeEncodeMux(int argc, char **argv)
     src_filename = "1.mp4";
     video_dst_filename = "video.out";
     audio_dst_filename = "audio.out";
-    FormatContext = new GFormatContext();
+    DecodeFormatContext = new GFormatContext();
 
     /* open input file, and allocate format context */
-    ret = FormatContext->OpenInput(src_filename, NULL, NULL);
+    ret = DecodeFormatContext->OpenInput(src_filename, NULL, NULL);
     if (ret < 0) {
         fprintf(stderr, "Could not open source file %s\n", src_filename);
         exit(1);
     }
 
     /* retrieve stream information */
-    ret = FormatContext->FormatFindStreamInfo(nullptr);
+    ret = DecodeFormatContext->FormatFindStreamInfo(nullptr);
     if (ret < 0) {
         fprintf(stderr, "Could not find stream information\n");
         exit(1);
     }
 
-    fmt_ctx = FormatContext->GetHandle();
+
+
+    fmt_ctx = DecodeFormatContext->GetHandle();
 
     if (OpenVideoCodecContext(&video_stream_idx, &video_dec_ctx, fmt_ctx, AVMEDIA_TYPE_VIDEO) >= 0) {
         video_stream = fmt_ctx->streams[video_stream_idx];
@@ -309,6 +459,8 @@ int DemuxDecodeEncodeMux(int argc, char **argv)
         }
     }
 
+    OpenMuxer();
+
     /* dump input information to stderr */
     av_dump_format(fmt_ctx, 0, src_filename, 0);
 
@@ -331,7 +483,7 @@ int DemuxDecodeEncodeMux(int argc, char **argv)
         printf("Demuxing audio from file '%s' into '%s'\n", src_filename, audio_dst_filename);
 
     /* read frames from the file */
-    while (FormatContext->ReadFrame(pkt) >= 0) {
+    while (DecodeFormatContext->ReadFrame(pkt) >= 0) {
         // check if the packet belongs to a stream we are interested in, otherwise
         // skip it
         if (pkt->GetStreamIndex() == video_stream_idx)

@@ -125,7 +125,6 @@ avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
             }
             else if (AVMEDIA_TYPE_VIDEO == stream->codecpar->codec_type)
             {
-                continue;
                 if (VideoCodecID != stream->codecpar->codec_id)
                 {
                     Transcodes.Append(std::make_pair(stream->codecpar->codec_id, VideoCodecID));
@@ -307,13 +306,7 @@ avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
         Demuxer->SeekFile(1, INT64_MIN, 0, INT64_MAX, 0);
         // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
 
-        DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-            return 0;
-            if (!Frame)
-                return -1;
-            // 处理解码数据
-            return 0;
-        };
+
 
         EncodedDataHandle EncodedDataCallback = [](GPacket* Pkt) -> int {
             return 0;
@@ -337,7 +330,8 @@ avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
             GEncoder *Encoder = nullptr;
             GFrame *Frame = nullptr;
             enum AVCodecID DstCodecID = AV_CODEC_ID_NONE;
-
+   //         av_packet_unref(pkt.get()->GetHandle());
+           // pkt->Unref();
             ret = Demuxer->ReadFrame(pkt.get());
             if (AVERROR_EOF == ret) {
                 printf("end of file\n");
@@ -353,6 +347,7 @@ avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
             if (SrcStreamIndex >= stream_mapping_size ||
                 stream_mapping[SrcStreamIndex] < 0) {
                 pkt->Unref();
+                printf("pkt->Unref()===========\n");
                 continue;
             }
 
@@ -366,7 +361,7 @@ avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
              * 需要转码
              */
             if (AV_CODEC_ID_NONE != DstCodecID) {
-                //printf("need transcode\n");
+                printf("need transcode\n");
                 /*
                  * 获取流的解码器
                  */
@@ -374,7 +369,31 @@ avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
                 /*
                  * 解码
                  */
+                DecodedDataHandle DecodedDataCallback = [this, SrcStreamIndex](GFrame* Frame) -> int {
+                    printf("DecodedDataCallback: Frame = %p\n", Frame);
+                    if (!Frame)
+                        return -1;
+                    /*
+                     * 目标流索引
+                     */
+                    int DstStreamIndex = stream_mapping[SrcStreamIndex];
+
+                    printf("DecodedDataCallback: DstStreamIndex = %d\n", DstStreamIndex);
+
+                    return 0;
+                };
+                DstStreamIndex = stream_mapping[SrcStreamIndex];
+               // pkt->SetStreamIndex(DstStreamIndex);
+
+                /* copy packet */
+              //  pkt->RescaleTs(InStream->time_base, OutStream->time_base);
+
+              //  pkt->SetPos(-1);
+                printf("DecodePacket start Decoder %p\n", Decoder);
                 Decoder->DecodePacket(pkt.get(), DecodedDataCallback);
+              //  pkt.get()->GetHandle()->;
+                printf("DecodePacket end %d\n",  pkt.get()->GetHandle()->stream_index);
+                break;
                 /*
                  * 目标流索引
                  */
