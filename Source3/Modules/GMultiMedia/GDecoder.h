@@ -27,6 +27,8 @@ namespace GMultiMedia
         int FindEncoder(enum AVCodecID id);
 
         int DecodePacket(GPacket *pkt, DecodedDataHandle Callback);
+        int DecodePacket2(GPacket *pkt, DecodedDataHandle Callback);
+        int DecodeOnePacket(GPacket *pkt, DecodedDataHandle Callback);
     public:
         /*
          * GCodecContext Wrapper
