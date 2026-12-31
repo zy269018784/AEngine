@@ -1,12 +1,10 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
-#include <GCore/GString.h>
 #include <GMultiMedia/GPacket.h>
 #include <GMultiMedia/GCodecContext.h>
 #include <GMultiMedia/GCodec.h>
 #include <GMultiMedia/GFrame.h>
-#include <GMultiMedia/GPacket.h>
 #include <functional>
 
 using namespace GCore;
@@ -19,15 +17,10 @@ namespace GMultiMedia
         GDecoder(enum AVCodecID InCodecID, GObject* Parent = nullptr);
         ~GDecoder();
         GCodec *GetCodec() const { return Codec; }
-        const AVCodec *GetHandle() const { return Handle; }
         GCodecContext *GetCodecContext() const { return CodecContext; }
         GFrame *GetFrame() const { return Frame; }
 
-        void FindEncoderByName(GString Name);
-        int FindEncoder(enum AVCodecID id);
-
         int DecodePacket(GPacket *pkt, DecodedDataHandle Callback);
-        int DecodePacket2(GPacket *pkt, DecodedDataHandle Callback);
         int DecodeOnePacket(GPacket *pkt, DecodedDataHandle Callback);
     public:
         /*
@@ -139,10 +132,8 @@ namespace GMultiMedia
         int ReceiveFrame(AVFrame *frame);
         int ReceiveFrame(GFrame *frame);
     private:
-        const AVCodec *Handle;
-        GCodec *Codec = nullptr;
-        enum AVCodecID CodecID;
         GCodecContext *CodecContext = nullptr;
+        GCodec *Codec = nullptr;
         /*
          * 保存解码后的原始数据
          */

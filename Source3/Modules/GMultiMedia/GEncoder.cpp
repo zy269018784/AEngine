@@ -184,7 +184,15 @@ namespace GMultiMedia
     {
         return CodecContext->ChannelLayoutCopy(src);
     }
-    
+
+    int GEncoder::EncodeOneFrame(GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback)
+    {
+        int ret;
+
+
+        return ret == AVERROR_EOF ? 1 : 0;
+    }
+
     int GEncoder::EncodeFrame(GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback)
     {
         int ret;

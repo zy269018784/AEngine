@@ -5,10 +5,10 @@
 namespace GMultiMedia
 {
     GDecoder::GDecoder(enum AVCodecID InCodecID, GObject* Parent)
-        : CodecID(InCodecID), GObject(Parent)
+        : GObject(Parent)
     {
         Codec = new GCodec();
-        Codec->FindDecoder(CodecID);
+        Codec->FindDecoder(InCodecID);
 
         CodecContext = new GCodecContext();
         CodecContext->Alloc(Codec);
@@ -21,19 +21,6 @@ namespace GMultiMedia
     {
         delete CodecContext;
         delete Codec;
-    }
-
-    void GDecoder::FindEncoderByName(GString Name)
-    {
-        Handle = avcodec_find_encoder_by_name(Name.ConstStr());
-    }
-
-    int GDecoder::FindEncoder(enum AVCodecID id)
-    {
-        Handle = avcodec_find_encoder(id);
-        if (!Handle)
-            return -1;
-        return 0;
     }
 
     int GDecoder::DecodeOnePacket(GPacket *pkt, DecodedDataHandle Callback)
@@ -56,44 +43,6 @@ namespace GMultiMedia
 
             //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
             return ret;
-        }
-
-        return ret;
-    }
-
-    int GDecoder::DecodePacket2(GPacket *pkt, DecodedDataHandle Callback)
-    {
-        int ret = 0;
-        printf("debug 1\n");
-        // submit the packet to the decoder
-        ret = SendPacket(pkt);
-        if (ret < 0) {
-             fprintf(stderr, "Error submitting a packet for decoding (%d)\n", ret);
-            return ret;
-        }
-
-        // get all the available frames from the decoder
-        while (ret >= 0) {
-            printf("debug 2\n");
-            // ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
-            ret = ReceiveFrame(GetFrame());
-            if (ret < 0) {
-                // those two return values are special and mean there is no output
-                // frame available, but there were no errors during decoding
-                if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
-                    return 0;
-
-                fprintf(stderr, "Error during decoding (%d)\n", ret);
-                return ret;
-            }
-            printf("debug 3\n");
-            /*
-             * 调用回调, 处理解码后的frame
-             */
-            ret = Callback(GetFrame());
-            printf("debug 4\n");
-
-            av_frame_unref(GetFrame()->GetHandle());
         }
 
         return ret;

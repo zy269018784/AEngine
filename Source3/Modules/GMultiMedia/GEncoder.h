@@ -18,8 +18,10 @@ namespace GMultiMedia
         GEncoder(enum AVCodecID InCodecID, GObject* Parent = nullptr);
         ~GEncoder();
         GCodec *GetCodec() const { return Codec; }
+        GCodecContext *GetCodecContext() const { return CodecContext; }
         GPacket *GetPacket() const { return Packet; }
-        GCodecContext *GetCodecContext() { return CodecContext; }
+
+        int EncodeOneFrame(GStream* st, GFrame* frame, GPacket* pkt, EncodedDataHandle Callback);
         int EncodeFrame(GStream *st, GFrame *frame, GPacket *pkt, EncodedDataHandle Callback);
         void AddGlobalHeader();
     public:
@@ -133,7 +135,6 @@ namespace GMultiMedia
         int ReceiveFrame(GFrame *frame);
     private:
         GCodecContext *CodecContext = nullptr;
-        //enum AVCodecID CodecID;
         GCodec *Codec = nullptr;
         /*
          * 编码后的数据
