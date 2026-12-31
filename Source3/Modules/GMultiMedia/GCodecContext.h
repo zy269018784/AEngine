@@ -22,8 +22,6 @@ namespace GMultiMedia
         ~GCodecContext();
         AVCodecContext *GetHandle() const { return Handle; }
         void Alloc(GCodec *codec);
-        void Alloc(const AVCodec *codec);
-        void Alloc(const GCodec *codec);
         void Free();
         int CodecOpen2(const AVCodec *codec, AVDictionary **options);
         int CodecOpen2(const GCodec *codec, AVDictionary **options);

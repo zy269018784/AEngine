@@ -22,16 +22,6 @@ namespace GMultiMedia
         Handle = avcodec_alloc_context3(codec->GetHandle());
     }
 
-    void GCodecContext::Alloc(const AVCodec *codec)
-    {
-        Handle = avcodec_alloc_context3(codec);
-    }
-
-    void GCodecContext::Alloc(const GCodec *codec)
-    {
-        if (codec)
-            Handle = avcodec_alloc_context3(codec->GetHandle());
-    }
 
     int GCodecContext::GetWidth() const
     {
@@ -179,9 +169,10 @@ namespace GMultiMedia
 
     int GCodecContext::SendPacket(const GPacket *Packet)
     {
-        if (!Packet)
-            return avcodec_send_packet(Handle, nullptr);
-        return avcodec_send_packet(Handle, Packet->GetHandle());
+        const AVPacket *Packet1 = nullptr;
+        if (Packet)
+            Packet1 = Packet->GetHandle();
+        return avcodec_send_packet(Handle, Packet1);
     }
 
     int GCodecContext::SendPacket(const AVPacket *Packet)
