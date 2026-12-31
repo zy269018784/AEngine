@@ -703,7 +703,10 @@ namespace GMultiMedia
             Encoder->SetMaxBDecision(Encoder->GetMaxBDecision());
         }
 
-        Encoder->CodecOpen2();
+        if (Encoder->CodecOpen2() < 0)
+        {
+            fprintf(stderr, "Failed to open encoder\n");
+        }
         VideoEncoders[CodecID] = Encoder;
         return 0;
     }

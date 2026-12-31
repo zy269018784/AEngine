@@ -99,6 +99,9 @@ namespace GMultiMedia
              * 默认为NONE, 说明StreamIndex这个流不需要转码.
              */
             SrcStreamIndex2DstCodecID[StreamIndex] = AV_CODEC_ID_NONE;
+            printf("==========Sstream->codecpar->codec_id =%s, VideoCodecID = %s, AudioCodecID = %s\n",
+avcodec_get_name(stream->codecpar->codec_id),
+avcodec_get_name(VideoCodecID), avcodec_get_name(AudioCodecID));
             if (AVMEDIA_TYPE_AUDIO == stream->codecpar->codec_type)
             {
                 if (AudioCodecID != stream->codecpar->codec_id)
@@ -114,12 +117,15 @@ namespace GMultiMedia
 
                     SrcStreamIndex2DstCodecID[StreamIndex] = AudioCodecID;
 
+
+
                 }
                 if (Transcodes.GetSize() > 0)
                     printf("Audio Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
             }
             else if (AVMEDIA_TYPE_VIDEO == stream->codecpar->codec_type)
             {
+                continue;
                 if (VideoCodecID != stream->codecpar->codec_id)
                 {
                     Transcodes.Append(std::make_pair(stream->codecpar->codec_id, VideoCodecID));
@@ -143,6 +149,9 @@ namespace GMultiMedia
                 if (Transcodes.GetSize() > 0)
                     printf("Video Transcodes %d %d\n", Transcodes.Last().first, Transcodes.Last().second);
             }
+            printf("StreamIndex = %d, SrcStreamIndex2DstCodecID[StreamIndex] =%s, %s\n",  StreamIndex,
+                avcodec_get_name(SrcStreamIndex2DstCodecID[StreamIndex]),
+                avcodec_get_name(stream->codecpar->codec_id));
         }
         return 0;
     }
@@ -299,6 +308,7 @@ namespace GMultiMedia
         // Demuxer->SeekFrame(-1, 0, AVSEEK_FLAG_BACKWARD);
 
         DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
+            return 0;
             if (!Frame)
                 return -1;
             // 处理解码数据
@@ -306,6 +316,7 @@ namespace GMultiMedia
         };
 
         EncodedDataHandle EncodedDataCallback = [](GPacket* Pkt) -> int {
+            return 0;
             if (!Pkt)
                 return -1;
             // 处理编码数据
@@ -336,6 +347,7 @@ namespace GMultiMedia
                 break;
             }
             SrcStreamIndex = pkt->GetStreamIndex();
+            printf("pkt StreamIndex = %d\n", SrcStreamIndex);
 
             InStream = Demuxer->GetStream(SrcStreamIndex);
             if (SrcStreamIndex >= stream_mapping_size ||
@@ -348,6 +360,7 @@ namespace GMultiMedia
              * 获取目标编码ID
              */
             DstCodecID = SrcStreamIndex2DstCodecID[SrcStreamIndex];
+            printf("DstCodecID %s\n", avcodec_get_name(DstCodecID));
 
             /*
              * 需要转码
@@ -399,9 +412,13 @@ namespace GMultiMedia
                     /*
                      * 把Frame转码后保存到pkt
                      */
-                    printf("debug 1\n");
+                    printf("%s DstStreamIndex = %d, %p %p %p\n",
+                        avcodec_get_name(Encoder->GetCodecID()),
+                        DstStreamIndex,
+                        Muxer->GetStream(DstStreamIndex),
+                        Frame,
+                         Encoder->GetPacket());
                     Encoder->EncodeFrame(Muxer->GetStream(DstStreamIndex), Frame, Encoder->GetPacket(), EncodedDataCallback);
-                    printf("debug 2\n");
                     Encoder->GetPacket()->SetStreamIndex(DstStreamIndex);
 
                     if (Encoder->GetPacket()->GetPts() == AV_NOPTS_VALUE) {
