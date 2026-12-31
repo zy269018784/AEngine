@@ -109,95 +109,25 @@ static int output_audio_frame(AVFrame *frame)
 
 static int video_decode_packet(const GPacket *pkt)
 {
-#if 1
     DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-        //printf("DecodedDataCallback: Frame = %p\n", Frame);
         if (!Frame)
             return -1;
 
         return output_video_frame(Frame->GetHandle());
     };
     return VideoDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
-#endif
-    int ret = 0;
-
-    GDecoder *Encoder = VideoDecoder;
-    // submit the packet to the decoder
-    //ret = avcodec_send_packet(Encoder->GetCodecContext()->GetHandle(), pkt);
-    ret = Encoder->SendPacket(pkt);
-    if (ret < 0) {
-        // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
-        return ret;
-    }
-
-    // get all the available frames from the decoder
-    while (ret >= 0) {
-        // ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
-        ret = Encoder->ReceiveFrame(Encoder->GetFrame());
-        if (ret < 0) {
-            // those two return values are special and mean there is no output
-            // frame available, but there were no errors during decoding
-            if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
-                return 0;
-
-            //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
-            return ret;
-        }
-
-
-            ret = output_video_frame(Encoder->GetFrame()->GetHandle());
-
-
-        av_frame_unref(Encoder->GetFrame()->GetHandle());
-    }
-
-    return ret;
 }
 
 static int audio_decode_packet(GPacket *pkt)
 {
-#if 1
     DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-        //printf("DecodedDataCallback: Frame = %p\n", Frame);
         if (!Frame)
             return -1;
 
         return output_audio_frame(Frame->GetHandle());
     };
     return AudioDecoder->DecodePacket(pkt, DecodedDataCallback);
-#endif
 
-    int ret = 0;
-    GDecoder *Encoder = AudioDecoder;
-
-    // submit the packet to the decoder
-    ret = Encoder->SendPacket(pkt);
-    if (ret < 0) {
-        // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
-        return ret;
-    }
-
-    // get all the available frames from the decoder
-    while (ret >= 0) {
-        // ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
-        ret = Encoder->ReceiveFrame(Encoder->GetFrame());
-        if (ret < 0) {
-            // those two return values are special and mean there is no output
-            // frame available, but there were no errors during decoding
-            if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
-                return 0;
-
-            //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
-            return ret;
-        }
-
-
-        ret = output_audio_frame(Encoder->GetFrame()->GetHandle());
-
-        av_frame_unref(Encoder->GetFrame()->GetHandle());
-    }
-
-    return ret;
 }
 
 static int decode_packet(GDecoder *Encoder, const GPacket *pkt)
@@ -320,31 +250,7 @@ static int get_format_from_sample_fmt(const char **fmt,
             av_get_sample_fmt_name(sample_fmt));
     return -1;
 }
-#if 0
-static int audio_decode_packet(const GPacket *pkt)
-{
-    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-        //printf("DecodedDataCallback: Frame = %p\n", Frame);
-        if (!Frame)
-            return -1;
 
-        return output_audio_frame(frame->GetHandle());
-    };
-    return AudioDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
-}
-
-static int video_decode_packet(const GPacket *pkt)
-{
-    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-        //printf("DecodedDataCallback: Frame = %p\n", Frame);
-        if (!Frame)
-            return -1;
-
-        return output_video_frame(frame->GetHandle());
-    };
-    return VideoDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
-}
-#endif
 int FFmpegDemuxDecode2(int argc, char **argv)
 {
     int ret = 0;
