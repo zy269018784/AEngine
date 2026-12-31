@@ -109,7 +109,7 @@ static int output_audio_frame(AVFrame *frame)
 
 static int video_decode_packet(const GPacket *pkt)
 {
-#if 0
+#if 1
     DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
         //printf("DecodedDataCallback: Frame = %p\n", Frame);
         if (!Frame)
