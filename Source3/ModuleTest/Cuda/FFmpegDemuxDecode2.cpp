@@ -135,11 +135,9 @@ static int video_decode_packet(const AVPacket *pkt)
             return ret;
         }
 
-        // write the frame data to output file
-        if (Encoder->GetCodecContext()->GetHandle()->codec->type == AVMEDIA_TYPE_VIDEO)
+
             ret = output_video_frame(frame->GetHandle());
-        else
-            ret = output_audio_frame(frame->GetHandle());
+
 
         av_frame_unref(frame->GetHandle());
     }
@@ -173,11 +171,8 @@ static int audio_decode_packet(const AVPacket *pkt)
             return ret;
         }
 
-        // write the frame data to output file
-        if (Encoder->GetCodecContext()->GetHandle()->codec->type == AVMEDIA_TYPE_VIDEO)
-            ret = output_video_frame(frame->GetHandle());
-        else
-            ret = output_audio_frame(frame->GetHandle());
+
+        ret = output_audio_frame(frame->GetHandle());
 
         av_frame_unref(frame->GetHandle());
     }
