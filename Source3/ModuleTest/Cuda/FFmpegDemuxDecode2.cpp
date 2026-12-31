@@ -49,7 +49,6 @@ static int      video_dst_linesize[4];
 static int video_dst_bufsize;
 
 static int video_stream_idx = -1, audio_stream_idx = -1;
-static GFrame *frame = NULL;
 static GPacket *pkt = NULL;
 static GFormatContext *FormatContext = NULL;
 static GDecoder *VideoDecoder = NULL;
@@ -124,7 +123,7 @@ static int video_decode_packet(const AVPacket *pkt)
     // get all the available frames from the decoder
     while (ret >= 0) {
         // ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
-        ret = Encoder->ReceiveFrame(frame);
+        ret = Encoder->ReceiveFrame(Encoder->GetFrame());
         if (ret < 0) {
             // those two return values are special and mean there is no output
             // frame available, but there were no errors during decoding
@@ -136,10 +135,10 @@ static int video_decode_packet(const AVPacket *pkt)
         }
 
 
-            ret = output_video_frame(frame->GetHandle());
+            ret = output_video_frame(Encoder->GetFrame()->GetHandle());
 
 
-        av_frame_unref(frame->GetHandle());
+        av_frame_unref(Encoder->GetFrame()->GetHandle());
     }
 
     return ret;
@@ -160,7 +159,7 @@ static int audio_decode_packet(const AVPacket *pkt)
     // get all the available frames from the decoder
     while (ret >= 0) {
         // ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
-        ret = Encoder->ReceiveFrame(frame);
+        ret = Encoder->ReceiveFrame(Encoder->GetFrame());
         if (ret < 0) {
             // those two return values are special and mean there is no output
             // frame available, but there were no errors during decoding
@@ -172,9 +171,9 @@ static int audio_decode_packet(const AVPacket *pkt)
         }
 
 
-        ret = output_audio_frame(frame->GetHandle());
+        ret = output_audio_frame(Encoder->GetFrame()->GetHandle());
 
-        av_frame_unref(frame->GetHandle());
+        av_frame_unref(Encoder->GetFrame()->GetHandle());
     }
 
     return ret;
@@ -197,7 +196,7 @@ static int decode_packet(GDecoder *Encoder, const AVPacket *pkt)
     // get all the available frames from the decoder
     while (ret >= 0) {
        // ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
-        ret = Encoder->ReceiveFrame(frame);
+        ret = Encoder->ReceiveFrame(Encoder->GetFrame());
         if (ret < 0) {
             // those two return values are special and mean there is no output
             // frame available, but there were no errors during decoding
@@ -210,11 +209,11 @@ static int decode_packet(GDecoder *Encoder, const AVPacket *pkt)
 
         // write the frame data to output file
         if (Encoder->GetCodecContext()->GetHandle()->codec->type == AVMEDIA_TYPE_VIDEO)
-            ret = output_video_frame(frame->GetHandle());
+            ret = output_video_frame(Encoder->GetFrame()->GetHandle());
         else
-            ret = output_audio_frame(frame->GetHandle());
+            ret = output_audio_frame(Encoder->GetFrame()->GetHandle());
 
-        av_frame_unref(frame->GetHandle());
+        av_frame_unref(Encoder->GetFrame()->GetHandle());
     }
 
     return ret;
@@ -391,13 +390,6 @@ int FFmpegDemuxDecode2(int argc, char **argv)
     if (!audio_stream && !video_stream) {
         fprintf(stderr, "Could not find audio or video stream in the input, aborting\n");
         ret = 1;
-        goto end;
-    }
-
-    frame = new GFrame();
-    if (!frame) {
-        fprintf(stderr, "Could not allocate frame\n");
-        ret = AVERROR(ENOMEM);
         goto end;
     }
 
