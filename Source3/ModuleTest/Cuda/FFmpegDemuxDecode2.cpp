@@ -49,7 +49,7 @@ static int      video_dst_linesize[4];
 static int video_dst_bufsize;
 
 static int video_stream_idx = -1, audio_stream_idx = -1;
-static AVFrame *frame = NULL;
+static GFrame *frame = NULL;
 static GPacket *pkt = NULL;
 static int video_frame_count = 0;
 static int audio_frame_count = 0;
@@ -118,7 +118,7 @@ static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
 
     // get all the available frames from the decoder
     while (ret >= 0) {
-        ret = avcodec_receive_frame(dec, frame);
+        ret = avcodec_receive_frame(dec, frame->GetHandle());
         if (ret < 0) {
             // those two return values are special and mean there is no output
             // frame available, but there were no errors during decoding
@@ -131,11 +131,11 @@ static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
 
         // write the frame data to output file
         if (dec->codec->type == AVMEDIA_TYPE_VIDEO)
-            ret = output_video_frame(frame);
+            ret = output_video_frame(frame->GetHandle());
         else
-            ret = output_audio_frame(frame);
+            ret = output_audio_frame(frame->GetHandle());
 
-        av_frame_unref(frame);
+        av_frame_unref(frame->GetHandle());
     }
 
     return ret;
@@ -286,7 +286,7 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         goto end;
     }
 
-    frame = av_frame_alloc();
+    frame = new GFrame();
     if (!frame) {
         fprintf(stderr, "Could not allocate frame\n");
         ret = AVERROR(ENOMEM);
@@ -365,7 +365,7 @@ end:
     if (audio_dst_file)
         fclose(audio_dst_file);
     //av_packet_free(&pkt);
-    av_frame_free(&frame);
+    //av_frame_free(&frame);
     av_free(video_dst_data[0]);
 
     return ret < 0;
