@@ -198,60 +198,6 @@ static int OpenAudioCodecContext(int *stream_idx,
     return 0;
 }
 
-static int open_codec_context(int *stream_idx,
-                              AVCodecContext **dec_ctx, AVFormatContext *fmt_ctx, enum AVMediaType type)
-{
-    int ret, stream_index;
-    AVStream *st;
-    const AVCodec *dec = NULL;
-
-    ret = av_find_best_stream(fmt_ctx, type, -1, -1, NULL, 0);
-    if (ret < 0) {
-        fprintf(stderr, "Could not find %s stream in input file '%s'\n",
-                av_get_media_type_string(type), src_filename);
-        return ret;
-    } else {
-        stream_index = ret;
-        st = fmt_ctx->streams[stream_index];
-
-        /* find decoder for the stream */
-        dec = avcodec_find_decoder(st->codecpar->codec_id);
-        if (!dec) {
-            fprintf(stderr, "Failed to find %s codec\n",
-                    av_get_media_type_string(type));
-            return AVERROR(EINVAL);
-        }
-
-        /* Allocate a codec context for the decoder */
-        *dec_ctx = avcodec_alloc_context3(dec);
-        if (!*dec_ctx) {
-            fprintf(stderr, "Failed to allocate the %s codec context\n",
-                    av_get_media_type_string(type));
-            return AVERROR(ENOMEM);
-        }
-
-
-        /* Copy codec parameters from input stream to output codec context */
-        if ((ret = avcodec_parameters_to_context(*dec_ctx, st->codecpar)) < 0) {
-            fprintf(stderr, "Failed to copy %s codec parameters to decoder context\n",
-                    av_get_media_type_string(type));
-            return ret;
-        }
-        printf("dec_ctx = %d %d %d %d %d\n",
-            dec_ctx[0]->width, dec_ctx[0]->height, dec_ctx[0]->pix_fmt, dec_ctx[0]->time_base.den, dec_ctx[0]->time_base.num);
-
-        /* Init the decoders */
-        if ((ret = avcodec_open2(*dec_ctx, dec, NULL)) < 0) {
-            fprintf(stderr, "Failed to open %s codec\n",
-                    av_get_media_type_string(type));
-            return ret;
-        }
-        *stream_idx = stream_index;
-    }
-
-    return 0;
-}
-
 static int get_format_from_sample_fmt(const char **fmt,
                                       enum AVSampleFormat sample_fmt)
 {
@@ -279,6 +225,30 @@ static int get_format_from_sample_fmt(const char **fmt,
             "sample format %s is not supported as output format\n",
             av_get_sample_fmt_name(sample_fmt));
     return -1;
+}
+
+static int audio_decode_packet(const GPacket *pkt)
+{
+    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
+        //printf("DecodedDataCallback: Frame = %p\n", Frame);
+        if (!Frame)
+            return -1;
+
+        return output_audio_frame(frame->GetHandle());
+    };
+    return AudioDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
+}
+
+static int video_decode_packet(const GPacket *pkt)
+{
+    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
+        //printf("DecodedDataCallback: Frame = %p\n", Frame);
+        if (!Frame)
+            return -1;
+
+        return output_video_frame(frame->GetHandle());
+    };
+    return VideoDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
 }
 
 int FFmpegDemuxDecode2(int argc, char **argv)
@@ -368,7 +338,7 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         printf("Demuxing audio from file '%s' into '%s'\n", src_filename, audio_dst_filename);
 
     /* read frames from the file */
-    while (av_read_frame(fmt_ctx, pkt->GetHandle()) >= 0) {
+    while (FormatContext->ReadFrame(pkt) >= 0) {
         // check if the packet belongs to a stream we are interested in, otherwise
         // skip it
         if (pkt->GetStreamIndex() == video_stream_idx)
