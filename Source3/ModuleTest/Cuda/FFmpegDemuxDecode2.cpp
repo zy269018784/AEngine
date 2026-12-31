@@ -52,6 +52,8 @@ static int video_stream_idx = -1, audio_stream_idx = -1;
 static GFrame *frame = NULL;
 static GPacket *pkt = NULL;
 static GFormatContext *FormatContext = NULL;
+static GDecoder *VideoDecoder = NULL;
+static GDecoder *AudioDecoder = NULL;
 static int video_frame_count = 0;
 static int audio_frame_count = 0;
 
@@ -158,6 +160,11 @@ static int OpenVideoCodecContext(int *stream_idx,
         stream_index = ret;
         st = fmt_ctx->streams[stream_index];
 
+        VideoDecoder = new GDecoder(st->codecpar->codec_id);
+        VideoDecoder->CodecParametersToContext(st->codecpar);
+        VideoDecoder->CodecOpen2(nullptr);
+        *dec_ctx = VideoDecoder->GetCodecContext()->GetHandle();
+  #if 0
         /* find decoder for the stream */
         dec = avcodec_find_decoder(st->codecpar->codec_id);
         if (!dec) {
@@ -190,6 +197,7 @@ static int OpenVideoCodecContext(int *stream_idx,
                     av_get_media_type_string(type));
             return ret;
         }
+#endif
         *stream_idx = stream_index;
     }
 
