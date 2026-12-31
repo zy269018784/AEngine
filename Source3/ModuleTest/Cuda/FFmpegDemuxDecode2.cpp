@@ -49,23 +49,30 @@ static int      video_dst_linesize[4];
 static int video_dst_bufsize;
 
 static int video_stream_idx = -1, audio_stream_idx = -1;
-
-
+static AVFrame *frame = NULL;
+static AVPacket *pkt = NULL;
 static int video_frame_count = 0;
 static int audio_frame_count = 0;
 
-static GDecoder *VideoDecoder = NULL;
-static GDecoder *AudioDecoder = NULL;
-static GFormatContext *FormatContext = NULL;
-static GPacket *pkt = NULL;
-static GFrame *frame = NULL;
 static int output_video_frame(AVFrame *frame)
 {
-    //printf("output_video_frame\n");
     if (frame->width != width || frame->height != height ||
         frame->format != pix_fmt) {
+        /* To handle this change, one could call av_image_alloc again and
+         * decode the following frames into another rawvideo file. */
+        //fprintf(stderr, "Error: Width, height and pixel format have to be "
+        //        "constant in a rawvideo file, but the width, height or "
+        //        "pixel format of the input video changed:\n"
+        //        "old: width = %d, height = %d, format = %s\n"
+        //        "new: width = %d, height = %d, format = %s\n",
+        //        width, height, av_get_pix_fmt_name(pix_fmt),
+        //        frame->width, frame->height,
+        //        av_get_pix_fmt_name(frame->format));
         return -1;
     }
+
+   //printf("video_frame n:%d\n",
+   //       video_frame_count++);
 
     /* copy decoded frame to destination buffer:
      * this is required since rawvideo expects non aligned data */
@@ -80,90 +87,108 @@ static int output_video_frame(AVFrame *frame)
 
 static int output_audio_frame(AVFrame *frame)
 {
-    //printf("output_audio_frame\n");
     size_t unpadded_linesize = frame->nb_samples * av_get_bytes_per_sample((AVSampleFormat)frame->format);
+   // printf("audio_frame n:%d nb_samples:%d pts:%s\n",
+   //        audio_frame_count++, frame->nb_samples,
+   //        av_ts2timestr(frame->pts, &audio_dec_ctx->time_base));
+
+    /* Write the raw audio data samples of the first plane. This works
+     * fine for packed formats (e.g. AV_SAMPLE_FMT_S16). However,
+     * most audio decoders output planar audio, which uses a separate
+     * plane of audio samples for each channel (e.g. AV_SAMPLE_FMT_S16P).
+     * In other words, this code will write only the first audio channel
+     * in these cases.
+     * You should use libswresample or libavfilter to convert the frame
+     * to packed data. */
     fwrite(frame->extended_data[0], 1, unpadded_linesize, audio_dst_file);
 
     return 0;
 }
 
-
-static int audio_decode_packet(const GPacket *pkt)
+static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
 {
-    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-        //printf("DecodedDataCallback: Frame = %p\n", Frame);
-        if (!Frame)
-            return -1;
+    int ret = 0;
 
-        return output_audio_frame(frame->GetHandle());
-    };
-    return AudioDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
-}
-
-static int video_decode_packet(const GPacket *pkt)
-{
-    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
-        //printf("DecodedDataCallback: Frame = %p\n", Frame);
-        if (!Frame)
-            return -1;
-
-        return output_video_frame(frame->GetHandle());
-    };
-    return VideoDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
-}
-
-static int OpenVideoContext(int *stream_idx, AVCodecContext **dec_ctx, enum AVMediaType type)
-{
-    int ret, stream_index;
-    AVStream *st;
-    const AVCodec *dec = NULL;
-
-    ret = FormatContext->FindBestStream(type, -1, -1, NULL, 0);
+    // submit the packet to the decoder
+    ret = avcodec_send_packet(dec, pkt);
     if (ret < 0) {
-        fprintf(stderr, "Could not find %s stream in input file '%s'\n",
-                av_get_media_type_string(type), src_filename);
+       // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
         return ret;
-    } else {
-        stream_index = ret;
-        st = FormatContext->GetStream(stream_index);
-        //st = fmt_ctx->streams[stream_index];
-
-        VideoDecoder = new GDecoder(st->codecpar->codec_id);
-        *dec_ctx = VideoDecoder->GetCodecContext()->GetHandle();
-
-        VideoDecoder->CodecParametersToContext(st->codecpar);
-
-        VideoDecoder->CodecOpen2(nullptr);
-
-        *stream_idx = stream_index;
     }
 
-    return 0;
+    // get all the available frames from the decoder
+    while (ret >= 0) {
+        ret = avcodec_receive_frame(dec, frame);
+        if (ret < 0) {
+            // those two return values are special and mean there is no output
+            // frame available, but there were no errors during decoding
+            if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
+                return 0;
+
+            //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
+            return ret;
+        }
+
+        // write the frame data to output file
+        if (dec->codec->type == AVMEDIA_TYPE_VIDEO)
+            ret = output_video_frame(frame);
+        else
+            ret = output_audio_frame(frame);
+
+        av_frame_unref(frame);
+    }
+
+    return ret;
 }
 
-static int OpenAudioContext(int *stream_idx, AVCodecContext **dec_ctx, enum AVMediaType type)
+static int open_codec_context(int *stream_idx,
+                              AVCodecContext **dec_ctx, AVFormatContext *fmt_ctx, enum AVMediaType type)
 {
     int ret, stream_index;
     AVStream *st;
     const AVCodec *dec = NULL;
 
-    ret = FormatContext->FindBestStream(type, -1, -1, NULL, 0);
+    ret = av_find_best_stream(fmt_ctx, type, -1, -1, NULL, 0);
     if (ret < 0) {
         fprintf(stderr, "Could not find %s stream in input file '%s'\n",
                 av_get_media_type_string(type), src_filename);
         return ret;
     } else {
         stream_index = ret;
-        st = FormatContext->GetStream(stream_index);
-        //st = fmt_ctx->streams[stream_index];
+        st = fmt_ctx->streams[stream_index];
 
-        AudioDecoder = new GDecoder(st->codecpar->codec_id);
-        *dec_ctx = AudioDecoder->GetCodecContext()->GetHandle();
+        /* find decoder for the stream */
+        dec = avcodec_find_decoder(st->codecpar->codec_id);
+        if (!dec) {
+            fprintf(stderr, "Failed to find %s codec\n",
+                    av_get_media_type_string(type));
+            return AVERROR(EINVAL);
+        }
 
-        AudioDecoder->CodecParametersToContext(st->codecpar);
+        /* Allocate a codec context for the decoder */
+        *dec_ctx = avcodec_alloc_context3(dec);
+        if (!*dec_ctx) {
+            fprintf(stderr, "Failed to allocate the %s codec context\n",
+                    av_get_media_type_string(type));
+            return AVERROR(ENOMEM);
+        }
 
-        AudioDecoder->CodecOpen2(nullptr);
 
+        /* Copy codec parameters from input stream to output codec context */
+        if ((ret = avcodec_parameters_to_context(*dec_ctx, st->codecpar)) < 0) {
+            fprintf(stderr, "Failed to copy %s codec parameters to decoder context\n",
+                    av_get_media_type_string(type));
+            return ret;
+        }
+        printf("dec_ctx = %d %d %d %d %d\n",
+            dec_ctx[0]->width, dec_ctx[0]->height, dec_ctx[0]->pix_fmt, dec_ctx[0]->time_base.den, dec_ctx[0]->time_base.num);
+
+        /* Init the decoders */
+        if ((ret = avcodec_open2(*dec_ctx, dec, NULL)) < 0) {
+            fprintf(stderr, "Failed to open %s codec\n",
+                    av_get_media_type_string(type));
+            return ret;
+        }
         *stream_idx = stream_index;
     }
 
@@ -203,43 +228,25 @@ int FFmpegDemuxDecode2(int argc, char **argv)
 {
     int ret = 0;
 
-    //if (argc != 4) {
-    //    fprintf(stderr, "usage: %s  input_file video_output_file audio_output_file\n"
-    //            "API example program to show how to read frames from an input file.\n"
-    //            "This program reads frames from a file, decodes them, and writes decoded\n"
-    //            "video frames to a rawvideo file named video_output_file, and decoded\n"
-    //            "audio frames to a rawaudio file named audio_output_file.\n",
-    //            argv[0]);
-    //    exit(1);
-    //}
-    //src_filename = argv[1];
-    //video_dst_filename = argv[2];
-    //audio_dst_filename = argv[3];
-
     src_filename = "1.mp4";
     video_dst_filename = "video.out";
     audio_dst_filename = "audio.out";
-    FormatContext = new GFormatContext();
 
     /* open input file, and allocate format context */
-    ret = FormatContext->OpenInput(src_filename, NULL, NULL);
-    if (ret < 0) {
+    if (avformat_open_input(&fmt_ctx, src_filename, NULL, NULL) < 0) {
         fprintf(stderr, "Could not open source file %s\n", src_filename);
         exit(1);
     }
 
     /* retrieve stream information */
-    ret = FormatContext->FormatFindStreamInfo(nullptr);
-    if (ret < 0) {
+    if (avformat_find_stream_info(fmt_ctx, NULL) < 0) {
         fprintf(stderr, "Could not find stream information\n");
         exit(1);
     }
 
-    fmt_ctx = FormatContext->GetHandle();
+    if (open_codec_context(&video_stream_idx, &video_dec_ctx, fmt_ctx, AVMEDIA_TYPE_VIDEO) >= 0) {
+        video_stream = fmt_ctx->streams[video_stream_idx];
 
-    if (OpenVideoContext(&video_stream_idx, &video_dec_ctx, AVMEDIA_TYPE_VIDEO) >= 0) {
-        //video_stream = fmt_ctx->streams[video_stream_idx];
-        video_stream = FormatContext->GetStream(video_stream_idx);
         video_dst_file = fopen(video_dst_filename, "wb");
         if (!video_dst_file) {
             fprintf(stderr, "Could not open destination file %s\n", video_dst_filename);
@@ -260,9 +267,8 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         video_dst_bufsize = ret;
     }
 
-    if (OpenAudioContext(&audio_stream_idx, &audio_dec_ctx, AVMEDIA_TYPE_AUDIO) >= 0) {
-    //    audio_stream = fmt_ctx->streams[audio_stream_idx];
-        audio_stream = FormatContext->GetStream(audio_stream_idx);
+    if (open_codec_context(&audio_stream_idx, &audio_dec_ctx, fmt_ctx, AVMEDIA_TYPE_AUDIO) >= 0) {
+        audio_stream = fmt_ctx->streams[audio_stream_idx];
         audio_dst_file = fopen(audio_dst_filename, "wb");
         if (!audio_dst_file) {
             fprintf(stderr, "Could not open destination file %s\n", audio_dst_filename);
@@ -280,14 +286,14 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         goto end;
     }
 
-    frame = new GFrame();
+    frame = av_frame_alloc();
     if (!frame) {
         fprintf(stderr, "Could not allocate frame\n");
         ret = AVERROR(ENOMEM);
         goto end;
     }
 
-    pkt = new GPacket();
+    pkt = av_packet_alloc();
     if (!pkt) {
         fprintf(stderr, "Could not allocate packet\n");
         ret = AVERROR(ENOMEM);
@@ -300,23 +306,23 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         printf("Demuxing audio from file '%s' into '%s'\n", src_filename, audio_dst_filename);
 
     /* read frames from the file */
-    while (av_read_frame(fmt_ctx, pkt->GetHandle()) >= 0) {
+    while (av_read_frame(fmt_ctx, pkt) >= 0) {
         // check if the packet belongs to a stream we are interested in, otherwise
         // skip it
-        if (pkt->GetStreamIndex() == video_stream_idx)
-            ret = video_decode_packet(pkt);
-        else if (pkt->GetStreamIndex() == audio_stream_idx)
-            ret = audio_decode_packet(pkt);
-        av_packet_unref(pkt->GetHandle());
+        if (pkt->stream_index == video_stream_idx)
+            ret = decode_packet(video_dec_ctx, pkt);
+        else if (pkt->stream_index == audio_stream_idx)
+            ret = decode_packet(audio_dec_ctx, pkt);
+        av_packet_unref(pkt);
         if (ret < 0)
             break;
     }
 
     /* flush the decoders */
     if (video_dec_ctx)
-        ret = video_decode_packet(pkt);
+        decode_packet(video_dec_ctx, NULL);
     if (audio_dec_ctx)
-        ret = audio_decode_packet(pkt);
+        decode_packet(audio_dec_ctx, NULL);
 
     printf("Demuxing succeeded.\n");
 
@@ -358,9 +364,8 @@ end:
         fclose(video_dst_file);
     if (audio_dst_file)
         fclose(audio_dst_file);
-   // av_packet_free(&pkt);
-    delete pkt;
-    //av_frame_free(&frame);
+    av_packet_free(&pkt);
+    av_frame_free(&frame);
     av_free(video_dst_data[0]);
 
     return ret < 0;
