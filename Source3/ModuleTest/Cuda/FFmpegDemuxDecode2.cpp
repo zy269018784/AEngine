@@ -108,12 +108,12 @@ static int output_audio_frame(AVFrame *frame)
     return 0;
 }
 
-static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
+static int decode_packet(GDecoder *Encoder, const AVPacket *pkt)
 {
     int ret = 0;
 
     // submit the packet to the decoder
-    ret = avcodec_send_packet(dec, pkt);
+    ret = avcodec_send_packet(Encoder->GetCodecContext()->GetHandle(), pkt);
     if (ret < 0) {
        // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
         return ret;
@@ -121,7 +121,7 @@ static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
 
     // get all the available frames from the decoder
     while (ret >= 0) {
-        ret = avcodec_receive_frame(dec, frame->GetHandle());
+        ret = avcodec_receive_frame(Encoder->GetCodecContext()->GetHandle(), frame->GetHandle());
         if (ret < 0) {
             // those two return values are special and mean there is no output
             // frame available, but there were no errors during decoding
@@ -133,7 +133,7 @@ static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
         }
 
         // write the frame data to output file
-        if (dec->codec->type == AVMEDIA_TYPE_VIDEO)
+        if (Encoder->GetCodecContext()->GetHandle()->codec->type == AVMEDIA_TYPE_VIDEO)
             ret = output_video_frame(frame->GetHandle());
         else
             ret = output_audio_frame(frame->GetHandle());
@@ -342,9 +342,9 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         // check if the packet belongs to a stream we are interested in, otherwise
         // skip it
         if (pkt->GetStreamIndex() == video_stream_idx)
-            ret = decode_packet(video_dec_ctx, pkt->GetHandle());
+            ret = decode_packet(VideoDecoder, pkt->GetHandle());
         else if (pkt->GetStreamIndex() == audio_stream_idx)
-            ret = decode_packet(audio_dec_ctx, pkt->GetHandle());
+            ret = decode_packet(AudioDecoder, pkt->GetHandle());
         av_packet_unref(pkt->GetHandle());
         if (ret < 0)
             break;
@@ -352,9 +352,9 @@ int FFmpegDemuxDecode2(int argc, char **argv)
 
     /* flush the decoders */
     if (video_dec_ctx)
-        decode_packet(video_dec_ctx, NULL);
+        decode_packet(VideoDecoder, NULL);
     if (audio_dec_ctx)
-        decode_packet(audio_dec_ctx, NULL);
+        decode_packet(AudioDecoder, NULL);
 
     printf("Demuxing succeeded.\n");
 
