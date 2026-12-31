@@ -51,6 +51,7 @@ static int video_dst_bufsize;
 static int video_stream_idx = -1, audio_stream_idx = -1;
 static GFrame *frame = NULL;
 static GPacket *pkt = NULL;
+static GFormatContext *FormatContext = NULL;
 static int video_frame_count = 0;
 static int audio_frame_count = 0;
 
@@ -231,18 +232,23 @@ int FFmpegDemuxDecode2(int argc, char **argv)
     src_filename = "1.mp4";
     video_dst_filename = "video.out";
     audio_dst_filename = "audio.out";
+    FormatContext = new GFormatContext();
 
     /* open input file, and allocate format context */
-    if (avformat_open_input(&fmt_ctx, src_filename, NULL, NULL) < 0) {
+    ret = FormatContext->OpenInput(src_filename, NULL, NULL);
+    if (ret < 0) {
         fprintf(stderr, "Could not open source file %s\n", src_filename);
         exit(1);
     }
 
     /* retrieve stream information */
-    if (avformat_find_stream_info(fmt_ctx, NULL) < 0) {
+    ret = FormatContext->FormatFindStreamInfo(nullptr);
+    if (ret < 0) {
         fprintf(stderr, "Could not find stream information\n");
         exit(1);
     }
+
+    fmt_ctx = FormatContext->GetHandle();
 
     if (open_codec_context(&video_stream_idx, &video_dec_ctx, fmt_ctx, AVMEDIA_TYPE_VIDEO) >= 0) {
         video_stream = fmt_ctx->streams[video_stream_idx];
