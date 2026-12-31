@@ -61,6 +61,7 @@ static GPacket *pkt = NULL;
 static GFrame *frame = NULL;
 static int output_video_frame(AVFrame *frame)
 {
+    //printf("output_video_frame\n");
     if (frame->width != width || frame->height != height ||
         frame->format != pix_fmt) {
         return -1;
@@ -79,108 +80,36 @@ static int output_video_frame(AVFrame *frame)
 
 static int output_audio_frame(AVFrame *frame)
 {
+    //printf("output_audio_frame\n");
     size_t unpadded_linesize = frame->nb_samples * av_get_bytes_per_sample((AVSampleFormat)frame->format);
     fwrite(frame->extended_data[0], 1, unpadded_linesize, audio_dst_file);
 
     return 0;
 }
 
+
 static int audio_decode_packet(const GPacket *pkt)
 {
-    int ret = 0;
-    ret =  AudioDecoder->SendPacket(pkt);
-    if (ret < 0) {
-        // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
-        return ret;
-    }
+    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
+        //printf("DecodedDataCallback: Frame = %p\n", Frame);
+        if (!Frame)
+            return -1;
 
-    // get all the available frames from the decoder
-    while (ret >= 0) {
-        ret = AudioDecoder->ReceiveFrame(frame);
-        if (ret < 0) {
-            // those two return values are special and mean there is no output
-            // frame available, but there were no errors during decoding
-            if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
-                return 0;
-
-            //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
-            return ret;
-        }
-
-        ret = output_audio_frame(frame->GetHandle());
-
-        av_frame_unref(frame->GetHandle());
-    }
-
-    return ret;
+        return output_audio_frame(frame->GetHandle());
+    };
+    return AudioDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
 }
 
 static int video_decode_packet(const GPacket *pkt)
 {
-    int ret = 0;
-    ret =  VideoDecoder->SendPacket(pkt);
-    if (ret < 0) {
-        // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
-        return ret;
-    }
+    DecodedDataHandle DecodedDataCallback = [](GFrame* Frame) -> int {
+        //printf("DecodedDataCallback: Frame = %p\n", Frame);
+        if (!Frame)
+            return -1;
 
-    // get all the available frames from the decoder
-    while (ret >= 0) {
-        ret = VideoDecoder->ReceiveFrame(frame);
-        if (ret < 0) {
-            // those two return values are special and mean there is no output
-            // frame available, but there were no errors during decoding
-            if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
-                return 0;
-
-            //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
-            return ret;
-        }
-
-        ret = output_video_frame(frame->GetHandle());
-
-        av_frame_unref(frame->GetHandle());
-    }
-
-    return ret;
-}
-
-
-
-static int decode_packet(AVCodecContext *dec, const AVPacket *pkt)
-{
-    int ret = 0;
-
-    // submit the packet to the decoder
-    ret = avcodec_send_packet(dec, pkt);
-    if (ret < 0) {
-       // fprintf(stderr, "Error submitting a packet for decoding (%s)\n", av_err2str(ret));
-        return ret;
-    }
-
-    // get all the available frames from the decoder
-    while (ret >= 0) {
-        ret = avcodec_receive_frame(dec, frame->GetHandle());
-        if (ret < 0) {
-            // those two return values are special and mean there is no output
-            // frame available, but there were no errors during decoding
-            if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
-                return 0;
-
-            //fprintf(stderr, "Error during decoding (%s)\n", av_err2str(ret));
-            return ret;
-        }
-
-        // write the frame data to output file
-        if (dec->codec->type == AVMEDIA_TYPE_VIDEO)
-            ret = output_video_frame(frame->GetHandle());
-        else
-            ret = output_audio_frame(frame->GetHandle());
-
-        av_frame_unref(frame->GetHandle());
-    }
-
-    return ret;
+        return output_video_frame(frame->GetHandle());
+    };
+    return VideoDecoder->DecodePacket((GPacket *)pkt, DecodedDataCallback);
 }
 
 static int OpenVideoContext(int *stream_idx, AVCodecContext **dec_ctx, enum AVMediaType type)
@@ -196,7 +125,8 @@ static int OpenVideoContext(int *stream_idx, AVCodecContext **dec_ctx, enum AVMe
         return ret;
     } else {
         stream_index = ret;
-        st = fmt_ctx->streams[stream_index];
+        st = FormatContext->GetStream(stream_index);
+        //st = fmt_ctx->streams[stream_index];
 
         VideoDecoder = new GDecoder(st->codecpar->codec_id);
         *dec_ctx = VideoDecoder->GetCodecContext()->GetHandle();
@@ -224,7 +154,8 @@ static int OpenAudioContext(int *stream_idx, AVCodecContext **dec_ctx, enum AVMe
         return ret;
     } else {
         stream_index = ret;
-        st = fmt_ctx->streams[stream_index];
+        st = FormatContext->GetStream(stream_index);
+        //st = fmt_ctx->streams[stream_index];
 
         AudioDecoder = new GDecoder(st->codecpar->codec_id);
         *dec_ctx = AudioDecoder->GetCodecContext()->GetHandle();
@@ -374,10 +305,8 @@ int FFmpegDemuxDecode2(int argc, char **argv)
         // skip it
         if (pkt->GetStreamIndex() == video_stream_idx)
             ret = video_decode_packet(pkt);
-            //ret = decode_packet(VideoDecoder->GetCodecContext()->GetHandle(), pkt->GetHandle());
         else if (pkt->GetStreamIndex() == audio_stream_idx)
             ret = audio_decode_packet(pkt);
-            //ret = decode_packet(AudioDecoder->GetCodecContext()->GetHandle(), pkt->GetHandle());
         av_packet_unref(pkt->GetHandle());
         if (ret < 0)
             break;
@@ -385,9 +314,9 @@ int FFmpegDemuxDecode2(int argc, char **argv)
 
     /* flush the decoders */
     if (video_dec_ctx)
-        decode_packet(video_dec_ctx, NULL);
+        ret = video_decode_packet(pkt);
     if (audio_dec_ctx)
-        decode_packet(audio_dec_ctx, NULL);
+        ret = audio_decode_packet(pkt);
 
     printf("Demuxing succeeded.\n");
 
