@@ -74,6 +74,7 @@ add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/Cuda.cpp
         ${PROJECT_SOURCE_DIR}/Mux.cpp
         ${PROJECT_SOURCE_DIR}/FFmpegDemuxDecode.cpp
+        ${PROJECT_SOURCE_DIR}/FFmpegDemuxDecode2.cpp
         ${PROJECT_SOURCE_DIR}/DemuxMux.cpp
         ${PROJECT_SOURCE_DIR}/Remux.cpp
         ${PROJECT_SOURCE_DIR}/FFmpegRemux.cpp
@@ -81,6 +82,7 @@ add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/FFmpegTranscode2.cpp
         ${PROJECT_SOURCE_DIR}/GMultiMediaTranscode.cpp
         ${PROJECT_SOURCE_DIR}/FFmpegMux.cpp
+        ${PROJECT_SOURCE_DIR}/DemuxDecode.cpp
 )
 
 target_link_libraries (${PROJECT_NAME} PUBLIC GCore GMath GMultiMedia)
