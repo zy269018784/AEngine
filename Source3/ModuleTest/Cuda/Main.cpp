@@ -139,9 +139,13 @@ int main(int argc, char **argv)
             //std::cout << "i j " << i << " " << j << std::endl;
             if (intr2)
             {
+                GFloat d = 1 - (intr2->tHit * 1.0f / 3000.f);
+                GFloat G = 255 * d;
                 FILE.SetChannel(GPoint2i(i, j), 0, 0);
-                FILE.SetChannel(GPoint2i(i, j), 1, 255);
+                FILE.SetChannel(GPoint2i(i, j), 1, G);
                 FILE.SetChannel(GPoint2i(i, j), 2, 0);
+
+
                 // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
                 // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
                 intr2.reset();
