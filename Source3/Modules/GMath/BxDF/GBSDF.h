@@ -24,19 +24,19 @@ namespace GMath {
         G_HOST_DEVICE GVector3f FromLocal(GVector3f v) const { return shadingFrame.FromLocal(v); }
 
         G_HOST_DEVICE GBSDFSample Sample_f(GVector3f wo, GFloat u, GPoint2f u2) const {
-            
-            //printf("woRender %f %f %f\n", woRender.x, woRender.y, woRender.z);
+
+          //  printf("woRender %f %f %f\n", wo.x, wo.y, wo.z);
             GVector3f LocalWO = ToLocal(wo);
-            //printf("wo %f %f %f\n", wo.x, wo.y, wo.z);
+          //  printf("wo %f %f %f\n", wo.x, wo.y, wo.z);
 
             if (wo.z == 0)
                 return {};
 
             GBSDFSample bs = bxdf->Sample_f(LocalWO, u, u2);
-            //printf("bs.wi %f %f %f, %f\n", bs.wi.x, bs.wi.y, bs.wi.z, u);
+          //  printf("bs.wi %f %f %f, %f\n", bs.wi.x, bs.wi.y, bs.wi.z, u);
             
             bs.wi = FromLocal(bs.wi);
-            //printf("BBBB bs.wi %f %f %f\n", bs.wi.x, bs.wi.y, bs.wi.z);
+         //   printf("BBBB bs.wi %f %f %f\n", bs.wi.x, bs.wi.y, bs.wi.z);
             return bs;
         }
 

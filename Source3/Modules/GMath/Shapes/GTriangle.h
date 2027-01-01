@@ -35,11 +35,11 @@ namespace GMath
         virtual ~GTriangle();
     public:
         GBounds3f Bounds() const override final;
-        GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) const override final;
+        GOptional<GShapeIntersection> Intersect(const GRay& ray, GFloat tMax = Infinity) override final;
 
-        TriangleIntersection IntersectTriangleBasic(const GRay& ray, GFloat tMax) const;
+        TriangleIntersection IntersectTriangleBasic(const GRay& ray, GFloat tMax);
 
-        GSurfaceInteraction InteractionFromIntersection(TriangleIntersection TI, GFloat time, GVector3f wo) const;
+        GSurfaceInteraction InteractionFromIntersection(TriangleIntersection TI, GFloat time, GVector3f wo);
     private:
         /*
          *  顶点是逆时针方向

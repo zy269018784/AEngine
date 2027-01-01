@@ -16,6 +16,7 @@
 #include <GMath/BxDF/GBSDF.h>
 #include <GMath/BxDF/GDiffuseBxDF.h>
 #include <GMultiMedia/GImageFile.h>
+#include <random>
 using namespace GCore;
 using namespace GMath;
 using namespace GMultiMedia;
@@ -32,6 +33,14 @@ int FFmpegMux(int argc, char **argv);
 int DemuxDecode(int argc, char **argv);
 int FFmpegDemuxDecode2(int argc, char **argv);
 int DemuxDecodeEncodeMux(int argc, char **argv);
+
+GPoint2f randomPoint2f() {
+    // 使用线程局部静态随机数引擎和分布，避免重复构造并保证线程安全
+    static thread_local std::mt19937 engine{std::random_device{}()};
+    static thread_local std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+    return GPoint2f{dist(engine), dist(engine)};
+}
 int main(int argc, char **argv)
 {
 #if 0
@@ -77,12 +86,14 @@ int main(int argc, char **argv)
     GTriangle tri2(&p11, &p21, &p31);
 
     GCameraSample sample;
-
     GDiffuseBxDF bxdf;
-    GBSDF bsdf(GNormal3f(0, 1, 0), {}, &bxdf);
-    GBSDFSample Sample = bsdf.Sample_f(GVector3f(-1, -1, 0), 0.1, {0.12, 0.34});
-    printf("wi %f %f %f\n", Sample.wi.x, Sample.wi.y, Sample.wi.z);
+#if 0
+    GPoint2f u = randomPoint2f();
 
+    GBSDF bsdf(GNormal3f(0, 1, 0), {}, &bxdf);
+    GBSDFSample Sample = bsdf.Sample_f(GVector3f(-1, 0, -1), 0.0, u);
+    printf("wi %f %f %f\n", Sample.wi.x, Sample.wi.y, Sample.wi.z);
+#endif
 
     GImageFile FILE(GVector2u(Res.x, Res.y), GImageFile::PixelFormat::PF_R8G8B8_UINT, allocator);
     for (int i = 0; i < FILE.GetResolution().x; i++)
@@ -94,32 +105,46 @@ int main(int argc, char **argv)
             //GRay ray3;
             //ray3.o = GPoint3f(i, j, 0);
             //ray3.d = GVector3f(0, 0, 1);
-            GOptional<GShapeIntersection> intr2 = tri.Intersect(ray);
+            GOptional<GShapeIntersection> intr = tri.Intersect(ray);
             //std::cout << "i j " << i << " " << j << std::endl;
-            if (intr2)
+            if (intr)
             {
-
-
-
-
                 FILE.SetChannel(GPoint2i(i, j), 0, 255);
                 FILE.SetChannel(GPoint2i(i, j), 1, 0);
                 FILE.SetChannel(GPoint2i(i, j), 2, 255);
                // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
                // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
-                intr2.reset();
+                GRay ray2 = ray;
+                ray2.o = intr->intr.p();
+                for (int K = 0; K < 30; K++)
+                {
+                    GPoint2f u = randomPoint2f();
+                    GBSDF bsdf(intr->intr.shading.n, {}, &bxdf);
+                    GBSDFSample Sample = bsdf.Sample_f(-ray.d, 0.0, u);
+
+                    ray2.d = Sample.wi;
+
+                    // printf("wi %f %f %f\n", Sample.wi.x, Sample.wi.y, Sample.wi.z);
+                    GOptional<GShapeIntersection> intr22 = tri2.Intersect(ray2);
+                    if (intr22)
+                    {
+                        FILE.SetChannel(GPoint2i(i, j), 0, 0);
+                        FILE.SetChannel(GPoint2i(i, j), 1, 0);
+                        FILE.SetChannel(GPoint2i(i, j), 2, 0);
+                    }
+                }
             }
 
-            GOptional<GShapeIntersection> intr3 = tri2.Intersect(ray);
+            GOptional<GShapeIntersection> intr2 = tri2.Intersect(ray);
             //std::cout << "i j " << i << " " << j << std::endl;
-            if (intr3)
+            if (intr2)
             {
                 FILE.SetChannel(GPoint2i(i, j), 0, 0);
                 FILE.SetChannel(GPoint2i(i, j), 1, 255);
                 FILE.SetChannel(GPoint2i(i, j), 2, 0);
                 // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
                 // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
-                intr3.reset();
+                intr2.reset();
             }
         }
     }

@@ -9,6 +9,7 @@ namespace GMath {
     {
         // cos半球采样
         GVector3f wi = SampleCosineHemisphere(u);
+       // printf("GDiffuseBxDF wi %f %f %f\n", wi.x, wi.y, wi.z);
 
         if (wo.z < 0)
             wi.z *= -1;
