@@ -207,6 +207,37 @@ namespace GMultiMedia
         return Encoder->EncodeFrame(st, frame, pkt, handler);
     }
 
+    int GMuxer::InterleavedWriteFrame(GFrame* Frame)
+    {
+        /* check if we want to generate more frames */
+        if (!StreamHasMoreFrames(StreamIndex, Duration))
+        {
+            printf("return NULL;\n");
+            return -1;
+        }
+
+        /* when we pass a frame to the encoder, it may keep a reference to it
+        * internally; make sure we do not overwrite it here */
+        if (Frame->MakeWritable() < 0)
+        {
+            printf("return nullptr;\n");
+            return -1;
+        }
+
+        /*
+         * 不设置会报错: non-strictly-monotonic PTS
+         */
+        Frame->SetPTS(GetPTS(StreamIndex));
+
+        /*
+         * 流的PTS加1: 每次写一帧
+         * 不加1会报错: non-strictly-monotonic PTS
+         */
+        AddPTS(StreamIndex, 1);
+
+        return WriteFrame(StreamIndex, Frame);
+    }
+
     int GMuxer::WriteFrame(int StreamIndex, FillFrameHandle Callback)
     {
         GFrame *Frame = GetFrame(StreamIndex);

@@ -142,6 +142,10 @@ namespace GMultiMedia
         int WriteFrame(int StreamIndex, GFrame *frame);
         int WriteFrame(int StreamIndex, FillFrameHandle Callback);
         int WriteAudioFrame(int StreamIndex, FillFrameHandle Callback);
+        /*
+         * 编码外部传入的Frame
+         */
+        int InterleavedWriteFrame(GFrame* Frame);
 
         /*
          * 判断流还能写帧
