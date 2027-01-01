@@ -1,7 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GObject.h>
-#include <GMath/Types/BasicTypes.h>
+#include <../GCore/Types/BasicTypes.h>
 
 #include "GStream.h"
 

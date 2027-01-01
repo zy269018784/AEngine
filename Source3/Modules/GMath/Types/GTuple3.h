@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Utils/Util.h>
 
 #include <GMath/Container/GArray.h>

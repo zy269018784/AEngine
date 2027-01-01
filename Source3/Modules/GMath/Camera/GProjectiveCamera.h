@@ -1,6 +1,6 @@
 #pragma once
 #include <GMath/Camera/GCameraBase.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Types/GTransform.h>
 #include <stdio.h>
 namespace GMath {

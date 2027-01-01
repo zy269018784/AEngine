@@ -1,7 +1,7 @@
 #pragma once
 #include <GCore/GExport.h>
 #include <GCore/GHostDevice.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Types/GVector3.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Types/GVectorMath.h>

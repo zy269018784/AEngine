@@ -9,7 +9,7 @@
 #include <GMultiMedia/GSwrContext.h>
 #include <GMultiMedia/GSwsContext.h>
 
-#include <GMath/Types/BasicTypes.h>
+#include <../GCore/Types/BasicTypes.h>
 
 #include "GCore/Container/GMap.h"
 

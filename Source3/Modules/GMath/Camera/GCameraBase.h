@@ -1,5 +1,5 @@
 #pragma once
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Types/GRay.h>
 #include <GMath/Types/GTransform.h>
 #include <GCore/GHostDevice.h>

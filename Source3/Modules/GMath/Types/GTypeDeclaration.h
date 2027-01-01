@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 
 namespace GMath
 {

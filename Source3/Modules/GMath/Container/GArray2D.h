@@ -4,7 +4,7 @@
 #include <GCore/Allocator/GPolymorphicAllocator.h>
 #include <GMath/Types/GBounds2.h>
 #include <GMath/Types/GPoint2.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <initializer_list>
 using namespace GCore;

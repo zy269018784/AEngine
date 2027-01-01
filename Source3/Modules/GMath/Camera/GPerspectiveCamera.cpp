@@ -1,5 +1,5 @@
 #include <GMath/Camera/GPerspectiveCamera.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Sampling/GSampling.h>
 #include <stdio.h>
 namespace GMath {

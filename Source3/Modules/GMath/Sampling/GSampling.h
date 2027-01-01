@@ -2,7 +2,7 @@
 #include <GCore/GHostDevice.h>
 #include <GCore/GOptional.h>
 #include <GCore/Allocator/GPolymorphicAllocator.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Types/GTypeDeclaration.h>
 #include <GMath/Container/GArray.h>
 #include <GMath/Container/GArray2D.h>

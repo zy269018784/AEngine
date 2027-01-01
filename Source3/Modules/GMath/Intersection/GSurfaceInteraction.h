@@ -3,7 +3,7 @@
 #include <GMath/Types/GPoint3fi.h>
 #include <GMath/Types/GPoint2.h>
 #include <GMath/Types/GNormal3.h>
-#include <GMath/Types/BasicTypes.h>
+#include <GCore/Types/BasicTypes.h>
 #include <GMath/Types/GTypeDeclaration.h>
 namespace GMath
 {
