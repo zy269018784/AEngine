@@ -23,16 +23,16 @@ namespace GMath {
         // 转世界坐标
         G_HOST_DEVICE GVector3f FromLocal(GVector3f v) const { return shadingFrame.FromLocal(v); }
 
-        G_HOST_DEVICE GBSDFSample Sample_f(GVector3f woRender, GFloat u, GPoint2f u2) const {
+        G_HOST_DEVICE GBSDFSample Sample_f(GVector3f wo, GFloat u, GPoint2f u2) const {
             
             //printf("woRender %f %f %f\n", woRender.x, woRender.y, woRender.z);
-            GVector3f wo = ToLocal(woRender);
+            GVector3f LocalWO = ToLocal(wo);
             //printf("wo %f %f %f\n", wo.x, wo.y, wo.z);
 
             if (wo.z == 0)
                 return {};
 
-            GBSDFSample bs = bxdf->Sample_f(wo, u, u2);
+            GBSDFSample bs = bxdf->Sample_f(LocalWO, u, u2);
             //printf("bs.wi %f %f %f, %f\n", bs.wi.x, bs.wi.y, bs.wi.z, u);
             
             bs.wi = FromLocal(bs.wi);
@@ -40,18 +40,18 @@ namespace GMath {
             return bs;
         }
 
-        G_HOST_DEVICE GBSDFSample f(GVector3f woRender, GVector3f wiRender)
+        G_HOST_DEVICE GBSDFSample f(GVector3f woWorld, GVector3f wiWorld)
         {
-            GVector3f wi = ToLocal(wiRender), wo = ToLocal(woRender);
+            GVector3f wi = ToLocal(wiWorld), wo = ToLocal(woWorld);
             if (wo.z == 0)
                 return {};
 
             return bxdf->f(wo, wi);
         }
 
-        G_HOST_DEVICE GFloat PDF(GVector3f woRender, GVector3f wiRender) const
+        G_HOST_DEVICE GFloat PDF(GVector3f woWorld, GVector3f wiWorld) const
         {
-            GVector3f wo = ToLocal(woRender), wi = ToLocal(wiRender);
+            GVector3f wo = ToLocal(woWorld), wi = ToLocal(wiWorld);
             if (wo.z == 0)
                 return 0;
             return bxdf->PDF(wo, wi);

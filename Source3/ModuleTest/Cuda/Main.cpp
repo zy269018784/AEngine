@@ -34,6 +34,7 @@ int FFmpegDemuxDecode2(int argc, char **argv);
 int DemuxDecodeEncodeMux(int argc, char **argv);
 int main(int argc, char **argv)
 {
+#if 0
     return DemuxDecodeEncodeMux(argc, argv);
     return FFmpegDemuxDecode2(argc, argv);
     return FFmpegDemuxDecode(argc, argv);
@@ -49,24 +50,12 @@ int main(int argc, char **argv)
     return FFMpegRemux(argc, argv);
     return DemuxMux(argc, argv);
 
-
+#endif
 
     GTransform cameraFromWorld = LookAt({0, 0, 0}, {0, 0, 10}, {0, 1, 0});
     GTransform worldFromCamera(cameraFromWorld.GetInverseMatrix());
 
-    GPoint3f p11(0, 0, 1);
-
-    GPoint3f p21(0, 0, 0);
-    GPoint3f p31(0, 0, 0);
-
-    p21 = cameraFromWorld(p11);
-    p31 = worldFromCamera(p21);
-
-    printf("p21 %f %f %f\n", p21.x, p21.y, p21.z);
-    printf("p31 %f %f %f\n", p31.x, p31.y, p31.z);
-
-
-    GPoint2i Res(400, 200);
+    GPoint2i Res(400, 400);
 
     GCameraBaseParameters baseParameters(cameraFromWorld, worldFromCamera);
     baseParameters.fullResolution = Res;
@@ -81,27 +70,19 @@ int main(int argc, char **argv)
 
     GRay ray;
 
-    GFloat Z = 800;
-   // GPoint3f p1(-200, -200, 200), p2( 200, -200, 200), p3( 200, 200, 200);
+    GFloat Z = 1600;
     GPoint3f p1(-400, -400, Z), p2( 400, -400, Z), p3( 400, 400, Z);
+    GPoint3f p11(400, -400, Z), p21( 400, -400, 800), p31( 400, 400, Z);
     GTriangle tri(&p1, &p2, &p3);
+    GTriangle tri2(&p11, &p21, &p31);
 
     GCameraSample sample;
-    sample.pFilm = GPoint2f(0, 0);
-    ray = camera->GenerateRay(sample);
 
-    GRay ray3;
-    ray3.o = GPoint3f(400, 400, 0);
-    ray3.d = GVector3f(0, 0, 1);
-    GOptional<GShapeIntersection> intr = tri.Intersect(ray3);
-    std::cout << "ray.o " << ray.o.x << " "<< ray.o.y << " "<< ray.o.z << " "  << std::endl;
-    std::cout << "ray.d " << ray.d.x << " "<< ray.d.y << " "<< ray.d.z << " "  << std::endl;
-    if (intr)
-    {
-        std::cout << "intr" << std::endl;
-        std::cout << intr->intr.p().x << " "<< intr->intr.p().y << " "<< intr->intr.p().z << " " << intr->tHit  << std::endl;
-    }
-    //return 0;
+    GDiffuseBxDF bxdf;
+    GBSDF bsdf(GNormal3f(0, 1, 0), {}, &bxdf);
+    GBSDFSample Sample = bsdf.Sample_f(GVector3f(-1, -1, 0), 0.1, {0.12, 0.34});
+    printf("wi %f %f %f\n", Sample.wi.x, Sample.wi.y, Sample.wi.z);
+
 
     GImageFile FILE(GVector2u(Res.x, Res.y), GImageFile::PixelFormat::PF_R8G8B8_UINT, allocator);
     for (int i = 0; i < FILE.GetResolution().x; i++)
@@ -117,12 +98,28 @@ int main(int argc, char **argv)
             //std::cout << "i j " << i << " " << j << std::endl;
             if (intr2)
             {
+
+
+
+
                 FILE.SetChannel(GPoint2i(i, j), 0, 255);
                 FILE.SetChannel(GPoint2i(i, j), 1, 0);
                 FILE.SetChannel(GPoint2i(i, j), 2, 255);
                // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
                // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
                 intr2.reset();
+            }
+
+            GOptional<GShapeIntersection> intr3 = tri2.Intersect(ray);
+            //std::cout << "i j " << i << " " << j << std::endl;
+            if (intr3)
+            {
+                FILE.SetChannel(GPoint2i(i, j), 0, 0);
+                FILE.SetChannel(GPoint2i(i, j), 1, 255);
+                FILE.SetChannel(GPoint2i(i, j), 2, 0);
+                // std::cout << ray3.o.x << " " << ray3.o.y << " " << ray3.o.z << std::endl;
+                // std::cout << intr2->intr.p().x << " "<< intr2->intr.p().y << " "<< intr2->intr.p().z << " " << intr2->tHit  << std::endl;
+                intr3.reset();
             }
         }
     }

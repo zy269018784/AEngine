@@ -5,7 +5,7 @@
 
 namespace GMath {
     
-    G_HOST_DEVICE GBSDFSample DiffuseBxDF::Sample_f(GVector3f wo, GFloat uc, GPoint2f u) const
+    G_HOST_DEVICE GBSDFSample GDiffuseBxDF::Sample_f(GVector3f wo, GFloat uc, GPoint2f u) const
     {
         // cos半球采样
         GVector3f wi = SampleCosineHemisphere(u);
@@ -17,7 +17,7 @@ namespace GMath {
         return GBSDFSample(1.f * InvPi,  wi, pdf);
     }
 
-    G_HOST_DEVICE GBSDFSample DiffuseBxDF::f(GVector3f wo, GVector3f wi)
+    G_HOST_DEVICE GBSDFSample GDiffuseBxDF::f(GVector3f wo, GVector3f wi)
     {
         if (!SameHemisphere(wo, wi))
             return GBSDFSample();

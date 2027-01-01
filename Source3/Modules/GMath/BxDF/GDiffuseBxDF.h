@@ -8,11 +8,11 @@
 #include <GMath/BxDF/GBxDF.h>
 namespace GMath {
 
-    class GEXPORT DiffuseBxDF : public GBxDF {
+    class GEXPORT GDiffuseBxDF : public GBxDF {
     public:
-        DiffuseBxDF() = default;
-        G_HOST_DEVICE GBSDFSample Sample_f(GVector3f wo, GFloat uc, GPoint2f u) const override final;
-        G_HOST_DEVICE GBSDFSample f(GVector3f wo, GVector3f wi) override final ;
-        G_HOST_DEVICE GFloat PDF(GVector3f wo, GVector3f wi)  const  override final  { return 0; };
+        GDiffuseBxDF() = default;
+        G_HOST_DEVICE virtual GBSDFSample Sample_f(GVector3f wo, GFloat uc, GPoint2f u) const override final;
+        G_HOST_DEVICE virtual GBSDFSample f(GVector3f wo, GVector3f wi) override final ;
+        G_HOST_DEVICE virtual GFloat PDF(GVector3f wo, GVector3f wi)  const  override final  { return 0; };
     };
 }
