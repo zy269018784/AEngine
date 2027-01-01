@@ -54,16 +54,19 @@ static GFormatContext *DecodeFormatContext = NULL;
 static GFormatContext *EncodeFormatContext = NULL;
 static GDecoder *VideoDecoder = NULL;
 static GDecoder *AudioDecoder = NULL;
+static GSwrContext* SwrContext = NULL;
 
 static int video_frame_count = 0;
 static int audio_frame_count = 0;
-
+static GMuxer *Muxer = NULL;
+#if 0
 static GEncoder *MuxVideoEncoder = NULL;
 static GEncoder *MuxAudioEncoder = NULL;
 static GStream *MuxVideoStream = nullptr;
 static GStream *MuxAudioStream = nullptr;
 static GInt64 MuxVideoPTS = 0;
 static GInt64 MuxAudioPTS = 0;
+#endif
 
 static int output_video_frame(AVFrame *frame)
 {
@@ -262,7 +265,45 @@ static int get_format_from_sample_fmt(const char **fmt,
 
 int OpenMuxer()
 {
+    int Width = VideoDecoder->GetCodecContext()->GetWidth();
+    int Height = VideoDecoder->GetCodecContext()->GetHeight();
+    int BitRate = VideoDecoder->GetCodecContext()->GetBitRate();
+    auto FrameRate = VideoDecoder->GetCodecContext()->GetFrameRate();
+    AVPixelFormat PixelFormat = VideoDecoder->GetCodecContext()->GetPixelFormat();
+    enum AVCodecID VideoCodecID = VideoDecoder->GetCodecContext()->GetCodecID();
+    enum AVCodecID AudioCodecID = AudioDecoder->GetCodecContext()->GetCodecID();
+    AVChannelLayout CL = *AudioDecoder->GetCodecContext()->GetChannelLayout();
+    int SampleRate = AudioDecoder->GetCodecContext()->GetSampleRate();
+    int AudioBitRate = AudioDecoder->GetCodecContext()->GetBitRate();
 
+    Muxer = new GMuxer();
+  //  Muxer->AddVideoStream(VideoCodecID, BitRate, Width, Height, FrameRate.num, PixelFormat, 12,  2, 2);
+
+   // Muxer->AddAudioStream(AudioCodecID, AudioBitRate, SampleRate, &CL, FrameRate.num);
+
+    if (EncodeFormatContext->HasVideoCodec())
+    {
+        printf("HasVideoCodec\n");
+        printf("\twidth = %d\n", Width);
+        printf("\theight = %d\n", Height);
+        printf("\tpix_fmt = %d\n", PixelFormat);
+        printf("\tbit rate = %d\n", BitRate);
+        printf("\tframe rate = %d %d\n", FrameRate.den, FrameRate.num );
+        printf("\ttime base = %d %d\n", VideoDecoder->GetCodecContext()->GetTimeBase().den,VideoDecoder->GetCodecContext()->GetTimeBase().num );
+        printf("\tCodec ID = %d\n", VideoCodecID);
+        printf("\tGop Size = %d\n", VideoDecoder->GetCodecContext()->GetGopSize());
+        printf("\tMax B Frames = %d\n", VideoDecoder->GetCodecContext()->GetMaxBFrames());
+        printf("\tMax B Decision= %d\n", VideoDecoder->GetCodecContext()->GetMaxBDecision());
+    }
+
+
+    if (EncodeFormatContext->HasAudioCodec())
+    {
+        int ret = 0;
+        printf("HasAudioCodec\n");
+        printf("\tbit rate = %d\n", AudioBitRate);
+    }
+#if 0
     GString OutFileName = "mux.mp4";
     EncodeFormatContext = new GFormatContext();
     EncodeFormatContext->AllocOutputContext2(NULL, NULL, OutFileName.ConstStr());
@@ -275,6 +316,7 @@ int OpenMuxer()
         printf("\tpix_fmt = %d\n", VideoDecoder->GetCodecContext()->GetPixelFormat());
         printf("\tbit rate = %d\n", VideoDecoder->GetCodecContext()->GetBitRate());
         printf("\tframe rate = %d %d\n", VideoDecoder->GetCodecContext()->GetFrameRate().den,VideoDecoder->GetCodecContext()->GetFrameRate().num );
+        printf("\ttime base = %d %d\n", VideoDecoder->GetCodecContext()->GetTimeBase().den,VideoDecoder->GetCodecContext()->GetTimeBase().num );
         printf("\tCodec ID = %d\n", VideoDecoder->GetCodecContext()->GetCodecID());
         printf("\tGop Size = %d\n", VideoDecoder->GetCodecContext()->GetGopSize());
         printf("\tMax B Frames = %d\n", VideoDecoder->GetCodecContext()->GetMaxBFrames());
@@ -287,7 +329,7 @@ int OpenMuxer()
         MuxVideoEncoder = new GEncoder(VideoDecoder->GetCodecContext()->GetCodecID());
 
         // 不设置会报错: The encoder timebase is not set.
-        MuxVideoEncoder->SetTimeBase(VideoDecoder->GetCodecContext()->GetTimeBase());
+        MuxVideoEncoder->SetTimeBase(VideoDecoder->GetCodecContext()->GetFrameRate());
         // 不设置会报错: Invalid video pixel format: -1
         MuxVideoEncoder->SetPixelFormat(VideoDecoder->GetCodecContext()->GetPixelFormat());
         // 不设置会报错: Picture size 0x0 is invalid
@@ -395,7 +437,25 @@ int OpenMuxer()
         MuxAudioEncoder->CodecOpen2();
 
         MuxAudioStream->CodecParametersFromContext(MuxAudioEncoder->GetCodecContext()->GetHandle());
+
+        SwrContext = new GSwrContext();
+        SwrContext->Alloc();
+
+        /* set options */
+        av_opt_set_chlayout  (SwrContext->GetHandle(), "in_chlayout",        MuxAudioEncoder->GetChannelLayout(),      0);
+        av_opt_set_int       (SwrContext->GetHandle(), "in_sample_rate",     MuxAudioEncoder->GetSampleRate(),    0);
+        av_opt_set_sample_fmt(SwrContext->GetHandle(), "in_sample_fmt",      AV_SAMPLE_FMT_S16, 0);
+        av_opt_set_chlayout  (SwrContext->GetHandle(), "out_chlayout",       MuxAudioEncoder->GetChannelLayout(),      0);
+        av_opt_set_int       (SwrContext->GetHandle(), "out_sample_rate",    MuxAudioEncoder->GetSampleRate(),    0);
+        av_opt_set_sample_fmt(SwrContext->GetHandle(), "out_sample_fmt",     MuxAudioEncoder->GetSampleFormat(),     0);
+
+        /* initialize the resampling context */
+        if ((ret = SwrContext->Init()) < 0) {
+            fprintf(stderr, "Failed to initialize the resampling context\n");
+            return -1;
+        }
     }
+#endif
     return 0;
 }
 

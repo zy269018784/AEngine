@@ -207,7 +207,7 @@ namespace GMultiMedia
         return Encoder->EncodeFrame(st, frame, pkt, handler);
     }
 
-    int GMuxer::InterleavedWriteFrame(GFrame* Frame)
+    int GMuxer::InterleavedWriteFrame(int StreamIndex, GFrame* Frame)
     {
         /* check if we want to generate more frames */
         if (!StreamHasMoreFrames(StreamIndex, Duration))

@@ -145,7 +145,7 @@ namespace GMultiMedia
         /*
          * 编码外部传入的Frame
          */
-        int InterleavedWriteFrame(GFrame* Frame);
+        int InterleavedWriteFrame(int StreamIndex,GFrame* Frame);
 
         /*
          * 判断流还能写帧
